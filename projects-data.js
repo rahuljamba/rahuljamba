@@ -25,7 +25,7 @@ window.PORTFOLIO_DATA = {
     youtubeSubscribers: "436 subscribers",
     youtubeDescription:
       "Hi Programmer, My name is Rahul Jamba, I am mobile application programmer. I will create and upload demo code in iOS and Swift here. Using the programming language like objective c, latest swift language, SwiftUI.",
-    profilePhoto: "./assets/profile/rahul-jamba.jpg",
+    profilePhoto: "./assets/profile/rahul-jamba-cutout.png",
     githubUrl: "https://github.com/rahuljamba",
   },
 
@@ -393,6 +393,17 @@ window.PORTFOLIO_DATA = {
       role: "Lead iOS & IoT Engineer",
       domain: "IoT / Supply Chain / Hardware Automation",
       duration: "March 2025 – Present",
+      appIcon: "./assets/apps/elements/icon/elements-icon.jpg",
+      storeTitle: "Elements Mobile",
+      appVersion: "v8.6.0",
+      appStoreUrl: "https://apps.apple.com/us/app/elements-mobile/id1463581042?uo=4",
+      orientation: "portrait",
+      previewScreens: [
+        "./assets/apps/elements/screenshots/elements-screen-1.png",
+        "./assets/apps/elements/screenshots/elements-screen-2.png",
+        "./assets/apps/elements/screenshots/elements-screen-3.png",
+        "./assets/apps/elements/screenshots/elements-screen-4.png"
+      ],
       techStack: [
         "SwiftUI",
         "CoreNFC",
@@ -487,6 +498,17 @@ window.PORTFOLIO_DATA = {
       role: "iOS & BLE Integration Engineer",
       domain: "Healthcare / Medical Devices / IoT",
       duration: "March 2020 – June 2020",
+      appIcon: "./assets/apps/omron/icon/omron-icon.jpg",
+      storeTitle: "OMRON connect US/CAN/EMEA",
+      appVersion: "v2026.11.26",
+      appStoreUrl: "https://apps.apple.com/us/app/omron-connect-us-can-emea/id1166317885?uo=4",
+      orientation: "portrait",
+      previewScreens: [
+        "./assets/apps/omron/screenshots/omron-screen-1.png",
+        "./assets/apps/omron/screenshots/omron-screen-2.png",
+        "./assets/apps/omron/screenshots/omron-screen-3.png",
+        "./assets/apps/omron/screenshots/omron-screen-4.png"
+      ],
       techStack: ["Swift", "CoreBluetooth", "BLE", "Hex Data Parsing"],
       summary:
         "A medical device integration application communicating with healthcare hardware devices over Bluetooth Low Energy with hexadecimal payload decoding.",
@@ -518,6 +540,17 @@ window.PORTFOLIO_DATA = {
       role: "Senior iOS Architecture Engineer",
       domain: "Fintech / Cryptocurrency",
       duration: "July 2024 – November 2024",
+      appIcon: "./assets/apps/koinbx/icon/koinbx-icon.jpg",
+      storeTitle: "KoinBX",
+      appVersion: "v4.2.11",
+      appStoreUrl: "https://apps.apple.com/in/app/koinbx/id1567360326?uo=4",
+      orientation: "portrait",
+      previewScreens: [
+        "./assets/apps/koinbx/screenshots/koinbx-screen-1.png",
+        "./assets/apps/koinbx/screenshots/koinbx-screen-2.png",
+        "./assets/apps/koinbx/screenshots/koinbx-screen-3.png",
+        "./assets/apps/koinbx/screenshots/koinbx-screen-4.png"
+      ],
       techStack: ["Swift", "WebSockets", "Xcode Instruments"],
       summary:
         "A high-frequency cryptocurrency trading application featuring real-time WebSocket market streams and a 20% scrolling performance improvement.",
@@ -547,6 +580,17 @@ window.PORTFOLIO_DATA = {
       role: "Senior iOS Engineer / Trainer",
       domain: "Sales / CRM",
       duration: "November 2022 – April 2024",
+      appIcon: "./assets/apps/salescam/icon/salescam-icon.jpg",
+      storeTitle: "SalesCAM",
+      appVersion: "v17.0",
+      appStoreUrl: "https://apps.apple.com/in/app/salescam/id1488716295?uo=4",
+      orientation: "portrait",
+      previewScreens: [
+        "./assets/apps/salescam/screenshots/salescam-screen-1.png",
+        "./assets/apps/salescam/screenshots/salescam-screen-2.png",
+        "./assets/apps/salescam/screenshots/salescam-screen-3.png",
+        "./assets/apps/salescam/screenshots/salescam-screen-4.png"
+      ],
       techStack: ["UIKit", "Swift", "Core Data", "Swift Package Manager", "XCTest"],
       summary:
         "An enterprise camera and sales reporting application engineered for offline-first reliability in low-network field environments.",
@@ -568,37 +612,8 @@ window.PORTFOLIO_DATA = {
       highlightLabel: "Offline-First CRM & Team Mentorship (5+ Devs)",
     },
     {
-      id: "sports-11",
-      number: "06",
-      featured: false,
-      filterCategory: "consumer",
-      title: "Sports 11",
-      company: "Mobile Programming LLC",
-      role: "Senior iOS Engineer",
-      domain: "Sports / Entertainment",
-      duration: "November 2021 – October 2022",
-      techStack: ["Swift", "Auto Layout", "Storyboards", "REST APIs"],
-      summary:
-        "A data-intensive sports application delivering live score updates, complex data visualizations, and real-time match UI flows.",
-      description:
-        "A data-intensive sports application with live score updates and sports data visualization built in collaboration with Agile product teams.",
-      contributions: [
-        "Developed complex data visualization interfaces.",
-        "Integrated REST APIs.",
-        "Implemented live sports-related UI updates.",
-        "Collaborated with Agile teams on feature planning and delivery.",
-      ],
-      architectureFlow: [
-        "Sports Data & Match REST APIs",
-        "Live Score & Match State Coordinator",
-        "Adaptive Auto Layout & Storyboard Visualization Views",
-        "Real-Time Match Update Experience",
-      ],
-      highlightLabel: "Data-Intensive Live Sports UI",
-    },
-    {
       id: "suvich-astrology",
-      number: "07",
+      number: "06",
       featured: false,
       filterCategory: "consumer",
       title: "Suvich – The Real Astrologer",
@@ -634,7 +649,7 @@ window.PORTFOLIO_DATA = {
     },
     {
       id: "winni-ecommerce",
-      number: "08",
+      number: "07",
       featured: false,
       filterCategory: "consumer",
       title: "Wini Cake App",
@@ -671,7 +686,7 @@ window.PORTFOLIO_DATA = {
     },
     {
       id: "zump-taxi",
-      number: "09",
+      number: "08",
       featured: false,
       filterCategory: "consumer",
       title: "Zump – Taxi Application",
@@ -707,17 +722,28 @@ window.PORTFOLIO_DATA = {
     },
     {
       id: "multi-domain-client-apps",
-      number: "10",
+      number: "09",
       featured: false,
       filterCategory: "consumer",
-      title: "Multi-Domain Client Applications",
+      title: "Flitway & Multi-Domain Client Applications",
       company: "Ennovations Techserv Pvt Ltd",
       role: "iOS & Android Developer",
-      domain: "E-commerce / Media / Service-Based Applications",
+      domain: "EV Mobility / E-commerce / Media / Services",
       duration: "February 2016 – February 2020",
+      appIcon: "./assets/apps/flitway/icon/flitway-icon.jpg",
+      storeTitle: "Flitway",
+      appVersion: "v3.2.1",
+      appStoreUrl: "https://apps.apple.com/ca/app/flitway/id1602468297?uo=4",
+      orientation: "portrait",
+      previewScreens: [
+        "./assets/apps/flitway/screenshots/flitway-screen-1.png",
+        "./assets/apps/flitway/screenshots/flitway-screen-2.png",
+        "./assets/apps/flitway/screenshots/flitway-screen-3.png",
+        "./assets/apps/flitway/screenshots/flitway-screen-4.png"
+      ],
       techStack: ["Swift", "Objective-C", "Android Studio", "Kotlin", "Java"],
       summary:
-        "Four years delivering native iOS and Android applications across e-commerce, media, and service domains—including Objective-C to Swift migrations.",
+        "Four years delivering native iOS and Android applications—including Flitway and multi-domain client apps across e-commerce, media, and services, plus Objective-C to Swift migrations.",
       description:
         "Developed and maintained multiple client-facing mobile applications across e-commerce, media, and service business domains on both iOS and Android.",
       contributions: [
@@ -773,15 +799,6 @@ window.PORTFOLIO_DATA = {
       projectTitle: "SalesCAM Enterprise Solution",
       summary:
         "Engineered Core Data offline-first enterprise CRM workflows and mentored 5+ junior engineers on SDK fundamentals, XCTest, and Git.",
-    },
-    {
-      company: "Mobile Programming LLC (Sports 11)",
-      role: "Senior iOS Engineer",
-      period: "November 2021 – October 2022",
-      projectSlug: "sports-11",
-      projectTitle: "Sports 11",
-      summary:
-        "Built complex sports data visualization screens, live score REST API integrations, and Agile sprint deliveries.",
     },
     {
       company: "Dhawala Online Solutions (Suvich / Winni)",

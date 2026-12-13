@@ -29,10 +29,19 @@
 
   document.title = `${project.title} — Rahul Jamba Case Study`;
 
-  // Match verified App Store showcase assets if this case study corresponds to one
-  const matchedIosApp = (data.iosApps || []).find(
-    (app) => app.caseStudyId === project.id
-  );
+  // Match verified App Store showcase assets from iosApps OR directly from the project object
+  const matchedIosApp =
+    (data.iosApps || []).find((app) => app.caseStudyId === project.id) ||
+    (project.appIcon && project.previewScreens
+      ? {
+          name: project.title,
+          storeTitle: project.storeTitle || project.title,
+          version: project.appVersion || "App Store",
+          appStoreUrl: project.appStoreUrl,
+          icon: project.appIcon,
+          screenshots: project.previewScreens,
+        }
+      : null);
   const showAndroidPair = project.id === "savva-ai" && data.savvaAndroid;
 
   const flowHtml = (project.architectureFlow || [])

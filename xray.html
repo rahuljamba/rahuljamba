@@ -32,56 +32,15 @@
   }
   [hidden] { display: none !important; }
 
-  /* Website Top Navigation (Outside Camera Frame) */
-  .portfolio-nav {
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 10px 20px;
-    background: rgba(7, 9, 14, 0.9);
-    border-bottom: 1px solid var(--line);
-  }
-  .portfolio-nav a { color: var(--fg); text-decoration: none; font-size: 13px; font-weight: 600; }
-  .pnav-left, .pnav-right { display: flex; align-items: center; gap: 10px; }
-  .pnav-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background: #111726;
-    color: var(--fg);
-    transition: border-color .2s, background .2s;
-  }
-  .pnav-pill:hover { border-color: var(--accent); }
-  .pnav-pill.accent { background: var(--accent); color: #06121c; border-color: var(--accent); }
-  .pnav-brand { display: flex; align-items: center; gap: 8px; font-size: 14px; }
-  .pnav-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
-    border: 1px solid rgba(255,255,255,.16);
-    background: rgba(127,209,255,.14);
-    font: 700 12px ui-monospace, Menlo, monospace;
-  }
-
-  /* Studio Workspace */
+  /* Studio Workspace (Top Nav removed for maximum preview height) */
   .studio-main {
     max-width: 1280px;
     margin: 0 auto;
-    padding: 14px 16px 24px;
+    padding: 10px 14px 20px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 14px;
+    gap: 10px;
   }
 
   /* Outside Camera Frame — Top Toolbar */
@@ -128,6 +87,21 @@
     background: var(--accent);
     color: #06121c;
     border-color: var(--accent);
+  }
+  .tb-btn-reset {
+    border-color: rgba(255, 93, 115, 0.38);
+    color: #ffb3be;
+  }
+  .tb-btn-reset:hover {
+    border-color: rgba(255, 93, 115, 0.85);
+    background: rgba(255, 93, 115, 0.14);
+    color: #fff;
+  }
+  .tb-link {
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
   }
   .toolbar-select {
     font: inherit;
@@ -178,12 +152,25 @@
     align-items: center;
   }
   .stage-shell[data-device="iphone"] .stage {
-    border-radius: 36px;
-    border: 3px solid rgba(255, 255, 255, 0.2);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    width: min(100%, 402px);
+    aspect-ratio: var(--ar, 0.45995);
+    border-radius: 52px;
+    border: 4px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 26px 70px rgba(0, 0, 0, 0.72);
+  }
+  .stage-shell[data-device="iphone"] .stage-controls {
+    left: 18px;
+    right: 18px;
+    bottom: 18px;
+  }
+  .stage-shell[data-device="iphone"] .settings-overlay {
+    left: 16px;
+    bottom: 66px;
+    width: calc(100% - 32px);
   }
   .stage-shell[data-device="mobile"] .stage {
-    border-radius: 26px;
+    width: min(100%, 390px);
+    border-radius: 30px;
     border: 2px solid rgba(255, 255, 255, 0.16);
     box-shadow: 0 22px 54px rgba(0, 0, 0, 0.6);
   }
@@ -195,7 +182,7 @@
   /* Camera Stage */
   .stage {
     position: relative;
-    width: min(100%, var(--device-max), calc((100vh - 180px) * var(--ar, 1.3333)));
+    width: min(100%, var(--device-max), calc((100dvh - 96px) * var(--ar, 1.3333)));
     aspect-ratio: var(--ar, 1.3333);
     background: radial-gradient(ellipse at 50% 40%, #131a2b, #05070c 75%);
     border: 1px solid var(--line);
@@ -407,6 +394,20 @@
     overflow-y: auto;
     padding: 10px 12px 12px;
   }
+  .settings-foot {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(7, 10, 18, 0.45);
+  }
+  .settings-foot span {
+    font-size: 11px;
+    color: var(--dim);
+  }
   .cat-panel {
     background: rgba(7, 10, 18, 0.55);
     border: 1px solid rgba(255, 255, 255, 0.1);
@@ -467,51 +468,38 @@
   }
 
   @media (max-width: 640px) {
-    .portfolio-nav { padding: 8px 12px; }
-    .pnav-brand span:last-child, .pnav-hide-sm { display: none; }
-    .studio-main { padding: 10px 10px 18px; }
-    .stage { width: min(100%, var(--device-max), calc((100vh - 196px) * var(--ar, 1.3333))); }
+    .studio-main { padding: 8px 10px 16px; }
+    .stage-shell:not([data-device="iphone"]):not([data-device="mobile"]) .stage {
+      width: min(100%, var(--device-max), calc((100dvh - 130px) * var(--ar, 1.3333)));
+    }
     .rec-btn { padding: 0 12px; font-size: 12px; }
     .settings-overlay { left: 8px; bottom: 56px; width: calc(100% - 16px); max-height: calc(100% - 66px); }
   }
 </style>
 </head>
 <body>
-<header class="portfolio-nav">
-  <div class="pnav-left">
-    <a href="./index.html" class="pnav-pill">&larr; Portfolio</a>
-    <a href="./index.html" class="pnav-brand">
-      <span class="pnav-badge">RJ</span>
-      <span>Rahul Jamba · X-Ray</span>
-    </a>
-  </div>
-  <div class="pnav-right">
-    <a href="./xray.html#demo" onclick="if(location.hash==='#demo'){location.reload();}else{setTimeout(()=>location.reload(),10);}" class="pnav-pill">Demo Mode</a>
-    <a href="./index.html#projects" class="pnav-pill pnav-hide-sm">Projects</a>
-    <a href="./index.html#contact" class="pnav-pill accent">Contact</a>
-  </div>
-</header>
-
 <main class="studio-main">
   <!-- A. Outside Camera Frame — Top Toolbar -->
   <section class="studio-toolbar" aria-label="Device and Aspect Ratio Controls">
     <div class="toolbar-group" role="group" aria-label="Device Preview Selection">
-      <span class="toolbar-label">Device</span>
+      <a href="./index.html" class="tb-btn tb-link" title="Back to Portfolio">&larr; Portfolio</a>
+      <span class="toolbar-label" style="margin-left:4px">Device</span>
       <button type="button" class="tb-btn active" data-device-btn="desktop" aria-pressed="true">Desktop</button>
       <button type="button" class="tb-btn" data-device-btn="mobile" aria-pressed="false">Mobile</button>
       <button type="button" class="tb-btn" data-device-btn="tablet" aria-pressed="false">Tablet</button>
-      <button type="button" class="tb-btn" data-device-btn="iphone" aria-pressed="false">iPhone</button>
+      <button type="button" class="tb-btn" data-device-btn="iphone" aria-pressed="false">iPhone 17 Pro</button>
     </div>
 
     <div class="toolbar-group">
       <label class="toolbar-label" for="aspect-select">Ratio</label>
       <select id="aspect-select" class="toolbar-select" aria-label="Aspect Ratio Selection">
         <option value="original">Original Camera Ratio</option>
-        <option value="9:19.5">9:19.5 – iPhone Portrait</option>
+        <option value="9:19.5">9:19.5 – iPhone 17 Pro (402×874)</option>
         <option value="9:16">9:16 – Mobile Portrait</option>
         <option value="1:1">1:1 – Square</option>
         <option value="16:9">16:9 – Landscape</option>
       </select>
+      <button type="button" id="toolbar-reset" class="tb-btn tb-btn-reset" title="Clear all filters and restore defaults">Reset All</button>
     </div>
 
     <div class="toolbar-right">
@@ -616,6 +604,10 @@
             <pre id="data" hidden></pre>
           </div>
         </div>
+        <div class="settings-foot">
+          <span>No filters active by default</span>
+          <button type="button" id="settings-reset-all" class="tb-btn tb-btn-reset">Reset All Settings</button>
+        </div>
       </section>
 
       <!-- Bottom Inside-Frame Controls -->
@@ -698,20 +690,21 @@ const SEG_MODEL = MODELS + "image_segmenter/selfie_segmenter/float16/latest/self
 const META = JSON.parse($("meshmeta").textContent);
 
 // ------------------------------ settings ------------------------------
-const DEFAULTS = { skull: true, brain: false, muscles: false, eyes: true, outline: true, hands: true,
+const SETTINGS_KEY = "xr_settings_v2";
+const DEFAULTS = { skull: false, brain: false, muscles: false, eyes: false, outline: false, hands: false,
                    style: "xray", bright: 1, bgBlurOn: false, bgBlur: 14,
                    real: 0.12, feather: 0.2, reveal: "whole", cut: 0.5, showdata: false,
                    fs: 1, fw: 1, fh: 1, fd: 1, fx: 0, fy: 0, fz: 0, labels: false,
                    device: "desktop", aspect: "original", activeTab: "layers" };
 let S = Object.assign({}, DEFAULTS);
-try { Object.assign(S, JSON.parse(localStorage.getItem("xr_settings") || "{}")); } catch (e) {}
-function save() { try { localStorage.setItem("xr_settings", JSON.stringify(S)); } catch (e) {} }
+try { Object.assign(S, JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}")); } catch (e) {}
+function save() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(S)); } catch (e) {} }
 const LAYERS = ["skull", "brain", "muscles", "eyes", "outline", "hands"];
 const SLIDERS = ["bright", "bgblur", "real", "feather", "cut", "fs", "fw", "fh", "fd", "fx", "fy", "fz"];
 
-const DEVICE_MAX_WIDTH = { desktop: "1120px", tablet: "720px", mobile: "400px", iphone: "380px" };
+const DEVICE_MAX_WIDTH = { desktop: "1180px", tablet: "768px", mobile: "390px", iphone: "402px" };
 const ASPECT_VALUES = {
-  "9:19.5": 9 / 19.5,
+  "9:19.5": 402 / 874,
   "9:16": 9 / 16,
   "1:1": 1,
   "16:9": 16 / 9
@@ -854,6 +847,23 @@ $("labels").onchange = e => { S.labels = e.target.checked; save(); };
 $("reveal").onchange = e => { S.reveal = e.target.value; S.cut = 0.5; save(); syncUI(); };
 $("showdata").onchange = e => { S.showdata = e.target.checked; save(); syncUI(); };
 $("fitreset").onclick = () => { S.fs = S.fw = S.fh = S.fd = 1; S.fx = S.fy = S.fz = 0; save(); syncUI(); };
+function resetAllSettings() {
+  Object.assign(S, DEFAULTS);
+  try {
+    localStorage.removeItem(SETTINGS_KEY);
+    localStorage.removeItem("xr_settings");
+  } catch (e) {}
+  bgCanvas.hidden = true;
+  bgReady = false;
+  selectSettingsTab(S.activeTab);
+  syncUI();
+  applyStyle();
+  applyPreviewLayout();
+  if (typeof headGroup !== "undefined" && headGroup && jawPivot && jawM) applyLayers();
+  setStatus("All settings reset", "ok");
+}
+$("toolbar-reset").onclick = resetAllSettings;
+$("settings-reset-all").onclick = resetAllSettings;
 for (const b of document.querySelectorAll("[data-preset]")) b.onclick = () => {
   const p = b.dataset.preset;
   S.skull = p === "skull" || p === "all"; S.brain = p === "brain" || p === "all";
@@ -1193,10 +1203,11 @@ function applyLayers() {
   jawPivot.updateMatrix(); meshes.jaw.mesh.updateMatrix();
   jawM.copy(jawPivot.matrix).multiply(meshes.jaw.mesh.matrix);
   const heavy = (S.skull ? 1 : 0) + (S.brain ? 1 : 0) + (S.muscles ? 1 : 0);
+  const hasHeadLayer = !!(S.skull || S.brain || S.muscles || S.eyes || S.outline);
   const share = 1 / (0.4 + 0.6 * Math.max(1, heavy));
   for (const k in meshes) {
     const { mesh, layer } = meshes[k], u = mesh.material.uniforms;
-    mesh.visible = layer === "veil" ? true : !!S[layer];
+    mesh.visible = layer === "veil" ? hasHeadLayer : !!S[layer];
     u.uGain.value = (S.style === "solid" && k !== "outline") ? Math.min(1.25, 0.6 + 0.4 * S.bright) : S.bright * (XRAY_GAIN[k] || 1) * (layer === "outline" ? 1 : share);
     u.uOpacity.value = layer === "veil" ? 1 - S.real : 1;
     u.uClipOn.value = clipOn; u.uClip.value.set(cx, cy, cz, cw);

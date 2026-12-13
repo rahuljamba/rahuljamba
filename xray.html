@@ -214,7 +214,7 @@
     display: block;
   }
   #video { object-fit: cover; transform: scaleX(-1); }
-  #shade, #gl { transform: scaleX(-1); pointer-events: none; }
+  #bg, #shade, #gl { transform: scaleX(-1); pointer-events: none; }
   #hud { pointer-events: none; }
 
   /* Minimal Pre-Camera Start Overlay */
@@ -520,6 +520,7 @@
   <div class="stage-shell" id="stage-shell" data-device="desktop">
     <div class="stage" id="stage">
       <video id="video" playsinline muted autoplay></video>
+      <canvas id="bg" hidden></canvas>
       <canvas id="shade"></canvas>
       <canvas id="gl"></canvas>
       <canvas id="hud"></canvas>
@@ -571,6 +572,10 @@
               <button type="button" data-style="solid">Solid</button>
             </div>
             <div class="row"><label for="bright">Brightness</label><input id="bright" type="range" min="0.3" max="2.2" step="0.01"></div>
+            <div class="row" style="margin-top:10px;border-top:1px solid rgba(255,255,255,0.1);padding-top:9px">
+              <label class="ck"><input type="checkbox" id="bgblur_on">Blur background (keep me sharp)</label>
+            </div>
+            <div class="row" id="bgblur_row"><label for="bgblur">Background blur <b id="bgblurv"></b></label><input id="bgblur" type="range" min="4" max="28" step="1"></div>
           </div>
 
           <!-- 3. Mixed Reality -->
@@ -676,26 +681,29 @@
 
 <script type="module">
 const $ = id => document.getElementById(id);
-const statusEl = $("status"), video = $("video"), stage = $("stage"), stageShell = $("stage-shell");
+const statusEl = $("status"), video = $("video"), bgCanvas = $("bg"), stage = $("stage"), stageShell = $("stage-shell");
 function setStatus(text, cls) { statusEl.textContent = text; statusEl.className = cls || ""; }
 const DEMO = location.hash === "#demo";
 const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 const MP = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+const MP4_MUXER_URL = "https://cdn.jsdelivr.net/npm/mp4-muxer/+esm";
 const MODELS = "https://storage.googleapis.com/mediapipe-models/";
 const FACE_MODEL = MODELS + "face_landmarker/face_landmarker/float16/1/face_landmarker.task";
 const HAND_MODEL = MODELS + "hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
+const SEG_MODEL = MODELS + "image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite";
 const META = JSON.parse($("meshmeta").textContent);
 
 // ------------------------------ settings ------------------------------
 const DEFAULTS = { skull: true, brain: false, muscles: false, eyes: true, outline: true, hands: true,
-                   style: "xray", bright: 1, real: 0.12, feather: 0.2, reveal: "whole", cut: 0.5, showdata: false,
+                   style: "xray", bright: 1, bgBlurOn: false, bgBlur: 14,
+                   real: 0.12, feather: 0.2, reveal: "whole", cut: 0.5, showdata: false,
                    fs: 1, fw: 1, fh: 1, fd: 1, fx: 0, fy: 0, fz: 0, labels: false,
                    device: "desktop", aspect: "original", activeTab: "layers" };
 let S = Object.assign({}, DEFAULTS);
 try { Object.assign(S, JSON.parse(localStorage.getItem("xr_settings") || "{}")); } catch (e) {}
 function save() { try { localStorage.setItem("xr_settings", JSON.stringify(S)); } catch (e) {} }
 const LAYERS = ["skull", "brain", "muscles", "eyes", "outline", "hands"];
-const SLIDERS = ["bright", "real", "feather", "cut", "fs", "fw", "fh", "fd", "fx", "fy", "fz"];
+const SLIDERS = ["bright", "bgblur", "real", "feather", "cut", "fs", "fw", "fh", "fd", "fx", "fy", "fz"];
 
 const DEVICE_MAX_WIDTH = { desktop: "1120px", tablet: "720px", mobile: "400px", iphone: "380px" };
 const ASPECT_VALUES = {
@@ -715,7 +723,6 @@ function getCoverTransform() {
   return { arCam, arStage, sx, sy };
 }
 
-// Maps raw camera normalized coordinates [0..1] into the cropped object-fit:cover stage [0..1]
 function mapVideoToStage(u, v) {
   const { sx, sy } = getCoverTransform();
   return {
@@ -758,7 +765,7 @@ $("aspect-select").onchange = e => {
   applyPreviewLayout();
 };
 
-// In-Frame Tabbed Settings Panel (no blur, no camera movement)
+// In-Frame Tabbed Settings Panel (no blur on camera overlay)
 const settingsDrawer = $("settings-drawer"), settingsToggle = $("settings-toggle");
 function setDrawerOpen(open) {
   settingsDrawer.hidden = !open;
@@ -802,7 +809,13 @@ document.addEventListener("fullscreenchange", () => { syncFullscreenIcon(); resi
 function syncUI() {
   for (const k of LAYERS) $("L_" + k).checked = S[k];
   for (const b of $("style").children) b.classList.toggle("on", b.dataset.style === S.style);
-  for (const k of SLIDERS) $(k).value = S[k];
+  for (const k of SLIDERS) {
+    const key = k === "bgblur" ? "bgBlur" : k;
+    $(k).value = S[key];
+  }
+  $("bgblur_on").checked = !!S.bgBlurOn;
+  $("bgblur_row").hidden = !S.bgBlurOn;
+  $("bgblurv").textContent = Math.round(S.bgBlur) + " px";
   for (const k of ["fs", "fw", "fh", "fd"]) $(k + "v").textContent = Math.round(S[k] * 100) + "%";
   for (const k of ["fx", "fy", "fz"]) $(k + "v").textContent = (S[k] > 0 ? "+" : "") + S[k].toFixed(1) + " cm";
   $("featherv").textContent = Math.round(S.feather * 100) + "%";
@@ -813,7 +826,26 @@ function syncUI() {
 }
 for (const k of LAYERS) $("L_" + k).onchange = e => { S[k] = e.target.checked; save(); };
 for (const b of $("style").children) b.onclick = () => { S.style = b.dataset.style; save(); syncUI(); applyStyle(); };
-for (const k of SLIDERS) $(k).oninput = e => { S[k] = parseFloat(e.target.value); save(); syncUI(); };
+for (const k of SLIDERS) {
+  $(k).oninput = e => {
+    const key = k === "bgblur" ? "bgBlur" : k;
+    S[key] = parseFloat(e.target.value);
+    save();
+    syncUI();
+  };
+}
+$("bgblur_on").onchange = e => {
+  S.bgBlurOn = e.target.checked;
+  save();
+  syncUI();
+  if (S.bgBlurOn && visionRuntime && !segTracker && !segLoading) {
+    ensureSegmenter();
+  }
+  if (!S.bgBlurOn) {
+    bgCanvas.hidden = true;
+    bgReady = false;
+  }
+};
 $("labels").onchange = e => { S.labels = e.target.checked; save(); };
 $("reveal").onchange = e => { S.reveal = e.target.value; S.cut = 0.5; save(); syncUI(); };
 $("showdata").onchange = e => { S.showdata = e.target.checked; save(); syncUI(); };
@@ -904,7 +936,6 @@ function decodeMeshes() {
 function syncCameraProjection() {
   if (!cam) return;
   const { arCam, arStage } = getCoverTransform();
-  // Match object-fit: cover cropping: when stage is wider than raw camera, effective vertical FOV narrows by arCam/arStage.
   const fovScale = Math.min(1, arCam / arStage);
   cam.fov = (2 * Math.atan(Math.tan(BASE_VFOV_RAD / 2) * fovScale)) * 180 / Math.PI;
   cam.aspect = arStage;
@@ -967,6 +998,15 @@ function applyStyle() {
   });
 }
 
+const fgCanvas = document.createElement("canvas");
+const fgCtx = fgCanvas.getContext("2d");
+const bgBlurSmallCanvas = document.createElement("canvas");
+const bgBlurSmallCtx = bgBlurSmallCanvas.getContext("2d");
+const segMaskCanvas = document.createElement("canvas");
+const segMaskCtx = segMaskCanvas.getContext("2d");
+let segMaskImgData = null;
+let bgReady = false;
+
 function resize() {
   const r = stage.getBoundingClientRect();
   W = Math.max(2, Math.round(r.width)); H = Math.max(2, Math.round(r.height));
@@ -976,9 +1016,111 @@ function resize() {
     syncCameraProjection();
     ortho.right = W; ortho.top = H; ortho.updateProjectionMatrix();
   }
-  for (const id of ["shade", "hud"]) { const c = $(id); c.width = W; c.height = H; }
+  for (const id of ["bg", "shade", "hud"]) { const c = $(id); c.width = W; c.height = H; }
+  fgCanvas.width = W; fgCanvas.height = H;
 }
 new ResizeObserver(resize).observe(stage);
+
+// ------------------------------ person-preserving background blur ------------------------------
+function getVideoCoverRect(vw, vh, targetW, targetH) {
+  const videoAr = vw / Math.max(1, vh), targetAr = targetW / Math.max(1, targetH);
+  let sx = 0, sy = 0, sw = vw, sh = vh;
+  if (videoAr > targetAr) {
+    sw = vh * targetAr;
+    sx = (vw - sw) / 2;
+  } else if (videoAr < targetAr) {
+    sh = vw / targetAr;
+    sy = (vh - sh) / 2;
+  }
+  return { sx, sy, sw, sh };
+}
+
+function renderSegmentedBackground(now) {
+  if (!S.bgBlurOn || !segTracker || video.readyState < 2 || !video.videoWidth || !video.videoHeight) {
+    bgCanvas.hidden = true;
+    bgReady = false;
+    return;
+  }
+  const vw = video.videoWidth, vh = video.videoHeight;
+  let sr = null;
+  try {
+    sr = segTracker.segmentForVideo(video, now);
+    const masks = sr && sr.confidenceMasks;
+    const maskObj = masks && masks.length ? (masks.length > 1 ? masks[1] : masks[0]) : null;
+    if (!maskObj) {
+      bgCanvas.hidden = true;
+      bgReady = false;
+      return;
+    }
+
+    const mw = maskObj.width, mh = maskObj.height;
+    const arr = maskObj.getAsFloat32Array();
+    if (segMaskCanvas.width !== mw || segMaskCanvas.height !== mh) {
+      segMaskCanvas.width = mw;
+      segMaskCanvas.height = mh;
+      segMaskImgData = segMaskCtx.createImageData(mw, mh);
+    }
+    const px = segMaskImgData.data;
+    for (let i = 0; i < arr.length; i++) {
+      // Softly ramp person confidence [0.22..0.68] -> [0..255] for clean hair & shoulder edges
+      const t = Math.max(0, Math.min(1, (arr[i] - 0.22) / 0.46));
+      const smooth = t * t * (3 - 2 * t);
+      const o = i * 4;
+      px[o] = 255;
+      px[o + 1] = 255;
+      px[o + 2] = 255;
+      px[o + 3] = Math.round(smooth * 255);
+    }
+    segMaskCtx.putImageData(segMaskImgData, 0, 0);
+
+    const { sx, sy, sw, sh } = getVideoCoverRect(vw, vh, W, H);
+    const bgCtx = bgCanvas.getContext("2d");
+    const blurPx = Math.max(4, S.bgBlur);
+
+    // 1. Blurred background layer (padded slightly so blur edges do not darken)
+    bgCtx.clearRect(0, 0, W, H);
+    if (typeof bgCtx.filter === "string") {
+      const pad = Math.ceil(blurPx * 1.4);
+      bgCtx.save();
+      bgCtx.filter = "blur(" + blurPx + "px)";
+      bgCtx.drawImage(video, sx, sy, sw, sh, -pad, -pad, W + pad * 2, H + pad * 2);
+      bgCtx.restore();
+    } else {
+      const scale = Math.max(0.05, 0.22 - blurPx * 0.005);
+      const swSmall = Math.max(8, Math.round(W * scale));
+      const shSmall = Math.max(8, Math.round(H * scale));
+      if (bgBlurSmallCanvas.width !== swSmall || bgBlurSmallCanvas.height !== shSmall) {
+        bgBlurSmallCanvas.width = swSmall;
+        bgBlurSmallCanvas.height = shSmall;
+      }
+      bgBlurSmallCtx.drawImage(video, sx, sy, sw, sh, 0, 0, swSmall, shSmall);
+      bgCtx.imageSmoothingEnabled = true;
+      bgCtx.drawImage(bgBlurSmallCanvas, 0, 0, swSmall, shSmall, 0, 0, W, H);
+    }
+
+    // 2. Sharp foreground user cutout using exact same cover crop on segmentation mask
+    const msx = (sx / vw) * mw, msy = (sy / vh) * mh;
+    const msw = (sw / vw) * mw, msh = (sh / vh) * mh;
+    fgCtx.clearRect(0, 0, W, H);
+    fgCtx.save();
+    if (typeof fgCtx.filter === "string") fgCtx.filter = "blur(1.5px)";
+    fgCtx.drawImage(segMaskCanvas, msx, msy, msw, msh, 0, 0, W, H);
+    fgCtx.filter = "none";
+    fgCtx.globalCompositeOperation = "source-in";
+    fgCtx.drawImage(video, sx, sy, sw, sh, 0, 0, W, H);
+    fgCtx.restore();
+
+    // 3. Draw sharp user over blurred background
+    bgCtx.drawImage(fgCanvas, 0, 0, W, H);
+    bgCanvas.hidden = false;
+    bgReady = true;
+  } catch (e) {
+    bgCanvas.hidden = true;
+    bgReady = false;
+  } finally {
+    if (sr && typeof sr.close === "function") sr.close();
+  }
+}
 
 // ------------------------------ head tracking ------------------------------
 const head = { found: false, pos: null, quat: null, scl: null, fitS: 1, fitX: 0, fitY: 0, jaw: 0, lms: null };
@@ -1002,7 +1144,6 @@ function updateHead(matrixData, lms, jawOpen) {
   head.jaw += (jawOpen - head.jaw) * 0.6;
   tmpM.compose(head.pos, head.quat, head.scl);
 
-  // Project 3D reference points into stage NDC and compare against object-fit:cover-transformed landmarks
   let pmx = 0, pmy = 0, qmx = 0, qmy = 0; const P = [], Q = [];
   for (const id of FIT_IDS) {
     tmpV.fromArray(META.fit[id]).applyMatrix4(tmpM).applyMatrix4(baseProj);
@@ -1015,7 +1156,6 @@ function updateHead(matrixData, lms, jawOpen) {
   pmx /= P.length; pmy /= P.length; qmx /= P.length; qmy /= P.length;
   let num = 0, den = 0;
   for (let i = 0; i < P.length; i++) {
-    // Weight similarity scale in physical stage pixel space so portrait/landscape ratios behave identically
     const ax = (P[i][0] - pmx) * W, ay = (P[i][1] - pmy) * H;
     const bx = (Q[i][0] - qmx) * W, by = (Q[i][1] - qmy) * H;
     num += ax * bx + ay * by; den += ax * ax + ay * ay;
@@ -1216,14 +1356,16 @@ function drawLabels(g, lens) {
   });
 }
 
-// ------------------------------ clean offscreen recording compositor ------------------------------
+// ------------------------------ MP4 offscreen recording compositor ------------------------------
 const recBtn = $("rec-btn"), recLabel = $("rec-label"), recTimer = $("rec-timer"), downloadClip = $("download-clip");
 const recCanvas = document.createElement("canvas");
 const recCtx = recCanvas.getContext("2d");
 const recMaskCanvas = document.createElement("canvas");
 const recMaskCtx = recMaskCanvas.getContext("2d");
 
-let mediaRecorder = null, recChunks = [], recActive = false, recStartAt = 0, recTickId = 0, lastClipUrl = null;
+let mediaRecorder = null, recChunks = [], recActive = false, recBusy = false, recMode = "mediarecorder";
+let recStartAt = 0, recTickId = 0, lastClipUrl = null;
+let mp4Muxer = null, videoEncoder = null, recFrameCount = 0, lastEncodedTsUs = -1;
 
 function formatElapsed(ms) {
   const sec = Math.max(0, Math.floor(ms / 1000));
@@ -1232,18 +1374,39 @@ function formatElapsed(ms) {
   return m + ":" + s;
 }
 
-function pickRecorderMime() {
-  const candidates = [
-    "video/webm;codecs=vp9",
-    "video/webm;codecs=vp8",
-    "video/webm",
+function pickMp4RecorderMime() {
+  if (typeof MediaRecorder === "undefined") return "";
+  const mp4Candidates = [
+    "video/mp4;codecs=avc1.42E01E",
+    "video/mp4;codecs=avc1.424028",
+    "video/mp4;codecs=avc1.640028",
+    "video/mp4;codecs=avc1",
     "video/mp4"
   ];
-  if (typeof MediaRecorder === "undefined") return "";
-  for (const type of candidates) {
+  for (const type of mp4Candidates) {
     if (MediaRecorder.isTypeSupported(type)) return type;
   }
   return "";
+}
+
+function pickWebmFallbackMime() {
+  if (typeof MediaRecorder === "undefined") return "";
+  for (const type of ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"]) {
+    if (MediaRecorder.isTypeSupported(type)) return type;
+  }
+  return "";
+}
+
+async function pickWebCodecsAvcConfig(rw, rh) {
+  if (typeof VideoEncoder === "undefined" || typeof VideoFrame === "undefined") return null;
+  for (const codec of ["avc1.42001f", "avc1.42E01E", "avc1.64001f", "avc1.640028"]) {
+    try {
+      const cfg = { codec, width: rw, height: rh, bitrate: 4500000, framerate: 30 };
+      const sup = await VideoEncoder.isConfigSupported(cfg);
+      if (sup && sup.supported) return cfg;
+    } catch (e) {}
+  }
+  return null;
 }
 
 function sizeRecordingCanvas() {
@@ -1262,23 +1425,39 @@ function sizeRecordingCanvas() {
   recMaskCanvas.height = recCanvas.height;
 }
 
+function triggerClipDownload(blob, ext) {
+  if (lastClipUrl) URL.revokeObjectURL(lastClipUrl);
+  lastClipUrl = URL.createObjectURL(blob);
+  const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+  const filename = "xray-mirror-" + stamp + "." + ext;
+  downloadClip.href = lastClipUrl;
+  downloadClip.download = filename;
+  downloadClip.textContent = "Download " + ext.toUpperCase();
+  downloadClip.hidden = false;
+
+  const a = document.createElement("a");
+  a.href = lastClipUrl;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setStatus("Saved " + ext.toUpperCase() + " recording.", "ok");
+}
+
 function compositeRecordingFrame(lens, lensCx, lensCy) {
   if (!recActive) return;
   const rw = recCanvas.width, rh = recCanvas.height;
   recCtx.clearRect(0, 0, rw, rh);
 
-  // 1. Camera feed (cover-cropped to selected composition and horizontally mirrored) or dark demo bg
-  if (video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) {
-    const vw = video.videoWidth, vh = video.videoHeight;
-    const videoAr = vw / vh, targetAr = rw / rh;
-    let sx = 0, sy = 0, sw = vw, sh = vh;
-    if (videoAr > targetAr) {
-      sw = vh * targetAr;
-      sx = (vw - sw) / 2;
-    } else if (videoAr < targetAr) {
-      sh = vw / targetAr;
-      sy = (vh - sh) / 2;
-    }
+  // 1. Camera feed (with background blur if active) or dark demo background
+  if (S.bgBlurOn && bgReady) {
+    recCtx.save();
+    recCtx.translate(rw, 0);
+    recCtx.scale(-1, 1);
+    recCtx.drawImage(bgCanvas, 0, 0, rw, rh);
+    recCtx.restore();
+  } else if (video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) {
+    const { sx, sy, sw, sh } = getVideoCoverRect(video.videoWidth, video.videoHeight, rw, rh);
     recCtx.save();
     recCtx.translate(rw, 0);
     recCtx.scale(-1, 1);
@@ -1316,75 +1495,138 @@ function compositeRecordingFrame(lens, lensCx, lensCy) {
   recCtx.drawImage(recMaskCanvas, 0, 0, rw, rh);
   recCtx.restore();
 
-  // 3. Heads-up layer (#hud) — labels, lens ring, tracking dots (never HTML controls or toolbars)
+  // 3. Heads-up layer (#hud) — labels, lens ring, tracking dots (no UI controls)
   recCtx.drawImage($("hud"), 0, 0, rw, rh);
+
+  // If using WebCodecs MP4 fallback encoder, push frame directly
+  if (recMode === "webcodecs" && videoEncoder && videoEncoder.state === "configured" && videoEncoder.encodeQueueSize < 8) {
+    const nowUs = Math.max(lastEncodedTsUs + 1, Math.round((performance.now() - recStartAt) * 1000));
+    lastEncodedTsUs = nowUs;
+    const frame = new VideoFrame(recCanvas, { timestamp: nowUs });
+    videoEncoder.encode(frame, { keyFrame: recFrameCount % 30 === 0 });
+    frame.close();
+    recFrameCount++;
+  }
 }
 
-function startRecording() {
+async function startRecording() {
+  if (recBusy) return;
   if (!renderer) {
     setStatus("Start the camera (or Demo Mode) before recording.", "bad");
     return;
   }
-  if (typeof MediaRecorder === "undefined" || !recCanvas.captureStream) {
-    setStatus("Recording is not supported in this browser.", "bad");
-    return;
-  }
-  sizeRecordingCanvas();
-  recChunks = [];
-  const mime = pickRecorderMime();
-  const stream = recCanvas.captureStream(30);
+  recBusy = true;
+  recBtn.disabled = true;
   try {
-    mediaRecorder = mime ? new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 4500000 }) : new MediaRecorder(stream);
-  } catch (e) {
-    mediaRecorder = new MediaRecorder(stream);
+    sizeRecordingCanvas();
+    const rw = recCanvas.width, rh = recCanvas.height;
+    const nativeMp4 = pickMp4RecorderMime();
+
+    if (nativeMp4) {
+      recMode = "mediarecorder";
+      recChunks = [];
+      const stream = recCanvas.captureStream(30);
+      mediaRecorder = new MediaRecorder(stream, { mimeType: nativeMp4, videoBitsPerSecond: 4500000 });
+      mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) recChunks.push(e.data); };
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(recChunks, { type: "video/mp4" });
+        triggerClipDownload(blob, "mp4");
+      };
+      mediaRecorder.start(250);
+    } else {
+      const avcCfg = await pickWebCodecsAvcConfig(rw, rh);
+      if (avcCfg) {
+        const { Muxer, ArrayBufferTarget } = await import(MP4_MUXER_URL);
+        recMode = "webcodecs";
+        recFrameCount = 0;
+        lastEncodedTsUs = -1;
+        mp4Muxer = new Muxer({
+          target: new ArrayBufferTarget(),
+          video: { codec: "avc", width: rw, height: rh },
+          fastStart: "in-memory",
+          firstTimestampBehavior: "offset"
+        });
+        videoEncoder = new VideoEncoder({
+          output: (chunk, meta) => mp4Muxer.addVideoChunk(chunk, meta),
+          error: e => setStatus("MP4 encoder error: " + e.message, "bad")
+        });
+        videoEncoder.configure(avcCfg);
+      } else {
+        const webmMime = pickWebmFallbackMime();
+        if (!webmMime && typeof MediaRecorder === "undefined") {
+          setStatus("Recording is not supported in this browser.", "bad");
+          return;
+        }
+        recMode = "mediarecorder";
+        recChunks = [];
+        const stream = recCanvas.captureStream(30);
+        mediaRecorder = webmMime ? new MediaRecorder(stream, { mimeType: webmMime, videoBitsPerSecond: 4500000 }) : new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) recChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          const outType = (mediaRecorder && mediaRecorder.mimeType) || "video/webm";
+          const ext = outType.includes("mp4") ? "mp4" : "webm";
+          const blob = new Blob(recChunks, { type: outType });
+          triggerClipDownload(blob, ext);
+        };
+        mediaRecorder.start(250);
+      }
+    }
+
+    recActive = true;
+    recStartAt = performance.now();
+    downloadClip.hidden = true;
+    recBtn.classList.add("recording");
+    recBtn.setAttribute("aria-pressed", "true");
+    recLabel.textContent = "Stop Recording";
+    recTimer.hidden = false;
+    recTimer.textContent = "00:00";
+    recTickId = setInterval(() => {
+      recTimer.textContent = formatElapsed(performance.now() - recStartAt);
+    }, 250);
+  } catch (err) {
+    setStatus("Could not start MP4 recording: " + (err && err.message ? err.message : err), "bad");
+  } finally {
+    recBtn.disabled = false;
+    recBusy = false;
   }
-
-  mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) recChunks.push(e.data); };
-  mediaRecorder.onstop = () => {
-    const outType = (mediaRecorder && mediaRecorder.mimeType) || "video/webm";
-    const ext = outType.includes("mp4") ? "mp4" : "webm";
-    const blob = new Blob(recChunks, { type: outType });
-    if (lastClipUrl) URL.revokeObjectURL(lastClipUrl);
-    lastClipUrl = URL.createObjectURL(blob);
-    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
-    const filename = "xray-mirror-" + stamp + "." + ext;
-    downloadClip.href = lastClipUrl;
-    downloadClip.download = filename;
-    downloadClip.hidden = false;
-
-    const a = document.createElement("a");
-    a.href = lastClipUrl;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setStatus("Recording saved (" + ext.toUpperCase() + ").", "ok");
-  };
-
-  recActive = true;
-  recStartAt = performance.now();
-  downloadClip.hidden = true;
-  recBtn.classList.add("recording");
-  recBtn.setAttribute("aria-pressed", "true");
-  recLabel.textContent = "Stop Recording";
-  recTimer.hidden = false;
-  recTimer.textContent = "00:00";
-  recTickId = setInterval(() => {
-    recTimer.textContent = formatElapsed(performance.now() - recStartAt);
-  }, 250);
-  mediaRecorder.start(250);
 }
 
-function stopRecording() {
-  if (!recActive) return;
+async function stopRecording() {
+  if (!recActive || recBusy) return;
+  recBusy = true;
   recActive = false;
   clearInterval(recTickId);
+  recBtn.disabled = true;
   recBtn.classList.remove("recording");
   recBtn.setAttribute("aria-pressed", "false");
   recLabel.textContent = "Start Recording";
   recTimer.hidden = true;
-  if (mediaRecorder && mediaRecorder.state !== "inactive") {
-    mediaRecorder.stop();
+
+  try {
+    if (recMode === "webcodecs" && videoEncoder && mp4Muxer) {
+      setStatus("Finalizing MP4…");
+      if (recFrameCount === 0 && videoEncoder.state === "configured") {
+        const frame = new VideoFrame(recCanvas, { timestamp: 0 });
+        videoEncoder.encode(frame, { keyFrame: true });
+        frame.close();
+        recFrameCount++;
+      }
+      await videoEncoder.flush();
+      videoEncoder.close();
+      videoEncoder = null;
+      mp4Muxer.finalize();
+      const { buffer } = mp4Muxer.target;
+      mp4Muxer = null;
+      const blob = new Blob([buffer], { type: "video/mp4" });
+      triggerClipDownload(blob, "mp4");
+    } else if (mediaRecorder && mediaRecorder.state !== "inactive") {
+      mediaRecorder.stop();
+    }
+  } catch (err) {
+    setStatus("Recording save failed: " + (err && err.message ? err.message : err), "bad");
+  } finally {
+    recBtn.disabled = false;
+    recBusy = false;
   }
 }
 
@@ -1399,6 +1641,8 @@ stage.addEventListener("pointermove", e => { const r = stage.getBoundingClientRe
 stage.addEventListener("pointerleave", () => { pointer = null; });
 
 function renderFrame(now, faceLms, hands, sides) {
+  renderSegmentedBackground(now);
+
   const sg = $("shade").getContext("2d"); sg.clearRect(0, 0, W, H);
   handRigs.forEach((rig, i) => {
     const lms = hands[i];
@@ -1492,17 +1736,39 @@ function renderFrame(now, faceLms, hands, sides) {
 }
 
 // ------------------------------ start-up ------------------------------
-let faceTracker = null, handTracker = null;
+let visionRuntime = null, visionFiles = null, faceTracker = null, handTracker = null, segTracker = null, segLoading = false;
+
+async function ensureSegmenter() {
+  if (segTracker || segLoading || !visionRuntime || !visionFiles) return;
+  segLoading = true;
+  try {
+    const mkSeg = d => visionRuntime.ImageSegmenter.createFromOptions(visionFiles, {
+      baseOptions: { modelAssetPath: SEG_MODEL, delegate: d },
+      runningMode: "VIDEO",
+      outputCategoryMask: false,
+      outputConfidenceMasks: true
+    });
+    try { segTracker = await mkSeg("GPU"); } catch (e) { segTracker = await mkSeg("CPU"); }
+  } catch (e) {
+    segTracker = null;
+  } finally {
+    segLoading = false;
+  }
+}
+
 async function loadTrackers() {
-  const vision = await import(MP + "/vision_bundle.mjs");
-  const files = await vision.FilesetResolver.forVisionTasks(MP + "/wasm");
-  const mkFace = d => vision.FaceLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: FACE_MODEL, delegate: d },
+  visionRuntime = await import(MP + "/vision_bundle.mjs");
+  visionFiles = await visionRuntime.FilesetResolver.forVisionTasks(MP + "/wasm");
+  const mkFace = d => visionRuntime.FaceLandmarker.createFromOptions(visionFiles, { baseOptions: { modelAssetPath: FACE_MODEL, delegate: d },
     runningMode: "VIDEO", numFaces: 1, outputFacialTransformationMatrixes: true, outputFaceBlendshapes: true });
-  const mkHand = d => vision.HandLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: HAND_MODEL, delegate: d },
+  const mkHand = d => visionRuntime.HandLandmarker.createFromOptions(visionFiles, { baseOptions: { modelAssetPath: HAND_MODEL, delegate: d },
     runningMode: "VIDEO", numHands: 2 });
   try { faceTracker = await mkFace("GPU"); } catch (e) { faceTracker = await mkFace("CPU"); }
   try { try { handTracker = await mkHand("GPU"); } catch (e) { handTracker = await mkHand("CPU"); } }
   catch (e) { handTracker = null; }
+  // Preload selfie segmenter quietly in background (or immediately if blur is already on)
+  if (S.bgBlurOn) await ensureSegmenter();
+  else ensureSegmenter();
 }
 
 function liveLoop() {
@@ -1558,7 +1824,6 @@ function demoLoop() {
     const now = performance.now(), t = still ? 1.2 : now / 1000;
     const m = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(-0.06 + 0.05 * Math.sin(t * 0.7), 0.42 * Math.sin(t * 0.5 + 0.9), 0.04, "YXZ"));
     m.setPosition(-5 + 2 * Math.sin(t * 0.4), 1.5, -46);
-    // Project synthetic landmarks in raw 4:3 camera coordinates so demo exercises the exact cover-crop pipeline
     const lms = [];
     for (const id of FIT_IDS) {
       const v = new THREE.Vector3().fromArray(META.fit[id]).applyMatrix4(m).applyMatrix4(demoProj);

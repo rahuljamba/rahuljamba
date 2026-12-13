@@ -153,23 +153,25 @@
   }
   .stage-shell[data-device="iphone"] .stage {
     width: min(100%, 402px);
+    max-height: calc(100dvh - 82px);
     aspect-ratio: var(--ar, 0.45995);
     border-radius: 52px;
     border: 4px solid rgba(255, 255, 255, 0.22);
     box-shadow: 0 26px 70px rgba(0, 0, 0, 0.72);
   }
   .stage-shell[data-device="iphone"] .stage-controls {
-    left: 18px;
-    right: 18px;
-    bottom: 18px;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
   }
   .stage-shell[data-device="iphone"] .settings-overlay {
     left: 16px;
-    bottom: 66px;
+    bottom: 64px;
     width: calc(100% - 32px);
   }
   .stage-shell[data-device="mobile"] .stage {
     width: min(100%, 390px);
+    max-height: calc(100dvh - 82px);
     border-radius: 30px;
     border: 2px solid rgba(255, 255, 255, 0.16);
     box-shadow: 0 22px 54px rgba(0, 0, 0, 0.6);
@@ -183,6 +185,7 @@
   .stage {
     position: relative;
     width: min(100%, var(--device-max), calc((100dvh - 96px) * var(--ar, 1.3333)));
+    max-height: calc(100dvh - 82px);
     aspect-ratio: var(--ar, 1.3333);
     background: radial-gradient(ellipse at 50% 40%, #131a2b, #05070c 75%);
     border: 1px solid var(--line);
@@ -193,6 +196,7 @@
   .stage:fullscreen {
     width: min(100vw, calc(100vh * var(--ar, 1.3333))) !important;
     max-width: none !important;
+    max-height: none !important;
     border-radius: 0 !important;
     border: 0 !important;
     background: #05070c;
@@ -261,15 +265,26 @@
     align-items: center;
     justify-content: center;
     border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    background: rgba(9, 13, 22, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(9, 13, 22, 0.74);
     color: var(--fg);
     cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
     transition: border-color .2s, background .2s, transform .15s;
+  }
+  .settings-pill-btn {
+    width: auto;
+    height: 40px;
+    padding: 0 13px;
+    gap: 7px;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    border-color: rgba(127, 209, 255, 0.45);
   }
   .icon-glass-btn:hover {
     border-color: rgba(127, 209, 255, 0.75);
-    background: rgba(14, 20, 32, 0.84);
+    background: rgba(14, 20, 32, 0.88);
     transform: translateY(-1px);
   }
   .icon-glass-btn[aria-expanded="true"] {
@@ -469,9 +484,11 @@
 
   @media (max-width: 640px) {
     .studio-main { padding: 8px 10px 16px; }
+    .stage { max-height: calc(100dvh - 134px) !important; }
     .stage-shell:not([data-device="iphone"]):not([data-device="mobile"]) .stage {
-      width: min(100%, var(--device-max), calc((100dvh - 130px) * var(--ar, 1.3333)));
+      width: min(100%, var(--device-max), calc((100dvh - 134px) * var(--ar, 1.3333)));
     }
+    .settings-pill-btn { padding: 0 11px; font-size: 12px; gap: 5px; }
     .rec-btn { padding: 0 12px; font-size: 12px; }
     .settings-overlay { left: 8px; bottom: 56px; width: calc(100% - 16px); max-height: calc(100% - 66px); }
   }
@@ -612,17 +629,17 @@
 
       <!-- Bottom Inside-Frame Controls -->
       <div class="stage-controls">
-        <!-- Bottom-Left: Floating Icon Only (no text) -->
+        <!-- Bottom-Left: In-Frame Settings Control -->
         <button
           id="settings-toggle"
           type="button"
-          class="icon-glass-btn"
-          aria-label="Effects and layer controls"
+          class="icon-glass-btn settings-pill-btn"
+          aria-label="Settings and layer controls"
           aria-expanded="false"
           aria-controls="settings-drawer"
-          title="Effects & Layer Controls"
+          title="Settings &amp; Layer Controls"
         >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="4" y1="21" x2="4" y2="14"></line>
             <line x1="4" y1="10" x2="4" y2="3"></line>
             <line x1="12" y1="21" x2="12" y2="12"></line>
@@ -633,6 +650,7 @@
             <line x1="9" y1="8" x2="15" y2="8"></line>
             <line x1="17" y1="16" x2="23" y2="16"></line>
           </svg>
+          <span>Settings</span>
         </button>
 
         <!-- Bottom-Center: Recording Controls -->

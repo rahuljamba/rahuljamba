@@ -1,0 +1,527 @@
+/**
+ * Single Source of Truth for Rahul Jamba's Portfolio Data, Projects & Architecture Nodes.
+ * Strictly factual — derived directly from supplied career & technical history.
+ */
+
+window.PORTFOLIO_DATA = {
+  profile: {
+    name: "Rahul Jamba",
+    title: "Lead iOS & IoT Architecture Engineer | SwiftUI | Python | AI/ML | Connected Healthcare Systems",
+    experience: "11+ Years in Mobile Application Development",
+    location: "Bangalore, India",
+    education: "Bachelor of Computer Applications (BCA), SSM College, Dinanagar, 2013",
+    email: "rahuljamba.exe@gmail.com",
+    whatsappDisplay: "+91-9988542426",
+    whatsappUrl: "https://wa.me/919988542426",
+    linkedinUrl: "https://in.linkedin.com/in/rahuljamba",
+    youtubeUrl: "https://www.youtube.com/channel/UCgg64-3AakQiNOfWaKYaQXA",
+    youtubeSubscribeUrl: "https://www.youtube.com/channel/UCgg64-3AakQiNOfWaKYaQXA?sub_confirmation=1",
+    githubUrl: "https://github.com/rahuljamba",
+  },
+
+  /**
+   * Optional YouTube Video Embeds:
+   * Add actual YouTube video IDs (e.g. { id: "VIDEO_ID", topic: "SwiftUI & BLE" }) to render inline players.
+   * Left empty by default so no video titles or statistics are fabricated.
+   */
+  youtubeVideos: [],
+
+  healthcarePipeline: [
+    {
+      step: "01",
+      title: "IoT / Medical Device",
+      subtitle: "Physical Telemetry Source",
+      protocols: ["Medical Sensors", "Arduino Prototypes", "Asset & Hardware Tags"],
+      detail:
+        "Connected physiological and environmental hardware endpoints capturing raw telemetry, device states, and unique hardware identifiers.",
+    },
+    {
+      step: "02",
+      title: "BLE / NFC",
+      subtitle: "Hardware Transport Layer",
+      protocols: ["CoreBluetooth", "GATT Services", "CoreNFC", "Hex Payload Parsing"],
+      detail:
+        "Low-energy peripheral discovery, GATT characteristic subscriptions, NFC tag interrogation, and hexadecimal packet decoding into structured readings.",
+    },
+    {
+      step: "03",
+      title: "Native iOS Application",
+      subtitle: "Edge Orchestration & Persistence",
+      protocols: ["Swift", "SwiftUI", "Swift Concurrency", "SwiftData / Core Data"],
+      detail:
+        "Resilient iOS edge hub orchestrating peripheral communication, background tasks, offline-first persistence, and encrypted transport.",
+    },
+    {
+      step: "04",
+      title: "Python Backend",
+      subtitle: "API & Telemetry Infrastructure",
+      protocols: ["Python", "FastAPI", "Flask / Django", "MySQL / MongoDB"],
+      detail:
+        "High-throughput asynchronous REST APIs and persistence pipelines engineered for low-latency synchronization and scalable service integration.",
+    },
+    {
+      step: "05",
+      title: "LLM / AI Processing",
+      subtitle: "On-Device & Assisted Workflows",
+      protocols: ["llama.cpp", "Qwen Models", "Core ML", "Vision / YOLO SDK"],
+      detail:
+        "Privacy-preserving on-device LLM inference and computer vision pipelines supporting AI-assisted health information workflows without leaking sensitive raw data.",
+    },
+    {
+      step: "06",
+      title: "User Interface",
+      subtitle: "Real-Time Human Insight",
+      protocols: ["SwiftUI", "UIKit", "Jetpack Compose", "Real-Time Metrics"],
+      detail:
+        "Responsive, accessible mobile interfaces transforming complex hardware telemetry and AI-assisted summaries into clear, actionable workflows.",
+    },
+  ],
+
+  architecturePillars: [
+    {
+      id: "mobile-arch",
+      label: "Mobile Application Architecture",
+      tag: "Core Specialization",
+      stack: ["Swift", "SwiftUI", "UIKit", "MVVM", "Clean Architecture", "VIPER", "TCA", "Modular Architecture", "Dependency Injection"],
+      summary:
+        "Designing scalable multi-module iOS codebases with clear separation of concerns, protocol-driven dependency injection, and predictable state management across SwiftUI and UIKit.",
+      blueprint: ["UI Layer (SwiftUI / UIKit)", "State & Domain (MVVM / TCA / VIPER)", "Modular SPM Packages", "DI Container & Protocols"],
+    },
+    {
+      id: "api-backend",
+      label: "API & Backend Integration",
+      tag: "4+ Years Python",
+      stack: ["Python", "FastAPI", "Flask", "Django", "URLSession", "REST API Architecture", "WebSockets", "API Performance Optimization"],
+      summary:
+        "Building asynchronous Python backend services and resilient mobile networking clients—from low-latency WebSocket streams to optimized REST APIs.",
+      blueprint: ["URLSession / WebSocket Client", "Async/Await Transport", "FastAPI / Flask / Django", "Query & Endpoint Profiling"],
+    },
+    {
+      id: "persistence",
+      label: "Database & Local Persistence",
+      tag: "Offline-First",
+      stack: ["Core Data", "SwiftData", "Room Database", "MySQL", "MongoDB"],
+      summary:
+        "Ensuring dependable app behavior in low-connectivity field environments with structured local stores, background sync, and server-side relational/document databases.",
+      blueprint: ["Local Entity Graph (SwiftData / Core Data / Room)", "Conflict-Safe Sync Queue", "MySQL / MongoDB Storage"],
+    },
+    {
+      id: "hardware-comm",
+      label: "Hardware Communication",
+      tag: "IoT & Embedded",
+      stack: ["CoreBluetooth", "BLE", "GATT Communication", "CoreNFC", "NFC", "Arduino Prototyping", "Hexadecimal Data Parsing"],
+      summary:
+        "Bridging physical sensors, medical devices, and industrial tags with native iOS through deterministic BLE state machines, NFC tag parsing, and Arduino test harnesses.",
+      blueprint: ["Physical Tag / Medical Device / Arduino", "BLE GATT / CoreNFC Layer", "Hexadecimal Frame Decoder", "Domain Telemetry Model"],
+    },
+    {
+      id: "ai-integration",
+      label: "AI Model Integration",
+      tag: "Privacy-First Edge AI",
+      stack: ["llama.cpp", "Qwen models", "Core ML", "Vision Framework", "YOLO SDK", "C++ and Swift interoperability", "JNI"],
+      summary:
+        "Embedding local LLMs and real-time computer vision directly onto mobile hardware using C++/Swift interoperability, Android JNI bridges, and on-demand model delivery.",
+      blueprint: ["On-Demand Model Delivery", "C++ / llama.cpp & JNI Runtime", "Core ML / Vision / YOLO", "On-Device Inference UI"],
+    },
+    {
+      id: "performance",
+      label: "Performance Optimization",
+      tag: "Measured Impact",
+      stack: ["Xcode Instruments", "Swift Concurrency", "Combine", "Memory & Scroll Profiling"],
+      summary:
+        "Eliminating main-thread bottlenecks, optimizing high-frequency WebSocket UI updates, and profiling memory/CPU usage—achieving measurable gains such as 20% scrolling performance improvements.",
+      blueprint: ["Xcode Instruments Trace", "Background Actor Isolation", "Diffable / Lazy Rendering", "Verified Frame-Rate & Latency"],
+    },
+    {
+      id: "security-cicd",
+      label: "Secure & Scalable Engineering",
+      tag: "Delivery & Quality",
+      stack: ["XCTest", "CI/CD", "Jenkins", "Fastlane", "Git", "Swift Package Manager", "CocoaPods"],
+      summary:
+        "Automating reliable release pipelines, enforcing unit test coverage, preserving user privacy with local inference, and mentoring engineering teams on clean Git and SDK workflows.",
+      blueprint: ["Modular Git Workflows", "XCTest Verification", "Jenkins + Fastlane CI/CD", "Privacy-Focused Edge Execution"],
+    },
+  ],
+
+  projects: [
+    {
+      id: "iot-enterprise-logistics",
+      number: "01",
+      featured: true,
+      filterCategory: "iot",
+      title: "IoT Enterprise Logistics & Hardware Manifest",
+      company: "Routeware Pvt Ltd",
+      role: "Lead iOS & IoT Engineer",
+      domain: "IoT / Supply Chain / Hardware Automation",
+      duration: "March 2025 – Present",
+      techStack: [
+        "SwiftUI",
+        "CoreNFC",
+        "CoreBluetooth",
+        "Arduino IDE",
+        "Python",
+        "REST APIs",
+        "Swift Concurrency",
+      ],
+      summary:
+        "An enterprise-grade smart logistics and hardware ecosystem designed to scan physical assets through NFC and BLE technologies and automate manifest workflows.",
+      description:
+        "An enterprise-grade smart logistics and hardware ecosystem designed to scan physical assets through NFC and BLE technologies and automate manifest workflows across field operations.",
+      contributions: [
+        "Architected NFC and BLE scanning layers.",
+        "Extracted unique identifiers from physical hardware tags.",
+        "Worked with Arduino modules for hardware simulation and tag payload testing.",
+        "Developed and optimized asynchronous Python APIs.",
+        "Investigated backend performance bottlenecks.",
+        "Used Xcode Instruments for performance profiling.",
+        "Optimized background processing and mobile hardware interactions.",
+      ],
+      architectureFlow: [
+        "Physical Asset Tags (NFC / BLE) & Arduino Test Modules",
+        "CoreNFC & CoreBluetooth Scanning Layer (Swift Concurrency)",
+        "Unique Identifier Extraction & Background Manifest Sync",
+        "Asynchronous Python REST APIs & Bottleneck Optimization",
+        "SwiftUI Enterprise Manifest Interface",
+      ],
+      highlightLabel: "Hardware-to-Cloud Asset Automation",
+    },
+    {
+      id: "savva-ai",
+      number: "02",
+      featured: true,
+      filterCategory: "ai",
+      title: "Savva.ai (AI & Cross-Platform Integration)",
+      company: "Remunance Services",
+      role: "Senior Mobile Architect",
+      domain: "Generative AI / Healthcare / Computer Vision / Productivity",
+      duration: "April 2025 – December 2025",
+      techStack: [
+        "SwiftUI",
+        "SwiftData",
+        "C++",
+        "llama.cpp",
+        "Kotlin",
+        "Android Studio",
+        "Jetpack Compose",
+        "JNI",
+        "Room Database",
+      ],
+      summary:
+        "An AI-driven mobile platform bringing privacy-focused local LLM inference and real-time vision processing directly to iOS and Android devices.",
+      description:
+        "An AI-driven mobile platform bringing local LLM inference and real-time vision processing to mobile devices, emphasizing privacy-focused on-device AI processing without mandatory cloud dependency.",
+      contributions: [
+        "Integrated llama.cpp-based local LLM execution.",
+        "Worked with Qwen and other supported language models.",
+        "Integrated C++ AI infrastructure into iOS and Android.",
+        "Implemented Swift/C++ interoperability and JNI integration.",
+        "Developed native iOS interfaces using SwiftUI.",
+        "Developed Android interfaces using Jetpack Compose.",
+        "Designed local persistence using SwiftData and Room Database.",
+        "Implemented on-demand AI model resource delivery.",
+      ],
+      architectureFlow: [
+        "On-Demand AI Model Resource Delivery (Qwen & Supported LLMs)",
+        "Shared C++ AI Infrastructure & llama.cpp Runtime",
+        "Swift/C++ Interop (iOS) & JNI Bridge (Android)",
+        "SwiftData & Room Database Local Persistence",
+        "SwiftUI & Jetpack Compose Privacy-First Interfaces",
+      ],
+      highlightLabel: "Privacy-Focused On-Device AI Processing",
+    },
+    {
+      id: "omron-health-iot",
+      number: "03",
+      featured: true,
+      filterCategory: "iot",
+      title: "OMRON Health IoT",
+      company: "Firminiq Systems (OMRON Client)",
+      role: "iOS & BLE Integration Engineer",
+      domain: "Healthcare / Medical Devices / IoT",
+      duration: "March 2020 – June 2020",
+      techStack: ["Swift", "CoreBluetooth", "BLE", "Hex Data Parsing"],
+      summary:
+        "A medical device integration application communicating with healthcare hardware devices over Bluetooth Low Energy with hexadecimal payload decoding.",
+      description:
+        "A medical device integration application that communicates with healthcare hardware devices using Bluetooth Low Energy to surface real-time health metrics.",
+      contributions: [
+        "Developed BLE communication layers.",
+        "Integrated medical hardware with iOS applications.",
+        "Parsed hexadecimal device payloads.",
+        "Converted received device information into meaningful mobile metrics.",
+        "Worked on real-time health metric monitoring.",
+      ],
+      architectureFlow: [
+        "OMRON Medical Hardware Device",
+        "CoreBluetooth GATT Peripheral Session",
+        "Hexadecimal Payload Parser",
+        "Structured Health Metric Decoder",
+        "Real-Time iOS Health Metric Monitoring",
+      ],
+      highlightLabel: "BLE Medical Device Telemetry",
+    },
+    {
+      id: "koinbx-crypto-trading",
+      number: "04",
+      featured: true,
+      filterCategory: "fintech-enterprise",
+      title: "KoinBX Crypto Trading",
+      company: "KoinBX (Kooz Technology)",
+      role: "Senior iOS Architecture Engineer",
+      domain: "Fintech / Cryptocurrency",
+      duration: "July 2024 – November 2024",
+      techStack: ["Swift", "WebSockets", "Xcode Instruments"],
+      summary:
+        "A high-frequency cryptocurrency trading application featuring real-time WebSocket market streams and a 20% scrolling performance improvement.",
+      description:
+        "A cryptocurrency trading application providing real-time market data and high-frequency trading interfaces engineered for fluid responsiveness under rapid price updates.",
+      contributions: [
+        "Led end-to-end iOS development.",
+        "Implemented real-time WebSocket data handling.",
+        "Optimized live market updates.",
+        "Improved scrolling performance by 20% using Xcode Instruments.",
+      ],
+      architectureFlow: [
+        "Live Exchange WebSocket Streams",
+        "High-Frequency Market Data Pipeline",
+        "Xcode Instruments Profiling & Main-Thread Optimization",
+        "High-Responsiveness Order Book & Trading UI (+20% Scroll Perf)",
+      ],
+      highlightLabel: "20% Faster Scrolling via Xcode Instruments",
+    },
+    {
+      id: "salescam-enterprise",
+      number: "05",
+      featured: false,
+      filterCategory: "fintech-enterprise",
+      title: "SalesCAM Enterprise Solution",
+      company: "Apolis",
+      role: "Senior iOS Engineer / Trainer",
+      domain: "Sales / CRM",
+      duration: "November 2022 – April 2024",
+      techStack: ["UIKit", "Swift", "Core Data", "Swift Package Manager", "XCTest"],
+      summary:
+        "An enterprise camera and sales reporting application engineered for offline-first reliability in low-network field environments.",
+      description:
+        "An enterprise camera and sales reporting application with offline-first capabilities, paired with engineering team mentorship on SDK fundamentals and Git workflows.",
+      contributions: [
+        "Designed local persistence using Core Data.",
+        "Implemented offline-first application workflows.",
+        "Improved application reliability in low-network environments.",
+        "Mentored more than five junior developers.",
+        "Guided developers on SDK fundamentals and Git workflows.",
+      ],
+      architectureFlow: [
+        "Enterprise Camera Capture & Field Reporting UI (UIKit / Swift)",
+        "Core Data Offline-First Persistence Engine",
+        "Resilient Low-Network Sync & XCTest Suite",
+        "Modular SDK Distribution via Swift Package Manager",
+      ],
+      highlightLabel: "Offline-First CRM & Team Mentorship (5+ Devs)",
+    },
+    {
+      id: "sports-11",
+      number: "06",
+      featured: false,
+      filterCategory: "consumer",
+      title: "Sports 11",
+      company: "Mobile Programming LLC",
+      role: "Senior iOS Engineer",
+      domain: "Sports / Entertainment",
+      duration: "November 2021 – October 2022",
+      techStack: ["Swift", "Auto Layout", "Storyboards", "REST APIs"],
+      summary:
+        "A data-intensive sports application delivering live score updates, complex data visualizations, and real-time match UI flows.",
+      description:
+        "A data-intensive sports application with live score updates and sports data visualization built in collaboration with Agile product teams.",
+      contributions: [
+        "Developed complex data visualization interfaces.",
+        "Integrated REST APIs.",
+        "Implemented live sports-related UI updates.",
+        "Collaborated with Agile teams on feature planning and delivery.",
+      ],
+      architectureFlow: [
+        "Sports Data & Match REST APIs",
+        "Live Score & Match State Coordinator",
+        "Adaptive Auto Layout & Storyboard Visualization Views",
+        "Real-Time Match Update Experience",
+      ],
+      highlightLabel: "Data-Intensive Live Sports UI",
+    },
+    {
+      id: "suvich-astrology",
+      number: "07",
+      featured: false,
+      filterCategory: "consumer",
+      title: "Suvich",
+      company: "Dhawala Online Solutions",
+      role: "iOS Developer",
+      domain: "Astrology / Live Video & Interactive Consumer Tech",
+      duration: "July 2020 – November 2021",
+      techStack: ["Swift", "Live Streaming SDKs"],
+      summary:
+        "An interactive astrology platform featuring live video streaming and real-time video communication capabilities.",
+      description:
+        "A dedicated astrology consumer application integrating live streaming and video communication capabilities for interactive user sessions.",
+      contributions: [
+        "Developed an astrology platform.",
+        "Integrated live streaming and video communication capabilities.",
+        "Worked on interactive user experiences.",
+      ],
+      architectureFlow: [
+        "Interactive Astrology Session Directory",
+        "Live Streaming & Video Communication SDK",
+        "Real-Time Audio/Video Session Controls",
+        "Native Swift Consumer Experience",
+      ],
+      highlightLabel: "Live Streaming & Video Consultation",
+    },
+    {
+      id: "winni-ecommerce",
+      number: "08",
+      featured: false,
+      filterCategory: "consumer",
+      title: "Winni",
+      company: "Dhawala Online Solutions",
+      role: "iOS Developer",
+      domain: "E-commerce / Gifting & Location Logistics",
+      duration: "July 2020 – November 2021",
+      techStack: ["Swift", "MapKit"],
+      summary:
+        "An e-commerce and gifting application featuring interactive product experiences, MapKit location features, and live delivery tracking.",
+      description:
+        "A consumer e-commerce and gifting application built with interactive product discovery, MapKit location integration, and real-time order and delivery tracking.",
+      contributions: [
+        "Developed an e-commerce and gifting application.",
+        "Implemented interactive product experiences.",
+        "Integrated order tracking and location-based features.",
+        "Worked on live order updates and delivery tracking.",
+      ],
+      architectureFlow: [
+        "Interactive Gifting Catalog & Checkout",
+        "Location-Based Storefront & Address Services (MapKit)",
+        "Live Order Status & Delivery Tracking Pipeline",
+        "Native Swift E-Commerce UI",
+      ],
+      highlightLabel: "Location-Aware E-Commerce & Delivery Tracking",
+    },
+    {
+      id: "multi-domain-client-apps",
+      number: "09",
+      featured: false,
+      filterCategory: "consumer",
+      title: "Multi-Domain Client Applications",
+      company: "Ennovations Techserv Pvt Ltd",
+      role: "iOS & Android Developer",
+      domain: "E-commerce / Media / Service-Based Applications",
+      duration: "February 2016 – February 2020",
+      techStack: ["Swift", "Objective-C", "Android Studio", "Kotlin", "Java"],
+      summary:
+        "Four years delivering native iOS and Android applications across e-commerce, media, and service domains—including Objective-C to Swift migrations.",
+      description:
+        "Developed and maintained multiple client-facing mobile applications across e-commerce, media, and service business domains on both iOS and Android.",
+      contributions: [
+        "Developed native iOS applications.",
+        "Worked on Android application development.",
+        "Migrated legacy Objective-C codebases to Swift.",
+        "Maintained multiple mobile codebases.",
+        "Delivered different application categories based on client requirements.",
+      ],
+      architectureFlow: [
+        "Client Requirements & Domain Architecture",
+        "Legacy Objective-C → Modern Swift Migration",
+        "Native iOS (Swift/Obj-C) & Android (Kotlin/Java) Delivery",
+        "Multi-App Maintenance & Release Cycles",
+      ],
+      highlightLabel: "Cross-Platform Delivery & Obj-C → Swift Migration",
+    },
+  ],
+
+  experience: [
+    {
+      company: "Routeware Pvt Ltd",
+      role: "Lead iOS & IoT Engineer",
+      period: "March 2025 – Present",
+      projectSlug: "iot-enterprise-logistics",
+      projectTitle: "IoT Enterprise Logistics & Hardware Manifest",
+      summary:
+        "Leading iOS, CoreNFC/CoreBluetooth hardware scanning architecture, Arduino payload simulation, asynchronous Python API optimization, and Xcode Instruments profiling.",
+    },
+    {
+      company: "Remunance Services (Savva.ai)",
+      role: "Senior Mobile Architect",
+      period: "April 2025 – December 2025",
+      projectSlug: "savva-ai",
+      projectTitle: "Savva.ai (AI & Cross-Platform Integration)",
+      summary:
+        "Architected privacy-focused on-device LLM inference via llama.cpp (Qwen models), C++/Swift interop, JNI integration, SwiftUI/SwiftData, and Jetpack Compose/Room.",
+    },
+    {
+      company: "KoinBX (Kooz Technology)",
+      role: "Senior iOS Architecture Engineer",
+      period: "July 2024 – November 2024",
+      projectSlug: "koinbx-crypto-trading",
+      projectTitle: "KoinBX Crypto Trading",
+      summary:
+        "Led end-to-end iOS architecture, real-time WebSocket market feeds, and delivered a 20% scrolling performance boost profiled with Xcode Instruments.",
+    },
+    {
+      company: "Apolis (SalesCAM)",
+      role: "Senior iOS Engineer / Trainer",
+      period: "November 2022 – April 2024",
+      projectSlug: "salescam-enterprise",
+      projectTitle: "SalesCAM Enterprise Solution",
+      summary:
+        "Engineered Core Data offline-first enterprise CRM workflows and mentored 5+ junior engineers on SDK fundamentals, XCTest, and Git.",
+    },
+    {
+      company: "Mobile Programming LLC (Sports 11)",
+      role: "Senior iOS Engineer",
+      period: "November 2021 – October 2022",
+      projectSlug: "sports-11",
+      projectTitle: "Sports 11",
+      summary:
+        "Built complex sports data visualization screens, live score REST API integrations, and Agile sprint deliveries.",
+    },
+    {
+      company: "Dhawala Online Solutions (Suvich / Winni)",
+      role: "iOS Developer",
+      period: "July 2020 – November 2021",
+      projectSlug: "suvich-astrology",
+      projectTitle: "Suvich & Winni",
+      summary:
+        "Shipped two distinct consumer applications: Suvich (live streaming & video communication) and Winni (e-commerce, MapKit location features, and live delivery tracking).",
+    },
+    {
+      company: "Firminiq Systems (OMRON Client)",
+      role: "iOS & BLE Integration Engineer",
+      period: "March 2020 – June 2020",
+      projectSlug: "omron-health-iot",
+      projectTitle: "OMRON Health IoT",
+      summary:
+        "Implemented CoreBluetooth communication layers for medical hardware devices, parsing hexadecimal payloads into real-time mobile health metrics.",
+    },
+    {
+      company: "Ennovations Techserv Pvt Ltd",
+      role: "iOS & Android Developer",
+      period: "February 2016 – February 2020",
+      projectSlug: "multi-domain-client-apps",
+      projectTitle: "Multi-Domain Client Applications",
+      summary:
+        "Delivered native iOS and Android applications across e-commerce, media, and services while migrating legacy Objective-C codebases to Swift.",
+    },
+  ],
+
+  strengths: [
+    "11+ years of mobile application engineering",
+    "Deep specialization in native iOS development",
+    "SwiftUI and UIKit architecture",
+    "4+ years of Python backend experience",
+    "Cross-platform mobile engineering exposure",
+    "IoT and BLE hardware integration",
+    "On-device LLM integration",
+    "Healthcare and Fintech domain experience",
+    "Performance optimization",
+    "Technical leadership and mentoring",
+  ],
+};

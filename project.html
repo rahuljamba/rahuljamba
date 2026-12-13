@@ -1,119 +1,105 @@
 <!DOCTYPE html>
-<html lang="en" class="dark scroll-smooth">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Project Case Study — Rahul Jamba</title>
-  <meta name="description" content="Detailed engineering case study by Rahul Jamba — Lead iOS & IoT Architecture Engineer." />
-  <meta name="theme-color" content="#07090e" />
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Case Study — Rahul Jamba Portfolio</title>
+    <meta
+      name="description"
+      content="Detailed engineering architecture, domain challenges, stack layers, and impact case studies by Rahul Jamba."
+    />
 
-  <link
-    rel="icon"
-    type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2307090e'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%230a84ff' stroke-width='3'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='system-ui, -apple-system, sans-serif' font-weight='700' font-size='26' fill='%23f5f5f7'%3ERJ%3C/text%3E%3C/svg%3E"
-  />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
-    rel="stylesheet"
-  />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              canvas: "#eef2f7",
+              surface: "#f5f7fb",
+              ink: "#0f172a",
+              muted: "#475569",
+              cobalt: "#2563eb"
+            },
+            fontFamily: {
+              sans: ["Inter", "system-ui", "sans-serif"],
+              display: ["Plus Jakarta Sans", "Inter", "system-ui", "sans-serif"],
+              mono: ["JetBrains Mono", "monospace"]
+            }
+          }
+        }
+      };
+    </script>
 
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: "class",
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ["Inter", "-apple-system", "BlinkMacSystemFont", "SF Pro Display", "SF Pro Text", "sans-serif"],
-            mono: ["JetBrains Mono", "SF Mono", "Menlo", "monospace"],
-          },
-          colors: {
-            obsidian: "#07090e",
-            charcoal: "#0d111a",
-            appleBlue: "#0a84ff",
-            appleIndigo: "#5e5ce6",
-            appleCyan: "#64d2ff",
-            appleGreen: "#30d158",
-          },
-        },
-      },
-    };
-  </script>
-
-  <link rel="stylesheet" href="./styles.css" />
-</head>
-<body class="min-h-screen bg-obsidian text-slate-100 selection:bg-appleBlue/30 selection:text-white">
-  <div class="pointer-events-none fixed inset-0 -z-10 hero-ambient-glow"></div>
-  <div class="pointer-events-none fixed inset-0 -z-10 bg-grid-pattern opacity-70"></div>
-
-  <!-- Top Navigation -->
-  <header class="nav-glass sticky top-0 z-50">
-    <nav class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8" aria-label="Project Navigation">
-      <a href="./index.html#projects" class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-semibold text-slate-200 transition-colors hover:border-white/30 hover:text-white">
-        &larr; Back to All Projects
-      </a>
-
-      <a href="./index.html" class="flex items-center gap-2">
-        <span class="flex h-8 w-8 items-center justify-center rounded-lg border border-white/15 bg-gradient-to-br from-appleBlue/25 to-appleIndigo/25 font-mono text-xs font-bold text-white">
-          RJ
-        </span>
-        <span class="hidden text-sm font-semibold text-white sm:inline">Rahul Jamba</span>
-      </a>
-
-      <div class="flex items-center gap-2">
-        <a
-          href="https://www.youtube.com/channel/UCgg64-3AakQiNOfWaKYaQXA"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-1.5 rounded-full border border-red-500/35 bg-red-500/10 px-3 py-1.5 text-xs font-semibold text-red-200 hover:bg-red-500/20"
-        >
-          YouTube
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body class="min-h-screen antialiased selection:bg-blue-100 selection:text-blue-900">
+    <!-- Top Case Study Navigation -->
+    <header class="sticky top-0 z-50 nav-nm">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <a href="./index.html#projects" class="nm-btn nm-btn-secondary px-4 py-2 text-xs sm:text-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          Back to Portfolio
         </a>
-        <a
-          href="./index.html#contact"
-          class="rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-obsidian hover:bg-slate-200"
-        >
-          Contact
+
+        <a href="./index.html#hero" class="hidden sm:flex items-center gap-2.5 text-sm font-display font-bold text-slate-900">
+          <img
+            src="./assets/profile/rahul-jamba.jpg"
+            alt="Rahul Jamba"
+            class="w-8 h-8 rounded-full object-cover nm-surface-pure p-0.5"
+          />
+          Rahul Jamba
+        </a>
+
+        <a href="./index.html#contact" class="nm-btn nm-btn-primary px-4 py-2 text-xs sm:text-sm">
+          Discuss Architecture
         </a>
       </div>
-    </nav>
-  </header>
+    </header>
 
-  <main class="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-    <div id="project-detail-root">
-      <!-- Populated dynamically by project-detail.js -->
-    </div>
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-12">
+      <!-- Case Study Detail Container -->
+      <div id="project-detail-root"></div>
 
-    <!-- All Projects Quick Switcher -->
-    <section class="mt-12 border-t border-white/10 pt-10">
-      <div class="mb-4 flex items-center justify-between">
-        <h2 class="font-mono text-xs font-semibold uppercase tracking-widest text-slate-400">
-          Explore All 9 Project Pages
-        </h2>
-        <a href="./index.html" class="text-xs font-semibold text-appleBlue hover:text-white">Portfolio Home &rarr;</a>
+      <!-- Other Case Studies Switcher -->
+      <section class="space-y-6 pt-4 border-t border-slate-200/80">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <span class="section-eyebrow">Explore All Systems</span>
+            <h2 class="font-display text-2xl font-bold text-slate-900 mt-2">
+              More Engineering Case Studies
+            </h2>
+          </div>
+          <a href="./index.html#ios-apps" class="text-sm font-semibold text-blue-600 hover:text-blue-800">
+            View App Store Showcases &rarr;
+          </a>
+        </div>
+        <div id="project-switcher-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+    </main>
+
+    <footer class="border-t border-white/80 py-8 bg-[#e9eef6]/70 mt-10">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-600">
+        <span>&copy; 2026 Rahul Jamba &mdash; Lead iOS &amp; IoT Architecture Engineer</span>
+        <div class="flex items-center gap-4">
+          <a href="./index.html" class="hover:text-blue-700">Portfolio Home</a>
+          <a href="https://www.youtube.com/@codepsychiatrist1128/videos" target="_blank" rel="noopener noreferrer" class="hover:text-blue-700">
+            Code Psychiatrist YouTube
+          </a>
+        </div>
       </div>
-      <div id="project-switcher-grid" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <!-- Populated dynamically -->
-      </div>
-    </section>
-  </main>
+    </footer>
 
-  <footer class="border-t border-white/10 py-8">
-    <div class="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 px-4 text-xs text-slate-500 sm:flex-row sm:px-6 lg:px-8">
-      <p>&copy; 2026 Rahul Jamba · Bangalore, India</p>
-      <div class="flex flex-wrap items-center gap-5">
-        <a href="./index.html" class="hover:text-slate-300">Home</a>
-        <a href="https://in.linkedin.com/in/rahuljamba" target="_blank" rel="noopener noreferrer" class="hover:text-slate-300">LinkedIn</a>
-        <a href="https://www.youtube.com/channel/UCgg64-3AakQiNOfWaKYaQXA" target="_blank" rel="noopener noreferrer" class="hover:text-slate-300">YouTube</a>
-        <a href="mailto:rahuljamba.exe@gmail.com" class="hover:text-slate-300">Email</a>
-      </div>
-    </div>
-  </footer>
-
-  <script src="./projects-data.js"></script>
-  <script src="./project-detail.js" defer></script>
-</body>
+    <script src="./projects-data.js"></script>
+    <script src="./project-detail.js"></script>
+  </body>
 </html>

@@ -14,8 +14,16 @@ window.PORTFOLIO_DATA = {
     whatsappDisplay: "+91-9988542426",
     whatsappUrl: "https://wa.me/919988542426",
     linkedinUrl: "https://in.linkedin.com/in/rahuljamba",
-    youtubeUrl: "https://www.youtube.com/channel/UCgg64-3AakQiNOfWaKYaQXA",
-    youtubeSubscribeUrl: "https://www.youtube.com/channel/UCgg64-3AakQiNOfWaKYaQXA?sub_confirmation=1",
+    youtubeDisplayName: "Code Psychiatrist",
+    youtubeHandle: "@codepsychiatrist1128",
+    youtubeUrl: "https://www.youtube.com/@codepsychiatrist1128/videos",
+    youtubeChannelUrl: "https://www.youtube.com/@codepsychiatrist1128",
+    youtubeSubscribeUrl: "https://www.youtube.com/@codepsychiatrist1128?sub_confirmation=1",
+    youtubeAvatar: "./assets/youtube/channel-avatar.jpg",
+    youtubeSubscribers: "436 subscribers",
+    youtubeDescription:
+      "Hi Programmer, My name is Rahul Jamba, I am mobile application programmer. I will create and upload demo code in iOS and Swift here. Using the programming language like objective c, latest swift language, SwiftUI.",
+    profilePhoto: "./assets/profile/rahul-jamba.jpg",
     githubUrl: "https://github.com/rahuljamba",
   },
 
@@ -24,7 +32,209 @@ window.PORTFOLIO_DATA = {
    * Add actual YouTube video IDs (e.g. { id: "VIDEO_ID", topic: "SwiftUI & BLE" }) to render inline players.
    * Left empty by default so no video titles or statistics are fabricated.
    */
-  youtubeVideos: [],
+  youtubeVideos: [
+    {
+      id: "FdArkjnac9k",
+      rank: 1,
+      title: "SWIFTUI Neumorphic Design Inspired Radio Buttons #swiftuitutorial #speedcode",
+      views: "620 views",
+      duration: "7:29",
+      thumbnail: "./assets/youtube/video-FdArkjnac9k.jpg",
+      url: "https://www.youtube.com/watch?v=FdArkjnac9k",
+      description: "SWIFTUI Alignment Tab Bar Button Animation View — building soft neumorphic radio controls in pure SwiftUI."
+    },
+    {
+      id: "QHwP9vbOhPY",
+      rank: 2,
+      title: "Flicker Loading Animation in SwiftUI || MatchedGeometryEffect",
+      views: "444 views",
+      duration: "5:50",
+      thumbnail: "./assets/youtube/video-QHwP9vbOhPY.jpg",
+      url: "https://www.youtube.com/watch?v=QHwP9vbOhPY",
+      description: "#neumorphism #swiftui #swiftuitutorial #swiftlover — fluid shimmer & MatchedGeometryEffect state transitions."
+    },
+    {
+      id: "14rUe_8v3HY",
+      rank: 3,
+      title: "SWIFTUI Cel-Fi Search Animation View #speedcode #swiftuitutorial",
+      views: "418 views",
+      duration: "5:03",
+      thumbnail: "./assets/youtube/video-14rUe_8v3HY.jpg",
+      url: "https://www.youtube.com/watch?v=14rUe_8v3HY",
+      description: "SwiftUI Flicker Loading Animation View — radar-style device discovery ripple animation in SwiftUI."
+    },
+    {
+      id: "aQ4lid4-Kyc",
+      rank: 4,
+      title: "SWIFTUI Moon Circle Animation View Using Advanced Geometryreader",
+      views: "317 views",
+      duration: "12:29",
+      thumbnail: "./assets/youtube/video-aQ4lid4-Kyc.jpg",
+      url: "https://www.youtube.com/watch?v=aQ4lid4-Kyc",
+      description: "SwiftUI Flicker Loading Animation View — custom circular GeometryReader layout & kinetic curves."
+    }
+  ],
+
+  iosApps: [
+    {
+      id: "savva",
+      caseStudyId: "savva-ai",
+      featured: true,
+      order: "01",
+      name: "Savva.ai",
+      storeTitle: "Savva - Health SuperApp",
+      publisher: "Vircode, Inc.",
+      version: "v2.0.1",
+      category: "AI / Healthcare / Productivity",
+      appStoreUrl: "https://apps.apple.com/us/app/savva-health-superapp/id6749958462?uo=4",
+      icon: "./assets/apps/savva/icon/savva-icon.jpg",
+      orientation: "portrait",
+      screenshots: [
+        "./assets/apps/savva/screenshots/savva-screen-1.jpg",
+        "./assets/apps/savva/screenshots/savva-screen-2.jpg",
+        "./assets/apps/savva/screenshots/savva-screen-3.jpg",
+        "./assets/apps/savva/screenshots/savva-screen-4.jpg",
+        "./assets/apps/savva/screenshots/savva-screen-5.jpg",
+        "./assets/apps/savva/screenshots/savva-screen-6.jpg"
+      ],
+      description:
+        "AI-first personal Health SuperApp combining cloud + privacy-preserving local on-device LLM inference with HealthKit, medical record ingestion, nutrition, and biomarker analytics.",
+      techStack: ["SwiftUI", "SwiftData", "C++", "llama.cpp", "Local LLM Integration", "HealthKit", "Metal"],
+      contributions: [
+        "Engineered native Swift/C++ interoperability bridging llama.cpp with SwiftUI views for offline/on-device Qwen inference.",
+        "Architected encrypted SwiftData persistence for longitudinally structured labs, vitals, nutrition, and clinical context.",
+        "Built adaptive inference routing between local quantization models and cloud health reasoning pipelines."
+      ]
+    },
+    {
+      id: "suvich",
+      caseStudyId: "suvich-astrology",
+      featured: false,
+      order: "02",
+      name: "Suvich (The Real Astrologer)",
+      storeTitle: "Suvich - Talk to Astrologers",
+      publisher: "Techzuke Online Services Private Limited",
+      version: "v4.9",
+      category: "Astrology / Live Streaming",
+      appStoreUrl: "https://apps.apple.com/in/app/suvich-talk-to-astrologers/id1616328951?uo=4",
+      icon: "./assets/apps/suvich/icon/suvich-icon.jpg",
+      orientation: "portrait",
+      screenshots: [
+        "./assets/apps/suvich/screenshots/suvich-screen-1.jpg",
+        "./assets/apps/suvich/screenshots/suvich-screen-2.jpg",
+        "./assets/apps/suvich/screenshots/suvich-screen-3.jpg",
+        "./assets/apps/suvich/screenshots/suvich-screen-4.jpg"
+      ],
+      description:
+        "High-concurrency interactive consultation and live-streaming astrology platform featuring real-time astrologer discovery, live video/audio sessions, per-minute wallet billing, and instant chat.",
+      techStack: ["Swift", "UIKit / SwiftUI", "Live Video & Audio Streaming", "Socket Real-Time Chat", "In-App Wallet"],
+      contributions: [
+        "Built low-latency live streaming & one-on-one session experiences supporting smooth call handover and interactive overlays.",
+        "Implemented real-time availability, queue management, and session timer synchronization for active consultations.",
+        "Optimized scroll performance and responsive consultation feeds for high daily active concurrency."
+      ]
+    },
+    {
+      id: "wini",
+      caseStudyId: "winni-ecommerce",
+      featured: false,
+      order: "03",
+      name: "Wini Cake App",
+      storeTitle: "Winni - Cakes, Flowers & Gifts",
+      publisher: "Dhawala Online Solutions Private Limited",
+      version: "v2.41.2",
+      category: "E-commerce / Online Cake Ordering",
+      appStoreUrl: "https://apps.apple.com/in/app/winni-cakes-flowers-gifts/id1080301515?uo=4",
+      icon: "./assets/apps/wini/icon/wini-icon.jpg",
+      orientation: "portrait",
+      screenshots: [
+        "./assets/apps/wini/screenshots/wini-screen-1.jpg",
+        "./assets/apps/wini/screenshots/wini-screen-2.jpg",
+        "./assets/apps/wini/screenshots/wini-screen-3.jpg",
+        "./assets/apps/wini/screenshots/wini-screen-4.jpg",
+        "./assets/apps/wini/screenshots/wini-screen-5.jpg",
+        "./assets/apps/wini/screenshots/wini-screen-6.jpg"
+      ],
+      description:
+        "Full-scale nationwide e-commerce platform for same-day cake, flower, and gift delivery with pin-code slot scheduling, rich product customization, and streamlined checkout.",
+      techStack: ["Swift", "CoreData", "REST APIs", "Payment Gateways", "Push Notifications", "Order Tracking"],
+      contributions: [
+        "Developed catalog browsing, variant selection (weight, flavor, eggless filters), and city/pincode delivery slot engines.",
+        "Engineered high-conversion cart, coupon, and multi-gateway payment flows with resilient offline cart recovery.",
+        "Built live order lifecycle status updates and deep-linked promotional navigation across holiday peak traffic."
+      ]
+    },
+    {
+      id: "zump",
+      caseStudyId: "multi-domain-client-apps",
+      featured: false,
+      order: "04",
+      name: "Zump",
+      storeTitle: "ZUMP - (Rapido Ride)",
+      publisher: "Zump Technologies Inc.",
+      version: "v2.3.17",
+      category: "Taxi / Ride-Hailing",
+      appStoreUrl: "https://apps.apple.com/ca/app/zump-rapido-ride/id6477778380?uo=4",
+      icon: "./assets/apps/zump/icon/zump-icon.jpg",
+      orientation: "landscape",
+      screenshots: [
+        "./assets/apps/zump/screenshots/zump-screen-1.png",
+        "./assets/apps/zump/screenshots/zump-screen-2.png",
+        "./assets/apps/zump/screenshots/zump-screen-3.png",
+        "./assets/apps/zump/screenshots/zump-screen-4.png"
+      ],
+      description:
+        "Modern passenger ride-hailing application delivering fast pickup/destination search, fare estimation, live driver dispatch, and real-time route tracking.",
+      techStack: ["Swift", "MapKit", "CoreLocation", "Real-Time Socket Tracking", "Polyline Routing"],
+      contributions: [
+        "Built passenger booking workflows with autocomplete pickup selection, ride tier pricing, and ETA calculation.",
+        "Implemented MapKit overlays, smooth animated vehicle bearing updates, and live trip-state transitions.",
+        "Engineered background location reliability and socket reconnection guards during urban cellular handoffs."
+      ]
+    }
+  ],
+
+  savvaAndroid: {
+    name: "Savva.ai – Android Application",
+    storeTitle: "Savva: Health SuperApp",
+    packageId: "com.savva.android",
+    playStoreUrl: "https://play.google.com/store/apps/details?id=com.savva.android",
+    icon: "./assets/apps/savva-android/icon/savva-android-icon.png",
+    screenshots: [
+      "./assets/apps/savva-android/screenshots/savva-android-screen-1.webp",
+      "./assets/apps/savva-android/screenshots/savva-android-screen-2.webp",
+      "./assets/apps/savva-android/screenshots/savva-android-screen-3.webp",
+      "./assets/apps/savva-android/screenshots/savva-android-screen-4.webp",
+      "./assets/apps/savva-android/screenshots/savva-android-screen-5.webp",
+      "./assets/apps/savva-android/screenshots/savva-android-screen-6.webp",
+      "./assets/apps/savva-android/screenshots/savva-android-screen-7.webp"
+    ],
+    description:
+      "Native Android implementation of Savva.ai engineered with Kotlin, Jetpack Compose, JNI, C++, llama.cpp, Room Database, and Google Play Asset Delivery — NOT a WebView or hybrid wrapper — delivering true cross-platform on-device health AI.",
+    techStack: [
+      "Kotlin",
+      "Android Studio",
+      "Jetpack Compose",
+      "JNI",
+      "C++",
+      "llama.cpp",
+      "Room Database",
+      "Play Asset Delivery"
+    ],
+    contributions: [
+      "Integrated the native C++ llama.cpp inference framework directly into the Android NDK build pipeline.",
+      "Engineered low-overhead JNI bridges between Kotlin coroutine view models and native C++ inference sessions.",
+      "Enabled on-device execution of quantized Qwen and compact health language models with streaming token callbacks.",
+      "Built declarative Jetpack Compose UI screens for conversational AI health insights and biomarker dashboards.",
+      "Implemented local structured persistence using Room Database with reactive Flow queries.",
+      "Configured dynamic AI model resource delivery and lifecycle caching via Google Play Asset Delivery."
+    ],
+    platformComparison: {
+      ios: ["SwiftUI", "Swift / C++ Interop", "llama.cpp", "SwiftData"],
+      android: ["Jetpack Compose", "Kotlin / JNI", "C++ llama.cpp", "Room Database"]
+    }
+  },
+
 
   healthcarePipeline: [
     {

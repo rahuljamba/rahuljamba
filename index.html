@@ -1,962 +1,838 @@
 <!DOCTYPE html>
-<html lang="en" class="dark scroll-smooth">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rahul Jamba — Lead iOS &amp; IoT Architecture Engineer | SwiftUI | Python | AI/ML</title>
-  <meta
-    name="description"
-    content="Portfolio of Rahul Jamba — Lead iOS & IoT Architecture Engineer in Bangalore, India with 11+ years in mobile development, SwiftUI, Python backends, on-device LLMs (llama.cpp), BLE/NFC hardware, and connected healthcare systems."
-  />
-  <meta property="og:title" content="Rahul Jamba — Lead iOS &amp; IoT Architecture Engineer" />
-  <meta
-    property="og:description"
-    content="Mobile Systems Engineer connecting Native iOS (Swift/SwiftUI), Python Backend Engineering, On-Device AI/LLMs, Healthcare Technology, and Physical IoT Hardware."
-  />
-  <meta property="og:type" content="website" />
-  <meta name="theme-color" content="#07090e" />
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rahul Jamba — Lead iOS &amp; IoT Architecture Engineer</title>
+    <meta
+      name="description"
+      content="Portfolio of Rahul Jamba — Lead iOS & IoT Architecture Engineer with 11+ years building Swift/SwiftUI apps, Kotlin/JNI Android systems, local llama.cpp LLMs, Python backends, and BLE IoT hardware pipelines."
+    />
 
-  <!-- Inline SVG Favicon -->
-  <link
-    rel="icon"
-    type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2307090e'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%230a84ff' stroke-width='3'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='system-ui, -apple-system, sans-serif' font-weight='700' font-size='26' fill='%23f5f5f7'%3ERJ%3C/text%3E%3C/svg%3E"
-  />
+    <!-- Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
 
-  <!-- Typography -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
-    rel="stylesheet"
-  />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              canvas: "#eef2f7",
+              surface: "#f5f7fb",
+              ink: "#0f172a",
+              muted: "#475569",
+              cobalt: "#2563eb",
+              indigoSoft: "#4f46e5"
+            },
+            fontFamily: {
+              sans: ["Inter", "system-ui", "sans-serif"],
+              display: ["Plus Jakarta Sans", "Inter", "system-ui", "sans-serif"],
+              mono: ["JetBrains Mono", "monospace"]
+            }
+          }
+        }
+      };
+    </script>
 
-  <!-- Tailwind CSS via CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: "class",
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: [
-              "Inter",
-              "-apple-system",
-              "BlinkMacSystemFont",
-              "SF Pro Display",
-              "SF Pro Text",
-              "sans-serif",
-            ],
-            mono: ["JetBrains Mono", "SF Mono", "Menlo", "monospace"],
-          },
-          colors: {
-            obsidian: "#07090e",
-            charcoal: "#0d111a",
-            appleBlue: "#0a84ff",
-            appleIndigo: "#5e5ce6",
-            appleCyan: "#64d2ff",
-            appleGreen: "#30d158",
-          },
-        },
-      },
-    };
-  </script>
-
-  <link rel="stylesheet" href="./styles.css" />
-</head>
-<body class="min-h-screen bg-obsidian text-slate-100 selection:bg-appleBlue/30 selection:text-white">
-  <!-- Ambient Background Layers -->
-  <div class="pointer-events-none fixed inset-0 -z-10 hero-ambient-glow"></div>
-  <div class="pointer-events-none fixed inset-0 -z-10 bg-grid-pattern opacity-70"></div>
-
-  <!-- Sticky Navigation Bar -->
-  <header class="nav-glass sticky top-0 z-50">
-    <nav class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8" aria-label="Primary Navigation">
-      <a href="#top" class="group flex items-center gap-2.5 focus:outline-none">
-        <span class="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-gradient-to-br from-appleBlue/25 to-appleIndigo/25 font-mono text-sm font-bold text-white transition-transform duration-200 group-hover:scale-105">
-          RJ
-        </span>
-        <div class="leading-tight">
-          <span class="block text-sm font-semibold tracking-tight text-white">Rahul Jamba</span>
-          <span class="block text-[11px] font-medium text-slate-400">Lead iOS &amp; IoT Architect</span>
-        </div>
-      </a>
-
-      <!-- Desktop Links -->
-      <div class="hidden items-center gap-5 lg:flex">
-        <a href="#youtube" data-nav-section="youtube" class="text-xs font-medium text-slate-400 transition-colors hover:text-white">YouTube</a>
-        <a href="#stack" data-nav-section="stack" class="text-xs font-medium text-slate-400 transition-colors hover:text-white">Tech Stack</a>
-        <a href="#healthcare-iot" data-nav-section="healthcare-iot" class="text-xs font-medium text-slate-400 transition-colors hover:text-white">Health &amp; IoT</a>
-        <a href="#projects" data-nav-section="projects" class="text-xs font-medium text-slate-400 transition-colors hover:text-white">Projects</a>
-        <a href="#experience" data-nav-section="experience" class="text-xs font-medium text-slate-400 transition-colors hover:text-white">Experience</a>
-        <a href="#architecture" data-nav-section="architecture" class="text-xs font-medium text-slate-400 transition-colors hover:text-white">Architecture</a>
-        <a href="#contact" data-nav-section="contact" class="text-xs font-medium text-slate-400 transition-colors hover:text-white">Contact</a>
-      </div>
-
-      <!-- Primary CTAs -->
-      <div class="flex items-center gap-2.5">
-        <a
-          href="https://www.youtube.com/channel/UCgg64-3AakQiNOfWaKYaQXA"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-2 rounded-full border border-red-500/35 bg-red-500/10 px-3.5 py-1.5 text-xs font-semibold text-red-200 transition-all hover:border-red-400/60 hover:bg-red-500/20 hover:text-white"
-        >
-          <svg class="h-3.5 w-3.5 text-red-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
-          </svg>
-          <span>YouTube</span>
+    <!-- Light Neumorphic Stylesheet -->
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body class="min-h-screen antialiased selection:bg-blue-100 selection:text-blue-900">
+    <!-- ================================================================
+         Sticky Light Neumorphic Navigation
+         ================================================================ -->
+    <header class="sticky top-0 z-50 nav-nm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <a href="#hero" class="flex items-center gap-3 group shrink-0">
+          <div class="w-10 h-10 rounded-full overflow-hidden nm-surface-pure p-0.5 transition-transform duration-200 group-hover:scale-105">
+            <img
+              src="./assets/profile/rahul-jamba.jpg"
+              alt="Rahul Jamba"
+              class="w-full h-full object-cover rounded-full"
+            />
+          </div>
+          <div>
+            <span class="font-display font-bold text-slate-900 tracking-tight block leading-none">
+              Rahul Jamba
+            </span>
+            <span class="text-[11px] font-medium text-blue-600 tracking-wide">
+              iOS · AI/LLM · IoT Architect
+            </span>
+          </div>
         </a>
 
-        <a
-          href="#contact"
-          class="hidden rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-obsidian transition-colors hover:bg-slate-200 sm:inline-flex"
-        >
-          Collaborate
-        </a>
+        <nav class="hidden lg:flex items-center gap-1 text-sm font-medium text-slate-600">
+          <a href="#identity" data-nav-section="identity" class="px-3 py-1.5 rounded-full hover:text-blue-600 transition-colors">About</a>
+          <a href="#ios-apps" data-nav-section="ios-apps" class="px-3 py-1.5 rounded-full hover:text-blue-600 transition-colors">iOS Apps</a>
+          <a href="#savva-android" data-nav-section="savva-android" class="px-3 py-1.5 rounded-full hover:text-blue-600 transition-colors">Savva Android</a>
+          <a href="#youtube" data-nav-section="youtube" class="px-3 py-1.5 rounded-full hover:text-blue-600 transition-colors">YouTube</a>
+          <a href="#expertise" data-nav-section="expertise" class="px-3 py-1.5 rounded-full hover:text-blue-600 transition-colors">Tech Stack</a>
+          <a href="#healthcare-iot" data-nav-section="healthcare-iot" class="px-3 py-1.5 rounded-full hover:text-blue-600 transition-colors">Healthcare &amp; IoT</a>
+          <a href="#projects" data-nav-section="projects" class="px-3 py-1.5 rounded-full hover:text-blue-600 transition-colors">Projects</a>
+          <a href="#experience" data-nav-section="experience" class="px-3 py-1.5 rounded-full hover:text-blue-600 transition-colors">Experience</a>
+          <a href="#architecture" data-nav-section="architecture" class="px-3 py-1.5 rounded-full hover:text-blue-600 transition-colors">Architecture</a>
+        </nav>
 
-        <button
-          id="mobile-menu-btn"
-          type="button"
-          aria-expanded="false"
-          aria-controls="mobile-menu"
-          aria-label="Toggle navigation menu"
-          class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-300 transition-colors hover:bg-white/10 hover:text-white lg:hidden"
-        >
-          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
-          </svg>
-        </button>
-      </div>
-    </nav>
-
-    <!-- Mobile Navigation Drawer -->
-    <div id="mobile-menu" class="hidden border-t border-white/10 bg-obsidian/95 px-4 py-3 lg:hidden">
-      <div class="grid grid-cols-2 gap-2">
-        <a href="#youtube" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white">YouTube</a>
-        <a href="#stack" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white">Tech Stack</a>
-        <a href="#healthcare-iot" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white">Health &amp; IoT</a>
-        <a href="#featured-projects" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white">Featured Work</a>
-        <a href="#projects" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white">All Projects</a>
-        <a href="#experience" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white">Experience</a>
-        <a href="#architecture" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white">Architecture</a>
-        <a href="#contact" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white">Contact</a>
-      </div>
-    </div>
-  </header>
-
-  <main id="top" class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-    <!-- 1. HERO SECTION — PROFESSIONAL INTRODUCTION -->
-    <section class="relative pb-14 pt-12 sm:pb-20 sm:pt-16">
-      <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-        <div class="order-2 lg:order-1 lg:col-span-8">
-          <div class="mb-5 flex flex-wrap items-center gap-2.5">
-            <span class="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3.5 py-1 text-xs font-medium text-emerald-300">
-              <span class="relative flex h-2 w-2">
-                <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-                <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-400"></span>
-              </span>
-              Bangalore, India
-            </span>
-            <span class="inline-flex items-center rounded-full border border-appleBlue/30 bg-appleBlue/10 px-3.5 py-1 font-mono text-xs text-sky-200">
-              11+ Years in Mobile Application Development
-            </span>
-            <span class="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-3.5 py-1 font-mono text-xs text-slate-300">
-              4+ Years Python Backend
-            </span>
-          </div>
-
-          <h1 class="text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
-            Rahul Jamba
-          </h1>
-
-          <p class="mt-3 bg-gradient-to-r from-white via-sky-200 to-indigo-300 bg-clip-text text-lg font-semibold leading-snug text-transparent sm:text-2xl">
-            Lead iOS &amp; IoT Architecture Engineer | SwiftUI | Python | AI/ML | Connected Healthcare Systems
-          </p>
-
-          <p class="mt-5 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-            I am a results-driven software engineer with 11+ years of experience designing, developing, and architecting native mobile applications across multiple industries—primarily specializing in native iOS using <span class="font-medium text-white">Swift, SwiftUI, Objective-C, and UIKit</span>, alongside 4+ years of <span class="font-medium text-white">Python backend engineering</span>. Over recent years, I have expanded into <span class="font-medium text-white">IoT systems, BLE hardware communication, NFC integration, Arduino prototyping, computer vision, and on-device Generative AI</span>—connecting mobile applications, backend services, AI models, and physical hardware devices into complete intelligent solutions.
-          </p>
-
-          <div class="mt-4 flex flex-wrap items-center gap-2 text-xs text-slate-400">
-            <span class="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5">
-              <strong class="font-semibold text-slate-200">Education:</strong> Bachelor of Computer Applications (BCA), SSM College, Dinanagar, 2013
-            </span>
-          </div>
-
-          <!-- Direct Action Links -->
-          <div class="mt-7 flex flex-wrap items-center gap-3">
-            <a
-              href="#projects"
-              class="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-obsidian shadow-lg shadow-white/10 transition-all hover:-translate-y-0.5 hover:bg-slate-200"
-            >
-              Explore 9 Projects &rarr;
-            </a>
-
-            <a
-              href="https://www.youtube.com/channel/UCgg64-3AakQiNOfWaKYaQXA"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-2 rounded-full border border-red-500/40 bg-red-500/15 px-5 py-2.5 text-sm font-semibold text-red-100 transition-all hover:-translate-y-0.5 hover:bg-red-500/25 hover:text-white"
-            >
-              <svg class="h-4 w-4 text-red-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
-              </svg>
-              YouTube Channel
-            </a>
-
-            <a
-              href="https://in.linkedin.com/in/rahuljamba"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-semibold text-slate-200 transition-all hover:-translate-y-0.5 hover:border-appleBlue/60 hover:bg-appleBlue/15 hover:text-white"
-            >
-              LinkedIn &nearr;
-            </a>
-
-            <a
-              href="https://wa.me/919988542426"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-4 py-2.5 text-sm font-semibold text-emerald-200 transition-all hover:-translate-y-0.5 hover:bg-emerald-500/20 hover:text-white"
-            >
-              WhatsApp
-            </a>
-          </div>
-
-          <!-- Key Factual Summary Strip -->
-          <div class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div class="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
-              <div class="text-xl font-bold text-white">11+ yrs</div>
-              <div class="text-xs text-slate-400">Native Mobile Engineering</div>
-            </div>
-            <div class="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
-              <div class="text-xl font-bold text-white">4+ yrs</div>
-              <div class="text-xs text-slate-400">Python &amp; API Systems</div>
-            </div>
-            <div class="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
-              <div class="text-xl font-bold text-white">BLE / NFC</div>
-              <div class="text-xs text-slate-400">IoT &amp; Medical Hardware</div>
-            </div>
-            <div class="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
-              <div class="text-xl font-bold text-white">llama.cpp</div>
-              <div class="text-xs text-slate-400">On-Device LLM &amp; Vision</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Profile Frame -->
-        <div class="order-1 flex justify-center lg:order-2 lg:col-span-4 lg:justify-end">
-          <div class="relative">
-            <div class="pointer-events-none absolute -inset-6 rounded-full bg-gradient-to-tr from-appleBlue/25 via-appleIndigo/20 to-appleCyan/20 blur-2xl"></div>
-            <div class="avatar-glow-ring relative h-48 w-48 sm:h-60 sm:w-60 lg:h-64 lg:w-64">
-              <div class="avatar-inner relative flex h-full w-full items-center justify-center">
-                <img
-                  src="./assets/profile.jpg"
-                  alt="Rahul Jamba — Lead iOS & IoT Architecture Engineer"
-                  class="h-full w-full object-cover"
-                  onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
-                />
-                <svg
-                  class="hidden h-full w-full"
-                  viewBox="0 0 260 260"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  role="img"
-                  aria-label="Rahul Jamba profile monogram"
-                >
-                  <defs>
-                    <linearGradient id="avatarBg" x1="0" y1="0" x2="260" y2="260" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stop-color="#0f172a" />
-                      <stop offset="50%" stop-color="#0b1120" />
-                      <stop offset="100%" stop-color="#07090e" />
-                    </linearGradient>
-                    <linearGradient id="avatarAccent" x1="40" y1="40" x2="220" y2="220" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stop-color="#0a84ff" />
-                      <stop offset="50%" stop-color="#5e5ce6" />
-                      <stop offset="100%" stop-color="#64d2ff" />
-                    </linearGradient>
-                  </defs>
-                  <rect width="260" height="260" fill="url(#avatarBg)" />
-                  <circle cx="130" cy="122" r="92" stroke="url(#avatarAccent)" stroke-opacity="0.2" stroke-dasharray="4 6" stroke-width="1.5" />
-                  <circle cx="130" cy="122" r="68" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1" />
-                  <circle cx="130" cy="96" r="34" fill="url(#avatarAccent)" fill-opacity="0.22" stroke="url(#avatarAccent)" stroke-width="2" />
-                  <path
-                    d="M66 218C66 178.235 94.654 148 130 148C165.346 148 194 178.235 194 218"
-                    fill="url(#avatarAccent)"
-                    fill-opacity="0.16"
-                    stroke="url(#avatarAccent)"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                  />
-                  <text x="130" y="105" text-anchor="middle" fill="#f8fafc" font-family="Inter, -apple-system, sans-serif" font-size="24" font-weight="700" letter-spacing="1">
-                    RJ
-                  </text>
-                  <rect x="48" y="216" width="164" height="24" rx="12" fill="#0f172a" stroke="#ffffff" stroke-opacity="0.14" />
-                  <text x="130" y="232" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="10" font-weight="500">
-                    iOS · Python · IoT · AI
-                  </text>
-                </svg>
-              </div>
-            </div>
-
-            <div class="glass-card absolute -bottom-3 -right-2 rounded-2xl px-3.5 py-2 text-xs shadow-xl sm:-right-4">
-              <div class="flex items-center gap-2">
-                <span class="h-2 w-2 rounded-full bg-appleBlue"></span>
-                <span class="font-mono font-medium text-slate-200">Mobile Systems Architect</span>
-              </div>
-            </div>
-          </div>
+        <div class="flex items-center gap-2.5">
+          <a
+            href="#contact"
+            class="nm-btn nm-btn-primary px-4 py-2 text-xs sm:text-sm"
+          >
+            Contact Me
+          </a>
+          <button
+            id="mobile-menu-btn"
+            type="button"
+            aria-label="Toggle Menu"
+            aria-expanded="false"
+            class="lg:hidden nm-btn nm-btn-secondary w-10 h-10 p-0"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
         </div>
       </div>
-    </section>
 
-    <!-- 2. FEATURED YOUTUBE CHANNEL SECTION (Immediately after Hero) -->
-    <section id="youtube" class="scroll-mt-24 border-t border-white/10 py-14 sm:py-16">
-      <div class="glass-card reveal-up relative overflow-hidden rounded-3xl border-red-500/25 p-6 sm:p-10">
-        <!-- Subtle YouTube ambient gradient -->
-        <div class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-red-500/15 blur-3xl"></div>
-
-        <div class="relative grid gap-8 lg:grid-cols-12 lg:items-center">
-          <div class="lg:col-span-6">
-            <div class="inline-flex items-center gap-2.5 rounded-full border border-red-500/35 bg-red-500/15 px-3.5 py-1.5 text-xs font-semibold text-red-200">
-              <svg class="h-4 w-4 text-red-500" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
-              </svg>
-              Featured Engineering YouTube Channel
-            </div>
-
-            <h2 class="mt-4 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Technical Demos, Architecture &amp; Tutorials on YouTube
-            </h2>
-
-            <p class="mt-4 text-sm leading-relaxed text-slate-300 sm:text-base">
-              Explore my official YouTube channel (<span class="font-mono text-xs text-red-200">UCgg64-3AakQiNOfWaKYaQXA</span>) for hands-on mobile engineering walkthroughs, iOS &amp; SwiftUI architecture patterns, IoT hardware communication demos, and AI integration explorations.
-            </p>
-
-            <div class="mt-6 flex flex-wrap items-center gap-3">
-              <a
-                href="https://www.youtube.com/channel/UCgg64-3AakQiNOfWaKYaQXA?sub_confirmation=1"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-2.5 rounded-full bg-red-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-red-600/25 transition-all hover:-translate-y-0.5 hover:bg-red-500"
-              >
-                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
-                </svg>
-                Subscribe on YouTube
-              </a>
-
-              <a
-                href="https://www.youtube.com/channel/UCgg64-3AakQiNOfWaKYaQXA"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition-all hover:border-white/30 hover:bg-white/10"
-              >
-                Open Channel &nearr;
-              </a>
-            </div>
-          </div>
-
-          <!-- Video & Demo Showcase Panel -->
-          <div class="lg:col-span-6">
-            <div id="youtube-showcase-container" class="rounded-2xl border border-white/10 bg-black/45 p-5">
-              <div class="flex items-center justify-between border-b border-white/10 pb-3.5">
-                <div class="flex items-center gap-2.5">
-                  <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-red-600/20 text-red-400">
-                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <path d="M8 5v14l11-7z" />
-                    </svg>
-                  </span>
-                  <div>
-                    <div class="text-sm font-semibold text-white">Channel Showcase &amp; Technical Tracks</div>
-                    <div class="font-mono text-[11px] text-slate-400">youtube.com/channel/UCgg64-3AakQiNOfWaKYaQXA</div>
-                  </div>
-                </div>
-                <a
-                  href="https://www.youtube.com/channel/UCgg64-3AakQiNOfWaKYaQXA/videos"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="font-mono text-xs text-red-300 hover:text-white"
-                >
-                  All Videos &nearr;
-                </a>
-              </div>
-
-              <!-- Dynamic Embedded Video Slot (renders video players if IDs are added to PORTFOLIO_DATA.youtubeVideos, otherwise renders topic showcase cards linking directly to the channel) -->
-              <div id="youtube-video-grid" class="mt-4 grid gap-3 sm:grid-cols-3">
-                <a
-                  href="https://www.youtube.com/channel/UCgg64-3AakQiNOfWaKYaQXA"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="group rounded-xl border border-white/10 bg-white/[0.03] p-3.5 transition-all hover:border-red-400/40 hover:bg-red-500/10"
-                >
-                  <div class="flex h-20 items-center justify-center rounded-lg border border-white/10 bg-gradient-to-br from-slate-900 to-black">
-                    <span class="flex h-9 w-9 items-center justify-center rounded-full bg-red-600/90 text-white transition-transform group-hover:scale-110">
-                      <svg class="h-4 w-4 translate-x-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
-                    </span>
-                  </div>
-                  <div class="mt-3 text-xs font-semibold text-white">iOS &amp; SwiftUI</div>
-                  <p class="mt-1 text-[11px] leading-relaxed text-slate-400">Architecture, Concurrency &amp; Instruments profiling demos.</p>
-                </a>
-
-                <a
-                  href="https://www.youtube.com/channel/UCgg64-3AakQiNOfWaKYaQXA"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="group rounded-xl border border-white/10 bg-white/[0.03] p-3.5 transition-all hover:border-red-400/40 hover:bg-red-500/10"
-                >
-                  <div class="flex h-20 items-center justify-center rounded-lg border border-white/10 bg-gradient-to-br from-slate-900 to-black">
-                    <span class="flex h-9 w-9 items-center justify-center rounded-full bg-red-600/90 text-white transition-transform group-hover:scale-110">
-                      <svg class="h-4 w-4 translate-x-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
-                    </span>
-                  </div>
-                  <div class="mt-3 text-xs font-semibold text-white">BLE, NFC &amp; IoT</div>
-                  <p class="mt-1 text-[11px] leading-relaxed text-slate-400">CoreBluetooth, CoreNFC &amp; Arduino hardware testing.</p>
-                </a>
-
-                <a
-                  href="https://www.youtube.com/channel/UCgg64-3AakQiNOfWaKYaQXA"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="group rounded-xl border border-white/10 bg-white/[0.03] p-3.5 transition-all hover:border-red-400/40 hover:bg-red-500/10"
-                >
-                  <div class="flex h-20 items-center justify-center rounded-lg border border-white/10 bg-gradient-to-br from-slate-900 to-black">
-                    <span class="flex h-9 w-9 items-center justify-center rounded-full bg-red-600/90 text-white transition-transform group-hover:scale-110">
-                      <svg class="h-4 w-4 translate-x-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
-                    </span>
-                  </div>
-                  <div class="mt-3 text-xs font-semibold text-white">Edge AI &amp; Python</div>
-                  <p class="mt-1 text-[11px] leading-relaxed text-slate-400">On-device LLMs, Computer Vision &amp; Python APIs.</p>
-                </a>
-              </div>
-            </div>
-          </div>
+      <!-- Mobile Navigation Drawer -->
+      <div id="mobile-menu" class="hidden lg:hidden px-4 pb-4 pt-2 border-t border-white/80 bg-[#f3f6fb]/95">
+        <div class="grid grid-cols-2 gap-2 text-sm font-medium text-slate-700">
+          <a href="#identity" class="nm-pill px-3 py-2 rounded-xl text-center">About</a>
+          <a href="#ios-apps" class="nm-pill px-3 py-2 rounded-xl text-center">My iOS Apps</a>
+          <a href="#savva-android" class="nm-pill px-3 py-2 rounded-xl text-center">Savva Android</a>
+          <a href="#youtube" class="nm-pill px-3 py-2 rounded-xl text-center">YouTube</a>
+          <a href="#expertise" class="nm-pill px-3 py-2 rounded-xl text-center">Tech Stack</a>
+          <a href="#healthcare-iot" class="nm-pill px-3 py-2 rounded-xl text-center">Healthcare &amp; IoT</a>
+          <a href="#projects" class="nm-pill px-3 py-2 rounded-xl text-center">All Projects</a>
+          <a href="#experience" class="nm-pill px-3 py-2 rounded-xl text-center">Experience</a>
+          <a href="#architecture" class="nm-pill px-3 py-2 rounded-xl text-center">Architecture</a>
+          <a href="#contact" class="nm-pill px-3 py-2 rounded-xl text-center text-blue-700">Contact Me</a>
         </div>
       </div>
-    </section>
+    </header>
 
-    <!-- 3. TECHNICAL EXPERTISE & TECHNOLOGY STACK -->
-    <section id="stack" class="scroll-mt-24 border-t border-white/10 py-16 sm:py-20">
-      <div class="reveal-up mb-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p class="font-mono text-xs font-semibold uppercase tracking-widest text-appleBlue">Technical Expertise</p>
-          <h2 class="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Core Specialization &amp; Full-Ecosystem Stack
-          </h2>
-        </div>
-        <p class="max-w-md text-sm text-slate-400">
-          Anchored in <span class="font-medium text-white">Swift &amp; SwiftUI</span> as my primary specialization, extended by Python backends, on-device AI/ML, and physical IoT hardware.
-        </p>
-      </div>
-
-      <!-- Primary Specialization Highlight Card: Native Mobile Development -->
-      <article class="glass-card reveal-up mb-6 rounded-3xl border-appleBlue/30 p-6 sm:p-8">
-        <div class="flex flex-col gap-3 border-b border-white/10 pb-5 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <span class="inline-flex items-center gap-2 rounded-full border border-appleBlue/35 bg-appleBlue/15 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-sky-200">
-              Primary Specialization · 11+ Years
-            </span>
-            <h3 class="mt-2.5 text-xl font-bold text-white sm:text-2xl">Native Mobile Development (iOS &amp; Apple Platforms)</h3>
-          </div>
-          <span class="self-start rounded-full border border-white/10 bg-white/5 px-3 py-1 font-mono text-xs text-slate-300 sm:self-center">
-            15 Core Technologies
-          </span>
-        </div>
-
-        <div class="mt-5 flex flex-wrap gap-2.5">
-          <span class="tech-pill rounded-xl border-appleBlue/40 bg-appleBlue/15 px-3.5 py-2 text-sm font-semibold text-white">Swift</span>
-          <span class="tech-pill rounded-xl border-appleBlue/40 bg-appleBlue/15 px-3.5 py-2 text-sm font-semibold text-white">SwiftUI</span>
-          <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-white">Objective-C</span>
-          <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-white">UIKit</span>
-          <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-slate-200">Combine</span>
-          <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-slate-200">Swift Concurrency / Async-Await</span>
-          <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-slate-200">Core Data</span>
-          <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-slate-200">SwiftData</span>
-          <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-slate-200">URLSession</span>
-          <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-slate-200">REST API Integration</span>
-          <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-slate-200">WebSockets</span>
-          <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-slate-200">Core Location</span>
-          <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-slate-200">MapKit</span>
-          <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-sky-200">CoreNFC</span>
-          <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-sky-200">CoreBluetooth</span>
-        </div>
-      </article>
-
-      <!-- Additional Engineering Strengths Grid -->
-      <div class="grid gap-6 md:grid-cols-2">
-        <!-- Android & Cross-Platform -->
-        <article class="glass-card reveal-up rounded-3xl p-6">
-          <div class="flex items-center justify-between border-b border-white/10 pb-4">
-            <div>
-              <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-300">Cross-Platform &amp; Android</span>
-              <h3 class="mt-1 text-lg font-bold text-white">Android &amp; Cross-Platform</h3>
-            </div>
-            <span class="font-mono text-xs text-slate-400">7 Skills</span>
-          </div>
-          <div class="mt-4 flex flex-wrap gap-2">
-            <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-white">Kotlin</span>
-            <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200">Java</span>
-            <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200">Android Studio</span>
-            <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-emerald-200">Jetpack Compose</span>
-            <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200">Kotlin Multiplatform (KMP exposure)</span>
-            <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200">JNI</span>
-            <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200">Room Database</span>
-          </div>
-        </article>
-
-        <!-- Backend Development -->
-        <article class="glass-card reveal-up rounded-3xl p-6">
-          <div class="flex items-center justify-between border-b border-white/10 pb-4">
-            <div>
-              <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-indigo-300">Additional Strength · 4+ Years</span>
-              <h3 class="mt-1 text-lg font-bold text-white">Backend Development</h3>
-            </div>
-            <span class="font-mono text-xs text-slate-400">8 Skills</span>
-          </div>
-          <div class="mt-4 flex flex-wrap gap-2">
-            <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-white">Python</span>
-            <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-indigo-200">FastAPI</span>
-            <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200">Flask</span>
-            <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200">Django</span>
-            <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200">REST API Architecture</span>
-            <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200">MySQL</span>
-            <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200">MongoDB</span>
-            <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200">API Performance Optimization</span>
-          </div>
-        </article>
-
-        <!-- AI / Machine Learning -->
-        <article class="glass-card reveal-up rounded-3xl p-6">
-          <div class="flex items-center justify-between border-b border-white/10 pb-4">
-            <div>
-              <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-purple-300">Additional Strength · Edge AI</span>
-              <h3 class="mt-1 text-lg font-bold text-white">AI / Machine Learning</h3>
-            </div>
-            <span class="font-mono text-xs text-slate-400">8 Skills</span>
-          </div>
-          <div class="mt-4 flex flex-wrap gap-2">
-            <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-white">On-device LLM execution</span>
-            <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-purple-200">llama.cpp</span>
-            <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-purple-200">Qwen models</span>
-            <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200">Core ML</span>
-            <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200">Vision Framework</span>
-            <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200">Computer Vision</span>
-            <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200">YOLO SDK</span>
-            <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200">C++ and Swift interoperability</span>
-          </div>
-        </article>
-
-        <!-- IoT & Hardware Engineering -->
-        <article class="glass-card reveal-up rounded-3xl p-6">
-          <div class="flex items-center justify-between border-b border-white/10 pb-4">
-            <div>
-              <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-amber-300">Additional Strength · Embedded</span>
-              <h3 class="mt-1 text-lg font-bold text-white">IoT &amp; Hardware Engineering</h3>
-            </div>
-            <span class="font-mono text-xs text-slate-400">9 Skills</span>
-          </div>
-          <div class="mt-4 flex flex-wrap gap-2">
-            <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-white">Bluetooth Low Energy (BLE)</span>
-            <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-amber-200">CoreBluetooth</span>
-            <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200">NFC</span>
-            <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200">CoreNFC</span>
-            <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200">GATT Communication</span>
-            <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-amber-200">Arduino Prototyping</span>
-            <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200">Hardware Integration</span>
-            <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200">Hexadecimal Data Parsing</span>
-            <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200">Peripheral Communication</span>
-          </div>
-        </article>
-      </div>
-
-      <!-- Architecture & Engineering Practices -->
-      <article class="glass-card reveal-up mt-6 rounded-3xl p-6 sm:p-7">
-        <div class="flex flex-col gap-2 border-b border-white/10 pb-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-appleCyan">Patterns, Testing &amp; Delivery</span>
-            <h3 class="mt-1 text-lg font-bold text-white">Architecture &amp; Engineering Practices</h3>
-          </div>
-          <span class="font-mono text-xs text-slate-400">13 Practices &amp; Tools</span>
-        </div>
-        <div class="mt-4 flex flex-wrap gap-2">
-          <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-white">MVVM</span>
-          <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-white">Clean Architecture</span>
-          <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200">VIPER</span>
-          <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200">TCA</span>
-          <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200">Modular Architecture</span>
-          <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200">Dependency Injection</span>
-          <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200">XCTest</span>
-          <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200">CI/CD</span>
-          <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200">Jenkins</span>
-          <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200">Fastlane</span>
-          <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200">Git</span>
-          <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200">Swift Package Manager</span>
-          <span class="tech-pill rounded-xl px-3 py-1.5 text-xs font-medium text-slate-200">CocoaPods</span>
-        </div>
-      </article>
-    </section>
-
-    <!-- 4. HEALTHCARE, LLM & CONNECTED IOT SPECIALIZATION -->
-    <section id="healthcare-iot" class="scroll-mt-24 border-t border-white/10 py-16 sm:py-20">
-      <div class="glass-card reveal-up relative overflow-hidden rounded-3xl border-cyan-500/25 p-6 sm:p-10">
-        <div class="pointer-events-none absolute -left-24 bottom-0 h-64 w-64 rounded-full bg-appleCyan/10 blur-3xl"></div>
-
-        <div class="relative">
-          <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <span class="inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-500/10 px-3.5 py-1 font-mono text-xs font-semibold text-cyan-200">
-                Key Differentiator · Connected Healthcare Technology
-              </span>
-              <h2 class="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                Healthcare, Local LLMs &amp; Connected IoT Architecture
-              </h2>
-            </div>
-            <p class="max-w-lg text-sm leading-relaxed text-slate-300">
-              Connecting healthcare mobile applications, BLE-enabled medical devices, Python API infrastructure, and privacy-focused on-device LLM workflows.
-            </p>
-          </div>
-
-          <!-- Six Key Engineering Pillars -->
-          <div class="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <div class="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-xs text-slate-200">
-              <span class="font-semibold text-cyan-300">01.</span> Healthcare mobile applications (iOS &amp; cross-platform)
-            </div>
-            <div class="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-xs text-slate-200">
-              <span class="font-semibold text-cyan-300">02.</span> Local &amp; on-device LLM models (`llama.cpp` / Qwen)
-            </div>
-            <div class="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-xs text-slate-200">
-              <span class="font-semibold text-cyan-300">03.</span> AI-assisted health information workflows
-            </div>
-            <div class="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-xs text-slate-200">
-              <span class="font-semibold text-cyan-300">04.</span> BLE-enabled medical &amp; IoT devices (CoreBluetooth / OMRON)
-            </div>
-            <div class="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-xs text-slate-200">
-              <span class="font-semibold text-cyan-300">05.</span> Hardware-to-mobile communication &amp; hex payload parsing
-            </div>
-            <div class="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-xs text-slate-200">
-              <span class="font-semibold text-cyan-300">06.</span> Python-based backend &amp; API infrastructure
-            </div>
-          </div>
-
-          <!-- Interactive 6-Stage Pipeline Visualization -->
-          <div class="mt-8 rounded-2xl border border-white/10 bg-black/50 p-5 sm:p-6">
-            <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="signal-pulse h-2.5 w-2.5 rounded-full bg-appleCyan"></span>
-                <span class="font-mono text-xs font-semibold uppercase tracking-wider text-slate-200">
-                  Interactive End-to-End Architecture Flow (Click Any Stage)
+    <main>
+      <!-- ================================================================
+           SECTION 1: Hero Section with Actual Profile Photograph
+           ================================================================ -->
+      <section id="hero" class="relative bg-soft-grid pt-10 pb-16 sm:pt-14 sm:pb-20 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <!-- Asymmetric Editorial Left Column -->
+            <div class="lg:col-span-7 space-y-6 reveal-up is-visible">
+              <div class="flex flex-wrap items-center gap-3">
+                <span class="section-eyebrow">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                  11+ Years Engineering Leadership
+                </span>
+                <span class="nm-pill px-3 py-1 rounded-full text-xs font-medium text-slate-600">
+                  Chandigarh &middot; India &middot; Global Systems
                 </span>
               </div>
-              <span class="font-mono text-[11px] text-slate-400">Hardware &rarr; Edge Mobile &rarr; Backend &rarr; AI</span>
-            </div>
 
-            <div id="healthcare-pipeline-nodes" class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-6" role="tablist" aria-label="Healthcare IoT and AI Pipeline">
-              <!-- Populated dynamically by app.js from PORTFOLIO_DATA.healthcarePipeline -->
-            </div>
-
-            <!-- Selected Node Inspector -->
-            <div id="healthcare-pipeline-detail" class="mt-5 rounded-2xl border border-appleBlue/30 bg-gradient-to-r from-appleBlue/10 via-slate-900/80 to-indigo-950/30 p-5">
-              <!-- Populated dynamically by app.js -->
-            </div>
-          </div>
-
-          <p class="mt-4 text-xs text-slate-400">
-            Engineering scope note: My healthcare-related initiatives focus on BLE medical device telemetry integration, privacy-preserving on-device AI processing, and AI-assisted health information workflows—not clinically validated diagnostic systems.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. FEATURED PROJECTS -->
-    <section id="featured-projects" class="scroll-mt-24 border-t border-white/10 py-16 sm:py-20">
-      <div class="reveal-up mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p class="font-mono text-xs font-semibold uppercase tracking-widest text-appleCyan">Flagship Highlights</p>
-          <h2 class="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Featured Systems &amp; Architecture Work
-          </h2>
-        </div>
-        <a href="#projects" class="text-sm font-semibold text-appleBlue hover:text-white">
-          Jump to All 9 Projects &darr;
-        </a>
-      </div>
-
-      <div id="featured-projects-grid" class="grid gap-6 md:grid-cols-2">
-        <!-- Rendered dynamically from PORTFOLIO_DATA.projects (featured: true) -->
-      </div>
-    </section>
-
-    <!-- 6. COMPLETE PROJECT PORTFOLIO (9 Dedicated Project Showcases) -->
-    <section id="projects" class="scroll-mt-24 border-t border-white/10 py-16 sm:py-20">
-      <div class="reveal-up mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <p class="font-mono text-xs font-semibold uppercase tracking-widest text-emerald-300">Complete Project Portfolio</p>
-          <h2 class="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            9 Dedicated Project Showcases
-          </h2>
-          <p id="projects-visible-count" class="mt-2 text-sm text-slate-400">
-            Showing 9 of 9 projects · Click any card for its dedicated technical page
-          </p>
-        </div>
-
-        <!-- Filter Buttons -->
-        <div class="flex flex-wrap gap-2" role="group" aria-label="Filter projects by domain">
-          <button type="button" data-project-filter="all" aria-pressed="true" class="filter-btn rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-semibold text-slate-300 hover:border-white/30 hover:text-white">
-            All (9)
-          </button>
-          <button type="button" data-project-filter="iot" aria-pressed="false" class="filter-btn rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-semibold text-slate-300 hover:border-white/30 hover:text-white">
-            IoT &amp; Medical BLE
-          </button>
-          <button type="button" data-project-filter="ai" aria-pressed="false" class="filter-btn rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-semibold text-slate-300 hover:border-white/30 hover:text-white">
-            On-Device AI
-          </button>
-          <button type="button" data-project-filter="fintech-enterprise" aria-pressed="false" class="filter-btn rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-semibold text-slate-300 hover:border-white/30 hover:text-white">
-            Fintech &amp; Enterprise
-          </button>
-          <button type="button" data-project-filter="consumer" aria-pressed="false" class="filter-btn rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-semibold text-slate-300 hover:border-white/30 hover:text-white">
-            Consumer &amp; Multi-Domain
-          </button>
-        </div>
-      </div>
-
-      <div id="all-projects-grid" class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <!-- Rendered dynamically from PORTFOLIO_DATA.projects (all 9 items, Suvich & Winni separate) -->
-      </div>
-    </section>
-
-    <!-- 7. COMPLETE PROFESSIONAL EXPERIENCE TIMELINE -->
-    <section id="experience" class="scroll-mt-24 border-t border-white/10 py-16 sm:py-20">
-      <div class="reveal-up mb-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p class="font-mono text-xs font-semibold uppercase tracking-widest text-indigo-300">Chronological Career Timeline</p>
-          <h2 class="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            11+ Years of Engineering Leadership &amp; Delivery
-          </h2>
-        </div>
-        <p class="max-w-md text-sm text-slate-400">
-          From iOS &amp; Android application delivery to Lead iOS, IoT, and AI Systems Architecture.
-        </p>
-      </div>
-
-      <div id="experience-timeline" class="relative space-y-5 border-l border-white/15 pl-6 sm:pl-8">
-        <!-- Rendered dynamically from PORTFOLIO_DATA.experience -->
-      </div>
-    </section>
-
-    <!-- 8. ENGINEERING ARCHITECTURE, SYSTEM DESIGN & PROFESSIONAL STRENGTHS -->
-    <section id="architecture" class="scroll-mt-24 border-t border-white/10 py-16 sm:py-20">
-      <div class="reveal-up mb-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p class="font-mono text-xs font-semibold uppercase tracking-widest text-appleBlue">System Design &amp; Capabilities</p>
-          <h2 class="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Engineering Architecture &amp; Technical Strengths
-          </h2>
-        </div>
-        <p class="max-w-md text-sm text-slate-400">
-          Interactive breakdown of how I architect end-to-end mobile, API, persistence, hardware, and AI layers.
-        </p>
-      </div>
-
-      <!-- Interactive Architecture Blueprint -->
-      <div class="glass-card reveal-up rounded-3xl p-6 sm:p-8">
-        <div class="grid gap-6 lg:grid-cols-12">
-          <!-- Left Selector Tabs -->
-          <div id="arch-pillar-tabs" class="flex flex-col gap-2 lg:col-span-5" role="tablist" aria-label="Engineering Architecture Domains">
-            <!-- Populated dynamically by app.js -->
-          </div>
-
-          <!-- Right Detail & Visual Blueprint -->
-          <div id="arch-pillar-panel" class="rounded-2xl border border-white/10 bg-black/45 p-5 sm:p-6 lg:col-span-7">
-            <!-- Populated dynamically by app.js -->
-          </div>
-        </div>
-      </div>
-
-      <!-- Professional Strengths -->
-      <div class="reveal-up mt-8">
-        <h3 class="mb-4 font-mono text-xs font-semibold uppercase tracking-widest text-slate-400">
-          Core Professional Strengths
-        </h3>
-        <div id="strengths-grid" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          <!-- Populated dynamically by app.js -->
-        </div>
-      </div>
-    </section>
-
-    <!-- 9. CONTACT & SOCIAL CONNECTIONS -->
-    <section id="contact" class="scroll-mt-24 border-t border-white/10 py-16 sm:py-20">
-      <div class="glass-card reveal-up rounded-3xl p-6 sm:p-10">
-        <div class="grid gap-10 lg:grid-cols-12">
-          <!-- Left Contact Details -->
-          <div class="lg:col-span-6">
-            <p class="font-mono text-xs font-semibold uppercase tracking-widest text-appleBlue">Contact Me</p>
-            <h2 class="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Let's Architect Something Intelligent
-            </h2>
-            <p class="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
-              Available for senior engineering leadership, mobile architecture consulting, IoT/BLE hardware integrations, and on-device AI collaborations.
-            </p>
-
-            <div class="mt-7 space-y-3">
-              <!-- Email -->
-              <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3.5">
-                <div>
-                  <span class="block font-mono text-[11px] uppercase tracking-wider text-slate-400">Email</span>
-                  <a href="mailto:rahuljamba.exe@gmail.com" class="text-sm font-semibold text-white hover:text-appleBlue">
-                    rahuljamba.exe@gmail.com
-                  </a>
-                </div>
-                <div class="flex items-center gap-2">
-                  <button
-                    id="copy-email-btn"
-                    type="button"
-                    class="rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:bg-white/10"
-                  >
-                    <span id="copy-email-status">Copy</span>
-                  </button>
-                  <a
-                    href="mailto:rahuljamba.exe@gmail.com"
-                    class="rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-obsidian hover:bg-slate-200"
-                  >
-                    Send Email
-                  </a>
-                </div>
+              <div class="space-y-3">
+                <p class="text-sm sm:text-base font-semibold uppercase tracking-[0.14em] text-blue-600">
+                  Rahul Jamba
+                </p>
+                <h1 class="font-display text-4xl sm:text-5xl xl:text-6xl font-extrabold tracking-tight text-slate-900 leading-[1.08]">
+                  Lead iOS &amp; IoT
+                  <span class="accent-gradient-text block sm:inline">Architecture Engineer</span>
+                </h1>
+                <p class="font-display text-lg sm:text-2xl font-semibold text-slate-700 leading-snug max-w-2xl">
+                  Building Intelligent Mobile Experiences with Swift, AI/LLMs, Python &amp; Connected Hardware.
+                </p>
               </div>
 
-              <!-- WhatsApp -->
-              <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-400/20 bg-emerald-500/5 px-4 py-3.5">
-                <div>
-                  <span class="block font-mono text-[11px] uppercase tracking-wider text-emerald-300">WhatsApp Direct</span>
-                  <span class="text-sm font-semibold text-white">+91-9988542426</span>
-                </div>
-                <a
-                  href="https://wa.me/919988542426"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="rounded-full bg-emerald-500 px-4 py-1.5 text-xs font-semibold text-obsidian transition-colors hover:bg-emerald-400"
-                >
-                  Chat on WhatsApp &nearr;
-                </a>
-              </div>
-
-              <!-- LinkedIn & YouTube -->
-              <div class="grid gap-3 sm:grid-cols-2">
-                <a
-                  href="https://in.linkedin.com/in/rahuljamba"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3.5 transition-colors hover:border-appleBlue/50 hover:bg-appleBlue/10"
-                >
-                  <div>
-                    <span class="block font-mono text-[11px] uppercase tracking-wider text-slate-400">LinkedIn</span>
-                    <span class="text-sm font-semibold text-white">in/rahuljamba</span>
-                  </div>
-                  <span class="text-slate-300">&nearr;</span>
-                </a>
-
-                <a
-                  href="https://www.youtube.com/channel/UCgg64-3AakQiNOfWaKYaQXA"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="flex items-center justify-between rounded-2xl border border-red-500/25 bg-red-500/10 px-4 py-3.5 transition-colors hover:border-red-400/50 hover:bg-red-500/20"
-                >
-                  <div>
-                    <span class="block font-mono text-[11px] uppercase tracking-wider text-red-300">YouTube</span>
-                    <span class="text-sm font-semibold text-white">Engineering Channel</span>
-                  </div>
-                  <span class="text-red-200">&nearr;</span>
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <!-- Right Professional Contact Form -->
-          <div class="lg:col-span-6">
-            <form id="contact-form" class="rounded-2xl border border-white/10 bg-black/45 p-5 sm:p-6">
-              <h3 class="text-lg font-bold text-white">Start a Technical Discussion</h3>
-              <p class="mt-1 text-xs text-slate-400">
-                Compose a message directly to my email or WhatsApp—zero third-party tracking.
+              <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
+                11+ years of engineering experience connecting native mobile applications,
+                AI-powered systems, Python backends, healthcare technology, and IoT hardware.
               </p>
 
-              <div class="mt-4 space-y-3.5">
-                <div>
-                  <label for="contact-name" class="mb-1 block text-xs font-medium text-slate-300">Your Name</label>
-                  <input
-                    id="contact-name"
-                    name="name"
-                    type="text"
-                    required
-                    placeholder="e.g. Engineering Lead / Founder"
-                    class="w-full rounded-xl border border-white/15 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-appleBlue focus:outline-none"
+              <!-- Core Technology Highlights Bar -->
+              <div class="nm-inset-light rounded-2xl p-3.5 sm:p-4 inline-flex flex-wrap items-center gap-2 text-xs sm:text-sm font-mono-code text-slate-700">
+                <span class="font-semibold text-blue-700">SwiftUI</span>
+                <span class="text-slate-300">|</span>
+                <span class="font-semibold text-slate-800">Swift</span>
+                <span class="text-slate-300">|</span>
+                <span class="font-semibold text-slate-800">Objective-C</span>
+                <span class="text-slate-300">|</span>
+                <span class="font-semibold text-indigo-700">Python</span>
+                <span class="text-slate-300">|</span>
+                <span class="font-semibold text-violet-700">AI/LLM</span>
+                <span class="text-slate-300">|</span>
+                <span class="font-semibold text-slate-800">BLE</span>
+                <span class="text-slate-300">|</span>
+                <span class="font-semibold text-slate-800">IoT</span>
+              </div>
+
+              <!-- Hero CTAs -->
+              <div class="flex flex-wrap items-center gap-3.5 pt-1">
+                <a href="#ios-apps" class="nm-btn nm-btn-primary px-6 py-3.5 text-sm sm:text-base">
+                  Explore My Projects
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                  </svg>
+                </a>
+                <a href="#youtube" class="nm-btn nm-btn-secondary px-5 py-3.5 text-sm sm:text-base">
+                  <svg class="w-4 h-4 text-red-600" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 00.5 6.2 31.4 31.4 0 000 12a31.4 31.4 0 00.5 5.8 3 3 0 002.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 002.1-2.1A31.4 31.4 0 0024 12a31.4 31.4 0 00-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z" />
+                  </svg>
+                  Watch My YouTube
+                </a>
+                <a href="#contact" class="nm-btn nm-btn-secondary px-5 py-3.5 text-sm sm:text-base">
+                  Contact Me
+                </a>
+              </div>
+            </div>
+
+            <!-- Asymmetric Editorial Right Column: Actual Portrait in Neumorphic Pedestal -->
+            <div class="lg:col-span-5 reveal-up is-visible">
+              <div class="hero-portrait-pedestal rounded-[2rem] p-6 sm:p-8 relative">
+                <div class="flex items-center justify-between mb-5">
+                  <span class="text-xs font-mono-code uppercase tracking-wider text-slate-500">
+                    Lead Mobile &amp; Edge AI
+                  </span>
+                  <span class="nm-pill px-3 py-1 rounded-full text-xs font-semibold text-blue-700">
+                    iOS &middot; Android &middot; IoT
+                  </span>
+                </div>
+
+                <div class="hero-portrait-ring w-60 h-60 sm:w-72 sm:h-72 mx-auto">
+                  <img
+                    src="./assets/profile/rahul-jamba.jpg"
+                    alt="Rahul Jamba — Lead iOS & IoT Architecture Engineer"
+                    class="hero-portrait-img w-full h-full object-cover object-top"
                   />
                 </div>
 
-                <div>
-                  <label for="contact-topic" class="mb-1 block text-xs font-medium text-slate-300">Collaboration Focus</label>
-                  <select
-                    id="contact-topic"
-                    name="topic"
-                    class="w-full rounded-xl border border-white/15 bg-[#0e131d] px-3.5 py-2.5 text-sm text-white focus:border-appleBlue focus:outline-none"
-                  >
-                    <option value="Lead iOS / Mobile Architecture">Lead iOS / Mobile Architecture</option>
-                    <option value="IoT / BLE / NFC Hardware Integration">IoT / BLE / NFC Hardware Integration</option>
-                    <option value="On-Device LLM / AI Mobile Engineering">On-Device LLM / AI Mobile Engineering</option>
-                    <option value="Connected Healthcare Technology">Connected Healthcare Technology</option>
-                    <option value="Python Backend & API Architecture">Python Backend &amp; API Architecture</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label for="contact-message" class="mb-1 block text-xs font-medium text-slate-300">Project or Role Details</label>
-                  <textarea
-                    id="contact-message"
-                    name="message"
-                    rows="4"
-                    required
-                    placeholder="Share a brief overview of your mobile, IoT, AI, or backend goals..."
-                    class="w-full rounded-xl border border-white/15 bg-white/[0.04] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-appleBlue focus:outline-none"
-                  ></textarea>
-                </div>
-
-                <div class="flex flex-wrap items-center gap-2.5 pt-1">
-                  <button
-                    type="submit"
-                    class="inline-flex items-center gap-2 rounded-full bg-appleBlue px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-sky-500"
-                  >
-                    Send via Email App
-                  </button>
-                  <button
-                    id="send-whatsapp-btn"
-                    type="button"
-                    class="inline-flex items-center gap-2 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-4 py-2.5 text-xs font-semibold text-emerald-200 transition-colors hover:bg-emerald-500/25"
-                  >
-                    Send via WhatsApp
-                  </button>
-                  <span id="contact-form-status" class="text-xs text-emerald-300"></span>
+                <!-- Sculpted Stats Row -->
+                <div class="grid grid-cols-3 gap-3 mt-6">
+                  <div class="nm-inset-light rounded-2xl p-3 text-center">
+                    <div class="font-display font-extrabold text-xl text-slate-900">11+</div>
+                    <div class="text-[11px] font-medium text-slate-500">Years Shipping</div>
+                  </div>
+                  <div class="nm-inset-light rounded-2xl p-3 text-center">
+                    <div class="font-display font-extrabold text-xl text-blue-700">9+</div>
+                    <div class="text-[11px] font-medium text-slate-500">Flagship Systems</div>
+                  </div>
+                  <div class="nm-inset-light rounded-2xl p-3 text-center">
+                    <div class="font-display font-extrabold text-xl text-indigo-700">C++ / BLE</div>
+                    <div class="text-[11px] font-medium text-slate-500">On-Device &amp; IoT</div>
+                  </div>
                 </div>
               </div>
-            </form>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
-  </main>
+      </section>
 
-  <footer class="border-t border-white/10 py-8">
-    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-xs text-slate-500 sm:flex-row sm:px-6 lg:px-8">
-      <p>&copy; 2026 Rahul Jamba · Bangalore, India · BCA, SSM College Dinanagar (2013)</p>
-      <div class="flex flex-wrap items-center gap-5">
-        <a href="#youtube" class="hover:text-slate-300">YouTube</a>
-        <a href="#stack" class="hover:text-slate-300">Tech Stack</a>
-        <a href="#projects" class="hover:text-slate-300">Projects</a>
-        <a href="#experience" class="hover:text-slate-300">Experience</a>
-        <a href="https://in.linkedin.com/in/rahuljamba" target="_blank" rel="noopener noreferrer" class="hover:text-slate-300">LinkedIn</a>
-        <a href="mailto:rahuljamba.exe@gmail.com" class="hover:text-slate-300">Email</a>
+      <!-- ================================================================
+           SECTION 2: Professional Introduction and Technical Identity
+           ================================================================ -->
+      <section id="identity" class="py-12 sm:py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="nm-card rounded-3xl p-6 sm:p-10 reveal-up">
+            <div class="grid lg:grid-cols-12 gap-8 items-center">
+              <div class="lg:col-span-7 space-y-4">
+                <span class="section-eyebrow">Technical Identity</span>
+                <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 leading-tight">
+                  From Native Mobile Craftsmanship to Full-Stack AI, Healthcare &amp; Connected Hardware
+                </h2>
+                <p class="text-slate-600 text-base sm:text-lg leading-relaxed">
+                  I am an experienced native mobile engineer who has expanded beyond traditional app
+                  development into <strong class="text-slate-900">AI-powered mobile systems</strong>,
+                  <strong class="text-slate-900">connected healthcare technology</strong>,
+                  <strong class="text-slate-900">Python backend engineering</strong>, and
+                  <strong class="text-slate-900">IoT hardware integration</strong>.
+                </p>
+                <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                  Whether bridging <code class="font-mono-code text-blue-700">llama.cpp</code> C++ runtimes into
+                  SwiftUI and Kotlin/JNI on mobile, engineering encrypted HealthKit &amp; BLE biomarker telemetry
+                  pipelines for OMRON devices, or building resilient fleet dispatch apps with offline-first state
+                  machines, my focus stays consistent: clean architecture, measurable reliability, and zero compromises
+                  on user experience.
+                </p>
+              </div>
+
+              <div class="lg:col-span-5 grid sm:grid-cols-2 gap-4">
+                <div class="nm-surface-pure rounded-2xl p-4 space-y-2">
+                  <div class="w-9 h-9 rounded-xl nm-inset-light flex items-center justify-center text-blue-600 font-bold text-sm">
+                    01
+                  </div>
+                  <h3 class="font-display font-bold text-slate-900 text-sm">Native Mobile First</h3>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    Production Swift, SwiftUI, Objective-C, Kotlin &amp; Jetpack Compose engineered for smooth 60/120fps responsiveness.
+                  </p>
+                </div>
+                <div class="nm-surface-pure rounded-2xl p-4 space-y-2">
+                  <div class="w-9 h-9 rounded-xl nm-inset-light flex items-center justify-center text-indigo-600 font-bold text-sm">
+                    02
+                  </div>
+                  <h3 class="font-display font-bold text-slate-900 text-sm">On-Device AI / LLM</h3>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    Direct C++ llama.cpp &amp; Qwen model integration via Swift Interop and Android JNI for private inference.
+                  </p>
+                </div>
+                <div class="nm-surface-pure rounded-2xl p-4 space-y-2">
+                  <div class="w-9 h-9 rounded-xl nm-inset-light flex items-center justify-center text-violet-600 font-bold text-sm">
+                    03
+                  </div>
+                  <h3 class="font-display font-bold text-slate-900 text-sm">Healthcare &amp; BLE IoT</h3>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    CoreBluetooth GATT medical device pairing, HealthKit sync, sensor validation, and cloud clinical APIs.
+                  </p>
+                </div>
+                <div class="nm-surface-pure rounded-2xl p-4 space-y-2">
+                  <div class="w-9 h-9 rounded-xl nm-inset-light flex items-center justify-center text-emerald-600 font-bold text-sm">
+                    04
+                  </div>
+                  <h3 class="font-display font-bold text-slate-900 text-sm">Python Cloud Systems</h3>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    FastAPI orchestration, real-time MQTT/WebSocket telemetry, Firebase, and automated edge monitoring.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SECTION 3: My iOS Applications (Positioned Above YouTube)
+           Order: 1. Savva.ai, 2. Suvich, 3. Wini Cake App, 4. Zump
+           ================================================================ -->
+      <section id="ios-apps" class="py-14 sm:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="max-w-3xl mb-10 sm:mb-12 space-y-3 reveal-up">
+            <span class="section-eyebrow">Official App Store Showcase</span>
+            <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+              My iOS Applications
+            </h2>
+            <p class="text-slate-600 text-base sm:text-lg leading-relaxed">
+              Four flagship iOS applications spanning on-device healthcare AI, real-time live streaming,
+              high-volume e-commerce, and urban ride-hailing — presented with verified App Store assets
+              and clickable interactive screen previews.
+            </p>
+          </div>
+
+          <!-- Dynamically Populated in Exact Order: Savva.ai, Suvich, Wini Cake App, Zump -->
+          <div id="ios-apps-showcase" class="space-y-10"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SECTION 4: Savva.ai Android Application Showcase
+           ================================================================ -->
+      <section id="savva-android" class="py-14 sm:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="max-w-3xl mb-10 space-y-3 reveal-up">
+            <span class="section-eyebrow">Cross-Platform Native AI Engineering</span>
+            <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+              Savva.ai – Android Application
+            </h2>
+            <p class="text-slate-600 text-base sm:text-lg leading-relaxed">
+              Built natively for Android alongside iOS — engineered with Kotlin, Jetpack Compose, JNI,
+              C++, llama.cpp, Room Database, and Play Asset Delivery rather than a WebView or hybrid shell.
+            </p>
+          </div>
+
+          <div id="savva-android-showcase"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SECTION 5: Featured YouTube Channel (@codepsychiatrist1128)
+           ================================================================ -->
+      <section id="youtube" class="py-14 sm:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="nm-card rounded-3xl p-6 sm:p-10 reveal-up">
+            <div class="grid lg:grid-cols-12 gap-8 items-center">
+              <div class="lg:col-span-8 flex flex-col sm:flex-row sm:items-center gap-6">
+                <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1.5 nm-inset shrink-0 mx-auto sm:mx-0">
+                  <img
+                    src="./assets/youtube/channel-avatar.jpg"
+                    alt="Code Psychiatrist YouTube Channel Avatar"
+                    class="w-full h-full object-cover rounded-full"
+                  />
+                </div>
+                <div class="space-y-2.5 text-center sm:text-left">
+                  <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+                    <span class="section-eyebrow">Featured YouTube Channel</span>
+                    <span class="nm-pill px-3 py-1 rounded-full text-xs font-semibold text-slate-700">
+                      436 subscribers
+                    </span>
+                  </div>
+                  <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">
+                    Code Psychiatrist
+                  </h2>
+                  <p class="text-xs font-mono-code text-blue-700">@codepsychiatrist1128</p>
+                  <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
+                    Hi Programmer, My name is Rahul Jamba, I am mobile application programmer. I will
+                    create and upload demo code in iOS and Swift here. Using the programming language
+                    like objective c, latest swift language, SwiftUI.
+                  </p>
+                </div>
+              </div>
+
+              <div class="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-3 justify-center">
+                <a
+                  href="https://www.youtube.com/@codepsychiatrist1128/videos"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="nm-btn nm-btn-primary px-6 py-3.5 text-sm text-center"
+                >
+                  Visit My YouTube Channel
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 3h7v7m0-7L10 14M5 10v9a2 2 0 002 2h9" />
+                  </svg>
+                </a>
+                <a
+                  href="https://www.youtube.com/@codepsychiatrist1128?sub_confirmation=1"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="nm-btn nm-btn-secondary px-6 py-3.5 text-sm text-center text-red-600 hover:text-red-700"
+                >
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 00.5 6.2 31.4 31.4 0 000 12a31.4 31.4 0 00.5 5.8 3 3 0 002.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 002.1-2.1A31.4 31.4 0 0024 12a31.4 31.4 0 00-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z" />
+                  </svg>
+                  Subscribe to Code Psychiatrist
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SECTION 6: Top-Viewed YouTube Videos (Sorted Descending by Views)
+           ================================================================ -->
+      <section id="youtube-top-videos" class="pb-16 sm:pb-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 reveal-up">
+            <div class="space-y-2">
+              <span class="section-eyebrow">Sorted by Public View Count</span>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">
+                Top-Viewed Engineering &amp; SwiftUI Tutorials
+              </h2>
+            </div>
+            <a
+              href="https://www.youtube.com/@codepsychiatrist1128/videos"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-sm font-semibold text-blue-600 hover:text-blue-800 inline-flex items-center gap-1.5"
+            >
+              Browse All Videos on YouTube
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </a>
+          </div>
+
+          <div id="youtube-video-grid" class="grid md:grid-cols-2 gap-6 lg:gap-8"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SECTION 7: Technical Expertise & Technology Stack
+           ================================================================ -->
+      <section id="expertise" class="py-14 sm:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="max-w-3xl mb-10 space-y-3 reveal-up">
+            <span class="section-eyebrow">Core Engineering Matrix</span>
+            <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+              Technical Expertise &amp; Technology Stack
+            </h2>
+            <p class="text-slate-600 text-base sm:text-lg">
+              Deep specialization across native mobile runtimes, C++ AI execution, hardware BLE protocols,
+              and Python backend orchestration.
+            </p>
+          </div>
+
+          <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
+            <!-- Native iOS -->
+            <div class="nm-card nm-card-interactive rounded-3xl p-6 space-y-4 reveal-up">
+              <div class="flex items-center justify-between">
+                <h3 class="font-display text-lg font-bold text-slate-900">Native iOS Engineering</h3>
+                <span class="nm-inset-light px-2.5 py-1 rounded-full text-xs font-mono-code text-blue-700">11+ yrs</span>
+              </div>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                High-concurrency Swift/SwiftUI architectures, Objective-C interoperability, CoreData/SwiftData, and Metal-backed optimization.
+              </p>
+              <div class="flex flex-wrap gap-2">
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">Swift</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">SwiftUI</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">UIKit</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">Objective-C</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">Combine</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">Swift Concurrency</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">SwiftData</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">CoreData</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">MVVM-C / VIPER</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">HealthKit</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">MapKit</span>
+              </div>
+            </div>
+
+            <!-- Native Android -->
+            <div class="nm-card nm-card-interactive rounded-3xl p-6 space-y-4 reveal-up">
+              <div class="flex items-center justify-between">
+                <h3 class="font-display text-lg font-bold text-slate-900">Native Android &amp; NDK</h3>
+                <span class="nm-inset-light px-2.5 py-1 rounded-full text-xs font-mono-code text-emerald-700">Kotlin / JNI</span>
+              </div>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                Declarative Jetpack Compose UI wired via JNI to native C++ libraries, Room persistence, and Play Asset Delivery.
+              </p>
+              <div class="flex flex-wrap gap-2">
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">Kotlin</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">Jetpack Compose</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">JNI</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">C++ / NDK</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">Room Database</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">Coroutines / Flow</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">Play Asset Delivery</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">Android Studio</span>
+              </div>
+            </div>
+
+            <!-- AI & Local LLM -->
+            <div class="nm-card nm-card-interactive rounded-3xl p-6 space-y-4 reveal-up">
+              <div class="flex items-center justify-between">
+                <h3 class="font-display text-lg font-bold text-slate-900">AI &amp; On-Device LLMs</h3>
+                <span class="nm-inset-light px-2.5 py-1 rounded-full text-xs font-mono-code text-violet-700">llama.cpp</span>
+              </div>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                Private offline/edge language model execution with quantized Qwen models, streaming token pipelines, and RAG memory.
+              </p>
+              <div class="flex flex-wrap gap-2">
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">llama.cpp</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">C++ Interop</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">Qwen Models</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">Quantization</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">Hybrid Cloud/Edge AI</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">CoreML</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">Healthcare RAG</span>
+              </div>
+            </div>
+
+            <!-- Python & Cloud Backends -->
+            <div class="nm-card nm-card-interactive rounded-3xl p-6 space-y-4 reveal-up">
+              <div class="flex items-center justify-between">
+                <h3 class="font-display text-lg font-bold text-slate-900">Python &amp; Cloud Systems</h3>
+                <span class="nm-inset-light px-2.5 py-1 rounded-full text-xs font-mono-code text-indigo-700">FastAPI / Async</span>
+              </div>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                Scalable API services, real-time MQTT/WebSocket telemetry brokers, automated alerts, and cloud deployments.
+              </p>
+              <div class="flex flex-wrap gap-2">
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">Python</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">FastAPI</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">WebSockets</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">MQTT</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">Firebase / Firestore</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">PostgreSQL</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">REST &amp; gRPC</span>
+              </div>
+            </div>
+
+            <!-- BLE & Hardware IoT -->
+            <div class="nm-card nm-card-interactive rounded-3xl p-6 space-y-4 reveal-up">
+              <div class="flex items-center justify-between">
+                <h3 class="font-display text-lg font-bold text-slate-900">BLE &amp; Hardware IoT</h3>
+                <span class="nm-inset-light px-2.5 py-1 rounded-full text-xs font-mono-code text-blue-700">GATT / Telemetry</span>
+              </div>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                Resilient CoreBluetooth state restoration, firmware framing, fleet weighment/RFID sensors, and medical device pairing.
+              </p>
+              <div class="flex flex-wrap gap-2">
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">CoreBluetooth</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">BLE GATT</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">Medical Hardware</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">GPS / CoreLocation</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">Kalman Filtering</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">Offline Sync</span>
+              </div>
+            </div>
+
+            <!-- Architecture & Security -->
+            <div class="nm-card nm-card-interactive rounded-3xl p-6 space-y-4 reveal-up">
+              <div class="flex items-center justify-between">
+                <h3 class="font-display text-lg font-bold text-slate-900">Architecture &amp; Leadership</h3>
+                <span class="nm-inset-light px-2.5 py-1 rounded-full text-xs font-mono-code text-slate-700">Clean Systems</span>
+              </div>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                Multi-module SPM/workspace architecture, automated CI/CD, security hardening, and cross-functional team mentorship.
+              </p>
+              <div class="flex flex-wrap gap-2">
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">Modular SPM</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">Encrypted Storage</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">CI / CD</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">Instruments Profiling</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">Team Mentorship</span>
+                <span class="nm-pill px-2.5 py-1 rounded-full text-xs font-medium">System Design</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SECTION 8: Healthcare + AI/LLM + IoT Specialization
+           ================================================================ -->
+      <section id="healthcare-iot" class="py-14 sm:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="max-w-3xl mb-10 space-y-3 reveal-up">
+            <span class="section-eyebrow">Connected Health &amp; Edge Intelligence</span>
+            <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+              Healthcare + AI/LLM + IoT Specialization
+            </h2>
+            <p class="text-slate-600 text-base sm:text-lg">
+              Click any stage below to inspect how hardware sensors, Bluetooth GATT telemetry,
+              encrypted local storage, and on-device/cloud LLMs compose an end-to-end clinical pipeline.
+            </p>
+          </div>
+
+          <div class="nm-card rounded-3xl p-6 sm:p-8 space-y-6 reveal-up">
+            <div id="healthcare-pipeline-nodes" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+            <div id="healthcare-pipeline-detail" class="nm-inset-light rounded-2xl p-6"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SECTION 9: Complete Project Portfolio (All 9 Systems + Case Studies)
+           ================================================================ -->
+      <section id="projects" class="py-14 sm:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 reveal-up">
+            <div class="max-w-2xl space-y-3">
+              <span class="section-eyebrow">Full Engineering Archive</span>
+              <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+                Complete Project Portfolio
+              </h2>
+              <p class="text-slate-600 text-base sm:text-lg">
+                Filter across production domains or open any case study for detailed architecture breakdowns,
+                system diagrams, and engineering impact.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" data-project-filter="all" class="nm-pill nm-chip-active px-3.5 py-2 rounded-full text-xs font-semibold">All Systems</button>
+              <button type="button" data-project-filter="ai" class="nm-pill px-3.5 py-2 rounded-full text-xs font-semibold">AI / LLM</button>
+              <button type="button" data-project-filter="iot" class="nm-pill px-3.5 py-2 rounded-full text-xs font-semibold">IoT / BLE</button>
+              <button type="button" data-project-filter="healthcare" class="nm-pill px-3.5 py-2 rounded-full text-xs font-semibold">Healthcare</button>
+              <button type="button" data-project-filter="fintech-enterprise" class="nm-pill px-3.5 py-2 rounded-full text-xs font-semibold">Fintech &amp; Enterprise</button>
+              <button type="button" data-project-filter="consumer" class="nm-pill px-3.5 py-2 rounded-full text-xs font-semibold">Consumer &amp; SaaS</button>
+              <span id="projects-visible-count" class="text-xs font-mono-code text-slate-500 ml-1"></span>
+            </div>
+          </div>
+
+          <div id="all-projects-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SECTION 10: Professional Experience Timeline
+           ================================================================ -->
+      <section id="experience" class="py-14 sm:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="max-w-3xl mb-10 space-y-3 reveal-up">
+            <span class="section-eyebrow">11+ Year Career Trajectory</span>
+            <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+              Professional Experience Timeline
+            </h2>
+            <p class="text-slate-600 text-base sm:text-lg">
+              Progression from native Objective-C/Swift foundations to Lead Mobile &amp; IoT Architect across healthcare, fintech, streaming, e-commerce, and enterprise telematics.
+            </p>
+          </div>
+
+          <div id="experience-timeline" class="space-y-5"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SECTION 11: Engineering Architecture & System Design
+           ================================================================ -->
+      <section id="architecture" class="py-14 sm:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          <div>
+            <div class="max-w-3xl mb-8 space-y-3 reveal-up">
+              <span class="section-eyebrow">Production Design Patterns</span>
+              <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+                Engineering Architecture &amp; System Design
+              </h2>
+              <p class="text-slate-600 text-base sm:text-lg">
+                Battle-tested structural blueprints used across high-concurrency consumer apps, real-time IoT gateways, and private on-device AI systems.
+              </p>
+            </div>
+
+            <div class="nm-card rounded-3xl p-6 sm:p-8 space-y-6 reveal-up">
+              <div id="arch-pillar-tabs" class="flex flex-wrap gap-2.5"></div>
+              <div id="arch-pillar-panel" class="nm-inset-light rounded-2xl p-6"></div>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="font-display text-2xl font-bold text-slate-900 mb-6">
+              Core Engineering Strengths
+            </h3>
+            <div id="strengths-grid" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SECTION 12: Contact & Social Connections
+           ================================================================ -->
+      <section id="contact" class="py-14 sm:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="nm-card rounded-3xl p-6 sm:p-10 reveal-up">
+            <div class="grid lg:grid-cols-12 gap-8 lg:gap-12">
+              <div class="lg:col-span-5 space-y-6">
+                <div class="space-y-3">
+                  <span class="section-eyebrow">Let&apos;s Collaborate</span>
+                  <h2 class="font-display text-3xl font-extrabold text-slate-900">
+                    Contact &amp; Social Connections
+                  </h2>
+                  <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                    Open to Staff/Principal iOS, Cross-Platform Native AI, Healthcare IoT, and Technical Architecture advisory roles.
+                  </p>
+                </div>
+
+                <div class="nm-inset-light rounded-2xl p-4 space-y-3">
+                  <div class="text-xs font-mono-code uppercase tracking-wider text-slate-500">Direct Email</div>
+                  <div class="flex items-center justify-between gap-2">
+                    <a href="mailto:jambadev888@gmail.com" class="font-mono-code text-sm font-semibold text-blue-700 truncate">
+                      jambadev888@gmail.com
+                    </a>
+                    <button id="copy-email-btn" type="button" class="nm-pill px-3 py-1.5 rounded-full text-xs font-semibold shrink-0">
+                      Copy Email
+                    </button>
+                  </div>
+                  <p id="copy-email-status" class="text-xs text-emerald-700 font-medium hidden"></p>
+                </div>
+
+                <div class="nm-inset-light rounded-2xl p-4 space-y-1.5">
+                  <div class="text-xs font-mono-code uppercase tracking-wider text-slate-500">Phone / WhatsApp</div>
+                  <a href="tel:+919780421599" class="font-mono-code text-sm font-semibold text-slate-800 hover:text-blue-700">
+                    +91 9780421599
+                  </a>
+                </div>
+
+                <div class="flex flex-wrap gap-3">
+                  <a
+                    href="https://www.linkedin.com/in/rahul-jamba-903a43b4"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="nm-pill px-4 py-2 rounded-full text-xs font-semibold"
+                  >
+                    LinkedIn
+                  </a>
+                  <a
+                    href="https://github.com/rahuljamba"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="nm-pill px-4 py-2 rounded-full text-xs font-semibold"
+                  >
+                    GitHub
+                  </a>
+                  <a
+                    href="https://www.youtube.com/@codepsychiatrist1128/videos"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="nm-pill px-4 py-2 rounded-full text-xs font-semibold text-red-700"
+                  >
+                    YouTube &middot; Code Psychiatrist
+                  </a>
+                </div>
+              </div>
+
+              <div class="lg:col-span-7">
+                <form id="contact-form" class="nm-surface-pure rounded-2xl p-6 space-y-4">
+                  <h3 class="font-display font-bold text-lg text-slate-900">Send a Project or Role Brief</h3>
+                  <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                      <label for="contact-name" class="block text-xs font-semibold text-slate-700 mb-1.5">Your Name</label>
+                      <input id="contact-name" type="text" required placeholder="Alex Morgan" class="nm-input w-full rounded-xl px-4 py-2.5 text-sm" />
+                    </div>
+                    <div>
+                      <label for="contact-email" class="block text-xs font-semibold text-slate-700 mb-1.5">Email Address</label>
+                      <input id="contact-email" type="email" required placeholder="alex@company.com" class="nm-input w-full rounded-xl px-4 py-2.5 text-sm" />
+                    </div>
+                  </div>
+                  <div>
+                    <label for="contact-topic" class="block text-xs font-semibold text-slate-700 mb-1.5">Focus Area</label>
+                    <select id="contact-topic" class="nm-input w-full rounded-xl px-4 py-2.5 text-sm">
+                      <option value="Lead / Staff iOS Engineering">Lead / Staff iOS Engineering</option>
+                      <option value="On-Device AI / LLM (llama.cpp)">On-Device AI / LLM (llama.cpp)</option>
+                      <option value="Healthcare / BLE IoT Architecture">Healthcare / BLE IoT Architecture</option>
+                      <option value="Python + Mobile System Design">Python + Mobile System Design</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="contact-message" class="block text-xs font-semibold text-slate-700 mb-1.5">Message</label>
+                    <textarea id="contact-message" rows="4" required placeholder="Share your architecture goals, timeline, or role details..." class="nm-input w-full rounded-xl px-4 py-2.5 text-sm"></textarea>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-3 pt-1">
+                    <button type="submit" class="nm-btn nm-btn-primary px-6 py-3 text-sm">
+                      Open Email Draft
+                    </button>
+                    <button id="send-whatsapp-btn" type="button" class="nm-btn nm-btn-secondary px-5 py-3 text-sm text-emerald-700">
+                      Send via WhatsApp
+                    </button>
+                  </div>
+                  <p id="contact-form-status" class="text-xs font-medium text-blue-700 min-h-[1rem]"></p>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================================================================
+         Footer
+         ================================================================ -->
+    <footer class="border-t border-white/80 py-8 bg-[#e9eef6]/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-600">
+        <div>
+          &copy; <span id="footer-year">2026</span> Rahul Jamba &mdash; Lead iOS &amp; IoT Architecture Engineer.
+        </div>
+        <div class="flex flex-wrap items-center gap-4">
+          <a href="#ios-apps" class="hover:text-blue-700">iOS Apps</a>
+          <a href="#savva-android" class="hover:text-blue-700">Savva Android</a>
+          <a href="https://www.youtube.com/@codepsychiatrist1128/videos" target="_blank" rel="noopener noreferrer" class="hover:text-blue-700">
+            Code Psychiatrist YouTube
+          </a>
+          <a href="#projects" class="hover:text-blue-700">All Projects</a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- ================================================================
+         Reusable Lightbox & Video Preview Modal
+         ================================================================ -->
+    <div id="media-modal" class="fixed inset-0 z-50 hidden nm-modal-backdrop items-center justify-center p-4" role="dialog" aria-modal="true">
+      <div class="nm-card rounded-3xl max-w-4xl w-full p-4 sm:p-6 relative max-h-[90vh] flex flex-col">
+        <div class="flex items-center justify-between gap-4 pb-3 border-b border-slate-200/70">
+          <h3 id="media-modal-title" class="font-display font-bold text-base sm:text-lg text-slate-900 truncate">Preview</h3>
+          <button id="media-modal-close" type="button" aria-label="Close Preview" class="nm-btn nm-btn-secondary w-9 h-9 p-0 shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <div id="media-modal-body" class="pt-4 overflow-y-auto flex-1 flex items-center justify-center"></div>
       </div>
     </div>
-  </footer>
 
-  <script src="./projects-data.js"></script>
-  <script src="./app.js" defer></script>
-</body>
+    <script src="./projects-data.js"></script>
+    <script src="./app.js"></script>
+  </body>
 </html>

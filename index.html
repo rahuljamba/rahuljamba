@@ -3,11 +3,98 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Rahul Jamba — Lead iOS &amp; IoT Architecture Engineer</title>
+    <title>Rahul Jamba | Senior iOS Developer, SwiftUI &amp; Mobile App Architect</title>
     <meta
       name="description"
-      content="Portfolio of Rahul Jamba — Lead iOS & IoT Architecture Engineer with 11+ years building Swift/SwiftUI apps, Kotlin/JNI Android systems, local llama.cpp LLMs, Python backends, and BLE IoT hardware pipelines."
+      content="Rahul Jamba is a Senior iOS Developer with 11+ years of experience in Swift, SwiftUI, UIKit, Objective-C, mobile application architecture, AI integration, Python, and IoT development. Explore his applications, projects, and engineering expertise."
     />
+    <meta
+      name="keywords"
+      content="Rahul Jamba, Senior iOS Developer, Swift, SwiftUI, UIKit, Objective-C, Mobile Application Architecture, CoreBluetooth, BLE, IoT, Python, llama.cpp, Bengaluru"
+    />
+    <meta name="author" content="Rahul Jamba" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#eef2f7" />
+
+    <!-- Open Graph Metadata -->
+    <meta property="og:title" content="Rahul Jamba | Senior iOS Developer, SwiftUI &amp; Mobile App Architect" />
+    <meta
+      property="og:description"
+      content="Rahul Jamba is a Senior iOS Developer with 11+ years of experience in Swift, SwiftUI, UIKit, Objective-C, mobile application architecture, AI integration, Python, and IoT development."
+    />
+    <meta property="og:type" content="profile" />
+    <meta property="og:image" content="./assets/profile/rahul-jamba.jpg" />
+    <meta property="og:url" content="./" />
+
+    <!-- Twitter Card Metadata -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Rahul Jamba | Senior iOS Developer, SwiftUI &amp; Mobile App Architect" />
+    <meta
+      name="twitter:description"
+      content="Senior iOS Developer in Bengaluru, India with 11+ years building native Swift, SwiftUI, UIKit &amp; Objective-C apps plus AI/LLM, Python &amp; IoT systems."
+    />
+    <meta name="twitter:image" content="./assets/profile/rahul-jamba.jpg" />
+
+    <!-- Website Favicons (RJ Monogram) -->
+    <link rel="icon" href="./assets/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png" />
+
+    <!-- Schema.org Structured Data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "ProfilePage",
+            "name": "Rahul Jamba — Senior iOS Developer Portfolio",
+            "description": "Rahul Jamba is a Senior iOS Developer with 11+ years of experience in Swift, SwiftUI, UIKit, Objective-C, mobile application architecture, AI integration, Python, and IoT development.",
+            "mainEntity": {
+              "@id": "#rahul-jamba"
+            }
+          },
+          {
+            "@type": "Person",
+            "@id": "#rahul-jamba",
+            "name": "Rahul Jamba",
+            "jobTitle": "Senior iOS Developer | Swift | SwiftUI | UIKit | Objective-C | Mobile Application Architecture",
+            "description": "Senior iOS Developer with 11+ years of experience building native iOS applications alongside Python backends, on-device AI/LLMs, and connected IoT hardware.",
+            "image": "./assets/profile/rahul-jamba.jpg",
+            "email": "mailto:rahuljamba.exe@gmail.com",
+            "telephone": "+919988542426",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Bengaluru",
+              "addressCountry": "IN"
+            },
+            "alumniOf": {
+              "@type": "EducationalOrganization",
+              "name": "SSM College, Dinanagar"
+            },
+            "knowsAbout": [
+              "iOS Development",
+              "Swift",
+              "SwiftUI",
+              "UIKit",
+              "Objective-C",
+              "Mobile Application Architecture",
+              "CoreBluetooth",
+              "Python",
+              "On-Device LLMs",
+              "IoT"
+            ],
+            "sameAs": [
+              "https://www.linkedin.com/in/rahuljamba",
+              "https://github.com/rahuljamba",
+              "https://www.youtube.com/@codepsychiatrist1128",
+              "https://www.pinterest.com/rahuljamba/"
+            ]
+          }
+        ]
+      }
+    </script>
 
     <!-- Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -46,16 +133,16 @@
   </head>
   <body class="min-h-screen antialiased selection:bg-blue-100 selection:text-blue-900">
     <!-- ================================================================
-         Sticky Light Neumorphic Navigation
+         Minimal Sticky Portfolio Header
          ================================================================ -->
     <header class="sticky top-0 z-50 nav-nm">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         <a href="#hero" class="flex items-center gap-3 group shrink-0">
-          <div class="w-10 h-10 rounded-full overflow-hidden nm-surface-pure p-0.5 transition-transform duration-200 group-hover:scale-105">
+          <div class="w-9 h-9 rounded-xl overflow-hidden shadow-sm transition-transform duration-200 group-hover:scale-105">
             <img
-              src="./assets/profile/rahul-jamba.jpg"
-              alt="Rahul Jamba"
-              class="w-full h-full object-cover rounded-full"
+              src="./assets/favicon.svg"
+              alt="Rahul Jamba RJ Monogram"
+              class="w-full h-full object-cover"
             />
           </div>
           <div>
@@ -63,59 +150,24 @@
               Rahul Jamba
             </span>
             <span class="text-[11px] font-medium text-blue-600 tracking-wide">
-              iOS · AI/LLM · IoT Architect
+              Senior iOS Developer &middot; Bengaluru
             </span>
           </div>
         </a>
 
-        <nav class="hidden lg:flex items-center gap-1 text-sm font-medium text-slate-600">
-          <a href="#identity" data-nav-section="identity" class="px-3 py-1.5 rounded-full hover:text-blue-600 transition-colors">About</a>
-          <a href="#ios-apps" data-nav-section="ios-apps" class="px-3 py-1.5 rounded-full hover:text-blue-600 transition-colors">iOS Apps</a>
-          <a href="#savva-android" data-nav-section="savva-android" class="px-3 py-1.5 rounded-full hover:text-blue-600 transition-colors">Savva Android</a>
-          <a href="#youtube" data-nav-section="youtube" class="px-3 py-1.5 rounded-full hover:text-blue-600 transition-colors">YouTube</a>
-          <a href="#expertise" data-nav-section="expertise" class="px-3 py-1.5 rounded-full hover:text-blue-600 transition-colors">Tech Stack</a>
-          <a href="#healthcare-iot" data-nav-section="healthcare-iot" class="px-3 py-1.5 rounded-full hover:text-blue-600 transition-colors">Healthcare &amp; IoT</a>
-          <a href="#projects" data-nav-section="projects" class="px-3 py-1.5 rounded-full hover:text-blue-600 transition-colors">Projects</a>
-          <a href="#experience" data-nav-section="experience" class="px-3 py-1.5 rounded-full hover:text-blue-600 transition-colors">Experience</a>
-          <a href="#architecture" data-nav-section="architecture" class="px-3 py-1.5 rounded-full hover:text-blue-600 transition-colors">Architecture</a>
-          <a href="./xray.html" class="px-3 py-1.5 rounded-full text-blue-700 font-semibold hover:text-blue-800 transition-colors">X-Ray</a>
-        </nav>
+        <div class="flex items-center gap-2 sm:gap-5">
+          <nav aria-label="Section navigation" class="hidden sm:flex items-center gap-1 text-sm font-medium text-slate-600">
+            <a href="#projects" data-nav-section="projects" class="px-3 py-1.5 rounded-full hover:text-blue-600 transition-colors">Projects</a>
+            <a href="#experience" data-nav-section="experience" class="px-3 py-1.5 rounded-full hover:text-blue-600 transition-colors">Experience</a>
+            <a href="#contact" data-nav-section="contact" class="px-3 py-1.5 rounded-full hover:text-blue-600 transition-colors">Contact</a>
+          </nav>
 
-        <div class="flex items-center gap-2.5">
           <a
             href="#contact"
             class="nm-btn nm-btn-primary px-4 py-2 text-xs sm:text-sm"
           >
             Contact Me
           </a>
-          <button
-            id="mobile-menu-btn"
-            type="button"
-            aria-label="Toggle Menu"
-            aria-expanded="false"
-            class="lg:hidden nm-btn nm-btn-secondary w-10 h-10 p-0"
-          >
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <!-- Mobile Navigation Drawer -->
-      <div id="mobile-menu" class="hidden lg:hidden px-4 pb-4 pt-2 border-t border-white/80 bg-[#f3f6fb]/95">
-        <div class="grid grid-cols-2 gap-2 text-sm font-medium text-slate-700">
-          <a href="#identity" class="nm-pill px-3 py-2 rounded-xl text-center">About</a>
-          <a href="#ios-apps" class="nm-pill px-3 py-2 rounded-xl text-center">My iOS Apps</a>
-          <a href="#savva-android" class="nm-pill px-3 py-2 rounded-xl text-center">Savva Android</a>
-          <a href="#youtube" class="nm-pill px-3 py-2 rounded-xl text-center">YouTube</a>
-          <a href="#expertise" class="nm-pill px-3 py-2 rounded-xl text-center">Tech Stack</a>
-          <a href="#healthcare-iot" class="nm-pill px-3 py-2 rounded-xl text-center">Healthcare &amp; IoT</a>
-          <a href="#projects" class="nm-pill px-3 py-2 rounded-xl text-center">All Projects</a>
-          <a href="#experience" class="nm-pill px-3 py-2 rounded-xl text-center">Experience</a>
-          <a href="#architecture" class="nm-pill px-3 py-2 rounded-xl text-center">Architecture</a>
-          <a href="./xray.html" class="nm-pill px-3 py-2 rounded-xl text-center text-blue-700 font-semibold">X-Ray Mirror</a>
-          <a href="#contact" class="nm-pill px-3 py-2 rounded-xl text-center text-blue-700">Contact Me</a>
         </div>
       </div>
     </header>
@@ -124,63 +176,62 @@
       <!-- ================================================================
            SECTION 1: Hero Section with Actual Profile Photograph
            ================================================================ -->
-      <section id="hero" class="relative bg-soft-grid pt-10 pb-16 sm:pt-14 sm:pb-20 overflow-hidden">
+      <section id="hero" class="relative bg-soft-grid pt-8 pb-14 sm:pt-12 sm:pb-16 overflow-hidden">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <div class="grid lg:grid-cols-12 gap-8 lg:gap-10 items-end">
             <!-- Asymmetric Editorial Left Column -->
-            <div class="lg:col-span-7 space-y-6 reveal-up is-visible">
+            <div class="lg:col-span-7 space-y-5 pb-4 reveal-up is-visible">
               <div class="flex flex-wrap items-center gap-3">
                 <span class="section-eyebrow">
                   <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                  11+ Years Engineering Leadership
+                  11+ Years Native iOS Engineering
                 </span>
                 <span class="nm-pill px-3 py-1 rounded-full text-xs font-medium text-slate-600">
-                  Chandigarh &middot; India &middot; Global Systems
+                  Bengaluru, India
                 </span>
               </div>
 
               <div class="space-y-3">
-                <p class="text-sm sm:text-base font-semibold uppercase tracking-[0.14em] text-blue-600">
+                <h1 class="font-display text-4xl sm:text-5xl xl:text-[3.4rem] font-extrabold tracking-tight text-slate-900 leading-[1.08]">
                   Rahul Jamba
-                </p>
-                <h1 class="font-display text-4xl sm:text-5xl xl:text-6xl font-extrabold tracking-tight text-slate-900 leading-[1.08]">
-                  Lead iOS &amp; IoT
-                  <span class="accent-gradient-text block sm:inline">Architecture Engineer</span>
+                  <span class="accent-gradient-text block text-2xl sm:text-3xl xl:text-[2rem] font-bold mt-2">
+                    Senior iOS Developer &amp; Mobile App Architect
+                  </span>
                 </h1>
-                <p class="font-display text-lg sm:text-2xl font-semibold text-slate-700 leading-snug max-w-2xl">
-                  Building Intelligent Mobile Experiences with Swift, AI/LLMs, Python &amp; Connected Hardware.
+                <p class="font-display text-sm sm:text-base font-semibold text-blue-700 tracking-wide">
+                  Senior iOS Developer | Swift | SwiftUI | UIKit | Objective-C | Mobile Application Architecture
                 </p>
               </div>
 
-              <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
-                11+ years of engineering experience connecting native mobile applications,
-                AI-powered systems, Python backends, healthcare technology, and IoT hardware.
-              </p>
-
-              <!-- Core Technology Highlights Bar -->
-              <div class="nm-inset-light rounded-2xl p-3.5 sm:p-4 inline-flex flex-wrap items-center gap-2 text-xs sm:text-sm font-mono-code text-slate-700">
-                <span class="font-semibold text-blue-700">SwiftUI</span>
-                <span class="text-slate-300">|</span>
-                <span class="font-semibold text-slate-800">Swift</span>
-                <span class="text-slate-300">|</span>
-                <span class="font-semibold text-slate-800">Objective-C</span>
-                <span class="text-slate-300">|</span>
-                <span class="font-semibold text-indigo-700">Python</span>
-                <span class="text-slate-300">|</span>
-                <span class="font-semibold text-violet-700">AI/LLM</span>
-                <span class="text-slate-300">|</span>
-                <span class="font-semibold text-slate-800">BLE</span>
-                <span class="text-slate-300">|</span>
-                <span class="font-semibold text-slate-800">IoT</span>
+              <div class="space-y-3.5 text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
+                <p>
+                  I have spent more than <strong class="text-slate-900">11 years</strong> building, developing, and
+                  architecting native iOS mobile applications across multiple industries. With deep hands-on
+                  experience in <strong class="text-slate-900">Swift</strong>, <strong class="text-slate-900">SwiftUI</strong>,
+                  <strong class="text-slate-900">UIKit</strong>, <strong class="text-slate-900">Objective-C</strong>,
+                  <strong class="text-slate-900">Combine</strong>, and modern <strong class="text-slate-900">Swift Concurrency</strong>,
+                  I focus on designing scalable, high-performance native iOS applications.
+                </p>
+                <p>
+                  Throughout my career, I have delivered production mobile software spanning enterprise solutions,
+                  financial and crypto trading platforms, healthcare applications, e-commerce, live streaming,
+                  sports platforms, and location-based ride-hailing services—integrating APIs, handling real-time
+                  data, optimizing performance, building offline-first persistence, and connecting physical hardware.
+                  Beyond native iOS, I have expanded into <strong class="text-slate-800">Python backend engineering</strong>,
+                  <strong class="text-slate-800">AI/LLM integration</strong>, computer vision, and <strong class="text-slate-800">IoT systems</strong>.
+                </p>
               </div>
 
               <!-- Hero CTAs -->
               <div class="flex flex-wrap items-center gap-3.5 pt-1">
                 <a href="#ios-apps" class="nm-btn nm-btn-primary px-6 py-3.5 text-sm sm:text-base">
-                  Explore My Projects
+                  Explore My Applications
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
                   </svg>
+                </a>
+                <a href="#contact" class="nm-btn nm-btn-secondary px-5 py-3.5 text-sm sm:text-base">
+                  Hire / Collaborate
                 </a>
                 <a href="#youtube" class="nm-btn nm-btn-secondary px-5 py-3.5 text-sm sm:text-base">
                   <svg class="w-4 h-4 text-red-600" viewBox="0 0 24 24" fill="currentColor">
@@ -188,48 +239,38 @@
                   </svg>
                   Watch My YouTube
                 </a>
-                <a href="#contact" class="nm-btn nm-btn-secondary px-5 py-3.5 text-sm sm:text-base">
-                  Contact Me
-                </a>
               </div>
             </div>
 
-            <!-- Asymmetric Editorial Right Column: Actual Portrait in Neumorphic Pedestal -->
+            <!-- Asymmetric Editorial Right Column: Reference-Inspired Studio Portrait Frame -->
             <div class="lg:col-span-5 reveal-up is-visible">
-              <div class="hero-portrait-pedestal rounded-[2rem] p-6 sm:p-8 relative">
-                <div class="flex items-center justify-between mb-5">
-                  <span class="text-xs font-mono-code uppercase tracking-wider text-slate-500">
-                    Lead Mobile &amp; Edge AI
-                  </span>
-                  <span class="nm-pill px-3 py-1 rounded-full text-xs font-semibold text-blue-700">
-                    iOS &middot; Android &middot; IoT
-                  </span>
-                </div>
-
-                <div class="hero-portrait-ring w-60 h-60 sm:w-72 sm:h-72 mx-auto">
-                  <img
-                    src="./assets/profile/rahul-jamba.jpg"
-                    alt="Rahul Jamba — Lead iOS & IoT Architecture Engineer"
-                    class="hero-portrait-img w-full h-full object-cover object-top"
-                  />
-                </div>
-
-                <!-- Sculpted Stats Row -->
-                <div class="grid grid-cols-3 gap-3 mt-6">
-                  <div class="nm-inset-light rounded-2xl p-3 text-center">
-                    <div class="font-display font-extrabold text-xl text-slate-900">11+</div>
-                    <div class="text-[11px] font-medium text-slate-500">Years Shipping</div>
-                  </div>
-                  <div class="nm-inset-light rounded-2xl p-3 text-center">
-                    <div class="font-display font-extrabold text-xl text-blue-700">9+</div>
-                    <div class="text-[11px] font-medium text-slate-500">Flagship Systems</div>
-                  </div>
-                  <div class="nm-inset-light rounded-2xl p-3 text-center">
-                    <div class="font-display font-extrabold text-xl text-indigo-700">C++ / BLE</div>
-                    <div class="text-[11px] font-medium text-slate-500">On-Device &amp; IoT</div>
-                  </div>
-                </div>
+              <div class="hero-portrait-studio pt-6 px-6 sm:pt-8 sm:px-8">
+                <img
+                  src="./assets/profile/rahul-jamba.jpg"
+                  alt="Rahul Jamba — Senior iOS Developer & Mobile Application Architect in Bengaluru, India"
+                  class="hero-portrait-photo"
+                />
               </div>
+            </div>
+          </div>
+
+          <!-- Docked 4-Column Architectural Summary Bar (Reference-Inspired Layout) -->
+          <div class="hero-metrics-dock rounded-3xl p-5 sm:px-8 sm:py-6 grid grid-cols-2 lg:grid-cols-4 gap-5 reveal-up is-visible">
+            <div class="text-center lg:border-r lg:border-slate-200/80 lg:pr-4">
+              <div class="font-display font-extrabold text-2xl sm:text-3xl text-blue-700">11+</div>
+              <div class="text-xs sm:text-sm font-medium text-slate-600 mt-0.5">Years of iOS Experience</div>
+            </div>
+            <div class="text-center lg:border-r lg:border-slate-200/80 lg:pr-4">
+              <div class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900">10+</div>
+              <div class="text-xs sm:text-sm font-medium text-slate-600 mt-0.5">Shipped Mobile Systems</div>
+            </div>
+            <div class="text-center lg:border-r lg:border-slate-200/80 lg:pr-4">
+              <div class="font-display font-extrabold text-2xl sm:text-3xl text-indigo-700">4</div>
+              <div class="text-xs sm:text-sm font-medium text-slate-600 mt-0.5">Featured App Store Apps</div>
+            </div>
+            <div class="text-center">
+              <div class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900">iOS · AI · IoT</div>
+              <div class="text-xs sm:text-sm font-medium text-slate-600 mt-0.5">Bengaluru, India</div>
             </div>
           </div>
         </div>
@@ -243,23 +284,22 @@
           <div class="nm-card rounded-3xl p-6 sm:p-10 reveal-up">
             <div class="grid lg:grid-cols-12 gap-8 items-center">
               <div class="lg:col-span-7 space-y-4">
-                <span class="section-eyebrow">Technical Identity</span>
+                <span class="section-eyebrow">Engineering Focus &middot; Bengaluru, India</span>
                 <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 leading-tight">
-                  From Native Mobile Craftsmanship to Full-Stack AI, Healthcare &amp; Connected Hardware
+                  11+ Years of Native iOS Craftsmanship, Expanded into AI, Python &amp; Connected IoT
                 </h2>
                 <p class="text-slate-600 text-base sm:text-lg leading-relaxed">
-                  I am an experienced native mobile engineer who has expanded beyond traditional app
-                  development into <strong class="text-slate-900">AI-powered mobile systems</strong>,
-                  <strong class="text-slate-900">connected healthcare technology</strong>,
-                  <strong class="text-slate-900">Python backend engineering</strong>, and
-                  <strong class="text-slate-900">IoT hardware integration</strong>.
+                  Based in <strong class="text-slate-900">Bengaluru, India</strong> (BCA, SSM College, Dinanagar, 2013),
+                  I specialize in architecting resilient native iOS software with <strong class="text-slate-900">Swift,
+                  SwiftUI, UIKit, and Objective-C</strong>—delivering clean modular codebases, offline-first
+                  CoreData/SwiftData persistence, and fluid 60/120fps interfaces.
                 </p>
                 <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
-                  Whether bridging <code class="font-mono-code text-blue-700">llama.cpp</code> C++ runtimes into
-                  SwiftUI and Kotlin/JNI on mobile, engineering encrypted HealthKit &amp; BLE biomarker telemetry
-                  pipelines for OMRON devices, or building resilient fleet dispatch apps with offline-first state
-                  machines, my focus stays consistent: clean architecture, measurable reliability, and zero compromises
-                  on user experience.
+                  As an additional engineering specialization, I bridge mobile apps with
+                  <strong class="text-slate-900">on-device LLMs</strong> (<code class="font-mono-code text-blue-700">llama.cpp</code>),
+                  <strong class="text-slate-900">Python backend APIs</strong>, computer vision, and
+                  <strong class="text-slate-900">CoreBluetooth / CoreNFC hardware telemetry</strong> for connected
+                  healthcare and industrial systems.
                 </p>
               </div>
 
@@ -438,6 +478,57 @@
           </div>
 
           <div id="youtube-video-grid" class="grid md:grid-cols-2 gap-6 lg:gap-8"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SECTION 6B: Pinterest Profile (Immediately After YouTube)
+           ================================================================ -->
+      <section id="pinterest" class="pb-16 sm:pb-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div class="nm-card rounded-3xl p-6 sm:p-10 reveal-up">
+            <div class="grid lg:grid-cols-12 gap-8 items-center">
+              <div class="lg:col-span-8 flex flex-col sm:flex-row sm:items-center gap-6">
+                <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-[#E60023] text-white flex items-center justify-center shadow-lg shrink-0 mx-auto sm:mx-0">
+                  <svg class="w-11 h-11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 2C6.477 2 2 6.477 2 12c0 4.237 2.636 7.855 6.356 9.312-.088-.791-.167-2.005.035-2.868.181-.78 1.172-4.97 1.172-4.97s-.299-.6-.299-1.486c0-1.39.806-2.428 1.81-2.428.852 0 1.264.64 1.264 1.408 0 .858-.546 2.14-.828 3.33-.236.995.5 1.807 1.48 1.807 1.778 0 3.144-1.874 3.144-4.58 0-2.393-1.72-4.068-4.176-4.068-2.845 0-4.516 2.135-4.516 4.34 0 .859.331 1.781.745 2.281a.3.3 0 01.069.288l-.278 1.133c-.044.183-.145.223-.335.134-1.249-.581-2.03-2.407-2.03-3.874 0-3.154 2.292-6.052 6.608-6.052 3.469 0 6.165 2.473 6.165 5.776 0 3.447-2.173 6.22-5.19 6.22-1.013 0-1.965-.525-2.291-1.148l-.623 2.378c-.226.869-.835 1.958-1.244 2.621.937.29 1.931.446 2.962.446 5.523 0 10-4.477 10-10S17.523 2 12 2z" />
+                  </svg>
+                </div>
+                <div class="space-y-2 text-center sm:text-left">
+                  <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+                    <span class="section-eyebrow text-[#E60023]">Pinterest Visual Profile</span>
+                    <span class="nm-pill px-3 py-1 rounded-full text-xs font-mono-code text-slate-700">
+                      pinterest.com/rahuljamba
+                    </span>
+                  </div>
+                  <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">
+                    Rahul Jamba on Pinterest
+                  </h2>
+                  <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
+                    Curated visual inspiration across iOS interface design, SwiftUI motion craft, mobile product systems,
+                    and hardware-software concepts.
+                  </p>
+                </div>
+              </div>
+
+              <div class="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-3 justify-center">
+                <a
+                  href="https://www.pinterest.com/rahuljamba/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="nm-btn px-6 py-3.5 text-sm text-center text-white bg-[#E60023] hover:bg-[#c8001f] shadow-lg shadow-red-500/20"
+                >
+                  Visit My Pinterest
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 3h7v7m0-7L10 14M5 10v9a2 2 0 002 2h9" />
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Visual Focus Cards Linking to Pinterest Profile -->
+          <div id="pinterest-cards-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
         </div>
       </section>
 
@@ -710,8 +801,8 @@
                 <div class="nm-inset-light rounded-2xl p-4 space-y-3">
                   <div class="text-xs font-mono-code uppercase tracking-wider text-slate-500">Direct Email</div>
                   <div class="flex items-center justify-between gap-2">
-                    <a href="mailto:jambadev888@gmail.com" class="font-mono-code text-sm font-semibold text-blue-700 truncate">
-                      jambadev888@gmail.com
+                    <a href="mailto:rahuljamba.exe@gmail.com" class="font-mono-code text-sm font-semibold text-blue-700 truncate">
+                      rahuljamba.exe@gmail.com
                     </a>
                     <button id="copy-email-btn" type="button" class="nm-pill px-3 py-1.5 rounded-full text-xs font-semibold shrink-0">
                       Copy Email
@@ -720,16 +811,26 @@
                   <p id="copy-email-status" class="text-xs text-emerald-700 font-medium hidden"></p>
                 </div>
 
-                <div class="nm-inset-light rounded-2xl p-4 space-y-1.5">
-                  <div class="text-xs font-mono-code uppercase tracking-wider text-slate-500">Phone / WhatsApp</div>
-                  <a href="tel:+919780421599" class="font-mono-code text-sm font-semibold text-slate-800 hover:text-blue-700">
-                    +91 9780421599
-                  </a>
+                <div class="nm-inset-light rounded-2xl p-4 space-y-2">
+                  <div class="text-xs font-mono-code uppercase tracking-wider text-slate-500">WhatsApp &amp; Phone &middot; Bengaluru, India</div>
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <a href="tel:+919988542426" class="font-mono-code text-sm font-semibold text-slate-800 hover:text-blue-700">
+                      +919988542426
+                    </a>
+                    <a
+                      href="https://wa.me/919988542426"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="nm-pill px-3 py-1 rounded-full text-xs font-semibold text-emerald-700"
+                    >
+                      Chat on WhatsApp &nearr;
+                    </a>
+                  </div>
                 </div>
 
-                <div class="flex flex-wrap gap-3">
+                <div class="flex flex-wrap gap-2.5">
                   <a
-                    href="https://www.linkedin.com/in/rahul-jamba-903a43b4"
+                    href="https://www.linkedin.com/in/rahuljamba"
                     target="_blank"
                     rel="noopener noreferrer"
                     class="nm-pill px-4 py-2 rounded-full text-xs font-semibold"
@@ -751,6 +852,14 @@
                     class="nm-pill px-4 py-2 rounded-full text-xs font-semibold text-red-700"
                   >
                     YouTube &middot; Code Psychiatrist
+                  </a>
+                  <a
+                    href="https://www.pinterest.com/rahuljamba/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="nm-pill px-4 py-2 rounded-full text-xs font-semibold text-[#E60023]"
+                  >
+                    Pinterest
                   </a>
                 </div>
               </div>
@@ -804,15 +913,18 @@
     <footer class="border-t border-white/80 py-8 bg-[#e9eef6]/70">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-600">
         <div>
-          &copy; <span id="footer-year">2026</span> Rahul Jamba &mdash; Lead iOS &amp; IoT Architecture Engineer.
+          &copy; <span id="footer-year">2026</span> Rahul Jamba &mdash; Senior iOS Developer &middot; Bengaluru, India.
         </div>
         <div class="flex flex-wrap items-center gap-4">
           <a href="#ios-apps" class="hover:text-blue-700">iOS Apps</a>
-          <a href="#savva-android" class="hover:text-blue-700">Savva Android</a>
+          <a href="https://www.linkedin.com/in/rahuljamba" target="_blank" rel="noopener noreferrer" class="hover:text-blue-700">LinkedIn</a>
           <a href="https://www.youtube.com/@codepsychiatrist1128/videos" target="_blank" rel="noopener noreferrer" class="hover:text-blue-700">
-            Code Psychiatrist YouTube
+            YouTube
           </a>
-          <a href="#projects" class="hover:text-blue-700">All Projects</a>
+          <a href="https://www.pinterest.com/rahuljamba/" target="_blank" rel="noopener noreferrer" class="hover:text-blue-700">
+            Pinterest
+          </a>
+          <a href="mailto:rahuljamba.exe@gmail.com" class="hover:text-blue-700">Email</a>
           <a href="./xray.html" class="hover:text-blue-700">X-Ray</a>
         </div>
       </div>

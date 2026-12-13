@@ -548,6 +548,50 @@
   }
 
   /* ------------------------------------------------------------------------
+     Section 6B: Pinterest Visual Showcase (Immediately After YouTube)
+     ------------------------------------------------------------------------ */
+  function renderPinterestShowcase() {
+    const grid = document.getElementById("pinterest-cards-grid");
+    if (!grid) return;
+
+    const cards = Array.isArray(data.pinterestCards) ? data.pinterestCards : [];
+    grid.innerHTML = cards
+      .map(
+        (card) => `
+        <a
+          href="${esc(card.url)}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="pin-card group flex flex-col justify-between reveal-up"
+        >
+          <div class="relative aspect-[4/3] overflow-hidden bg-slate-100">
+            <img
+              src="${esc(card.image)}"
+              alt="${esc(card.label)} — Rahul Jamba Pinterest inspiration"
+              class="w-full h-full object-cover"
+              loading="lazy"
+            />
+            <span class="absolute top-3 right-3 w-8 h-8 rounded-full bg-[#E60023] text-white flex items-center justify-center shadow-md" aria-hidden="true">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C6.477 2 2 6.477 2 12c0 4.237 2.636 7.855 6.356 9.312-.088-.791-.167-2.005.035-2.868.181-.78 1.172-4.97 1.172-4.97s-.299-.6-.299-1.486c0-1.39.806-2.428 1.81-2.428.852 0 1.264.64 1.264 1.408 0 .858-.546 2.14-.828 3.33-.236.995.5 1.807 1.48 1.807 1.778 0 3.144-1.874 3.144-4.58 0-2.393-1.72-4.068-4.176-4.068-2.845 0-4.516 2.135-4.516 4.34 0 .859.331 1.781.745 2.281a.3.3 0 01.069.288l-.278 1.133c-.044.183-.145.223-.335.134-1.249-.581-2.03-2.407-2.03-3.874 0-3.154 2.292-6.052 6.608-6.052 3.469 0 6.165 2.473 6.165 5.776 0 3.447-2.173 6.22-5.19 6.22-1.013 0-1.965-.525-2.291-1.148l-.623 2.378c-.226.869-.835 1.958-1.244 2.621.937.29 1.931.446 2.962.446 5.523 0 10-4.477 10-10S17.523 2 12 2z" />
+              </svg>
+            </span>
+          </div>
+          <div class="p-4 space-y-1">
+            <h3 class="font-display font-bold text-sm text-slate-900 group-hover:text-[#E60023] transition-colors">
+              ${esc(card.label)}
+            </h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              ${esc(card.caption)}
+            </p>
+          </div>
+        </a>
+      `
+      )
+      .join("");
+  }
+
+  /* ------------------------------------------------------------------------
      Interactive Delegation for App Screen Switcher, Zoom, and Video Modal
      ------------------------------------------------------------------------ */
   function bindMediaInteractions() {
@@ -565,6 +609,14 @@
           }
           switchBtn.classList.add("active");
         }
+        return;
+      }
+
+      const zoomDirect = e.target.closest("[data-zoom-src]");
+      if (zoomDirect) {
+        const src = zoomDirect.getAttribute("data-zoom-src");
+        const title = zoomDirect.getAttribute("data-zoom-title");
+        if (src) openImageModal(src, title);
         return;
       }
 
@@ -686,18 +738,65 @@
       }
 
       grid.innerHTML = list
-        .map(
-          (project) => `
-          <article class="nm-card nm-card-interactive rounded-3xl p-6 flex flex-col justify-between gap-5">
-            <div class="space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-mono-code text-xs font-bold px-2.5 py-1 rounded-full nm-inset-light text-blue-700">
-                  #${esc(project.number)}
-                </span>
-                <span class="text-[11px] font-semibold text-indigo-700 text-right">
-                  ${esc(project.highlightLabel || project.domain)}
-                </span>
+        .map((project) => {
+          const screens = Array.isArray(project.previewScreens) ? project.previewScreens.slice(0, 3) : [];
+          const isLandscape = project.orientation === "landscape";
+
+          const previewsHtml = screens.length
+            ? `
+              <div class="nm-inset-light rounded-2xl p-3 space-y-2">
+                <div class="flex items-center justify-between text-[11px] font-mono-code text-slate-500">
+                  <span>iOS App Previews</span>
+                  <span>Tap to enlarge</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  ${screens
+                    .map(
+                      (src, idx) => `
+                      <button
+                        type="button"
+                        class="mini-shot-card cursor-zoom-in text-left"
+                        data-zoom-src="${esc(src)}"
+                        data-zoom-title="${esc(project.title)} — Screen ${idx + 1}"
+                        aria-label="Preview ${esc(project.title)} screen ${idx + 1}"
+                      >
+                        <div class="mini-shot-screen ${isLandscape ? "aspect-video" : "aspect-[9/19]"}">
+                          <img
+                            src="${esc(src)}"
+                            alt="${esc(project.title)} iOS application screenshot ${idx + 1}"
+                            class="w-full h-full object-cover"
+                            loading="lazy"
+                          />
+                        </div>
+                      </button>
+                    `
+                    )
+                    .join("")}
+                </div>
               </div>
+            `
+            : "";
+
+          const headerHtml = project.appIcon
+            ? `
+              <div class="flex items-start gap-3.5">
+                <img
+                  src="${esc(project.appIcon)}"
+                  alt="${esc(project.title)} app icon"
+                  class="w-12 h-12 app-icon-squircle object-cover shrink-0"
+                  loading="lazy"
+                />
+                <div class="min-w-0">
+                  <h3 class="font-display font-bold text-lg text-slate-900 leading-snug">
+                    ${esc(project.title)}
+                  </h3>
+                  <p class="text-xs text-slate-500 mt-0.5">
+                    ${esc(project.company)} &middot; ${esc(project.domain)}
+                  </p>
+                </div>
+              </div>
+            `
+            : `
               <div>
                 <h3 class="font-display font-bold text-lg text-slate-900 leading-snug">
                   ${esc(project.title)}
@@ -706,32 +805,64 @@
                   ${esc(project.company)} &middot; ${esc(project.duration)}
                 </p>
               </div>
-              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                ${esc(project.summary)}
-              </p>
-              <div class="flex flex-wrap gap-1.5 pt-1">
-                ${(project.techStack || [])
-                  .slice(0, 5)
-                  .map(
-                    (t) =>
-                      `<span class="nm-pill px-2.5 py-0.5 rounded-full text-[11px] font-medium text-slate-700">${esc(t)}</span>`
-                  )
-                  .join("")}
-              </div>
-            </div>
+            `;
 
-            <div class="pt-3 border-t border-slate-200/70 flex items-center justify-between">
-              <span class="text-xs font-medium text-slate-500">${esc(project.role)}</span>
-              <a
-                href="./project.html?id=${esc(project.id)}"
-                class="text-xs font-bold text-blue-700 hover:text-blue-900 inline-flex items-center gap-1"
-              >
-                Case Study &rarr;
-              </a>
-            </div>
-          </article>
-        `
-        )
+          return `
+            <article class="nm-card nm-card-interactive rounded-3xl p-6 flex flex-col justify-between gap-4">
+              <div class="space-y-3.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-mono-code text-xs font-bold px-2.5 py-1 rounded-full nm-inset-light text-blue-700">
+                    #${esc(project.number)}
+                  </span>
+                  <span class="text-[11px] font-semibold text-indigo-700 text-right">
+                    ${esc(project.highlightLabel || project.domain)}
+                  </span>
+                </div>
+
+                ${headerHtml}
+
+                ${previewsHtml}
+
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  ${esc(project.summary)}
+                </p>
+
+                <div class="flex flex-wrap gap-1.5">
+                  ${(project.techStack || [])
+                    .slice(0, 5)
+                    .map(
+                      (t) =>
+                        `<span class="nm-pill px-2.5 py-0.5 rounded-full text-[11px] font-medium text-slate-700">${esc(t)}</span>`
+                    )
+                    .join("")}
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2">
+                ${
+                  project.appStoreUrl
+                    ? `
+                      <a
+                        href="${esc(project.appStoreUrl)}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="nm-btn nm-btn-primary px-3.5 py-1.5 text-[11px]"
+                      >
+                        View on App Store &nearr;
+                      </a>
+                    `
+                    : `<span class="text-xs font-medium text-slate-500">${esc(project.role)}</span>`
+                }
+                <a
+                  href="./project.html?id=${esc(project.id)}"
+                  class="text-xs font-bold text-blue-700 hover:text-blue-900 inline-flex items-center gap-1 ml-auto"
+                >
+                  Case Study &rarr;
+                </a>
+              </div>
+            </article>
+          `;
+        })
         .join("");
     }
 
@@ -941,7 +1072,7 @@
     const copyStatus = document.getElementById("copy-email-status");
     if (copyBtn && copyStatus) {
       copyBtn.addEventListener("click", async () => {
-        const email = data.profile.email || "jambadev888@gmail.com";
+        const email = data.profile.email || "rahuljamba.exe@gmail.com";
         try {
           await navigator.clipboard.writeText(email);
           copyStatus.textContent = "Email copied to clipboard.";
@@ -985,7 +1116,7 @@
         const text = encodeURIComponent(
           `Hi Rahul, I am ${name || "reaching out"} regarding ${topic || "an engineering role"}.\n${message}`
         );
-        const base = data.profile.whatsappUrl || "https://wa.me/919780421599";
+        const base = data.profile.whatsappUrl || "https://wa.me/919988542426";
         window.open(`${base}?text=${text}`, "_blank", "noopener,noreferrer");
         if (formStatus) formStatus.textContent = "Opening WhatsApp conversation...";
       });
@@ -1024,6 +1155,7 @@
   renderIosAppsShowcase();
   renderSavvaAndroidShowcase();
   renderYouTubeVideos();
+  renderPinterestShowcase();
   bindMediaInteractions();
   initHealthcarePipeline();
   initProjectsPortfolio();

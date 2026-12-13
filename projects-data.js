@@ -6,14 +6,16 @@
 window.PORTFOLIO_DATA = {
   profile: {
     name: "Rahul Jamba",
-    title: "Lead iOS & IoT Architecture Engineer | SwiftUI | Python | AI/ML | Connected Healthcare Systems",
+    title: "Senior iOS Developer | Swift | SwiftUI | UIKit | Objective-C | Mobile Application Architecture",
     experience: "11+ Years in Mobile Application Development",
-    location: "Bangalore, India",
+    location: "Bengaluru, India",
     education: "Bachelor of Computer Applications (BCA), SSM College, Dinanagar, 2013",
     email: "rahuljamba.exe@gmail.com",
-    whatsappDisplay: "+91-9988542426",
+    whatsappDisplay: "+919988542426",
     whatsappUrl: "https://wa.me/919988542426",
-    linkedinUrl: "https://in.linkedin.com/in/rahuljamba",
+    linkedinUrl: "https://www.linkedin.com/in/rahuljamba",
+    pinterestUrl: "https://www.pinterest.com/rahuljamba/",
+    pinterestHandle: "@rahuljamba",
     youtubeDisplayName: "Code Psychiatrist",
     youtubeHandle: "@codepsychiatrist1128",
     youtubeUrl: "https://www.youtube.com/@codepsychiatrist1128/videos",
@@ -166,7 +168,7 @@ window.PORTFOLIO_DATA = {
     },
     {
       id: "zump",
-      caseStudyId: "multi-domain-client-apps",
+      caseStudyId: "zump-taxi",
       featured: false,
       order: "04",
       name: "Zump",
@@ -235,6 +237,33 @@ window.PORTFOLIO_DATA = {
     }
   },
 
+
+  pinterestCards: [
+    {
+      label: "iOS UI & SwiftUI Visual Craft",
+      caption: "Neumorphic controls, smooth transitions, and custom mobile interface compositions.",
+      image: "./assets/youtube/video-FdArkjnac9k.jpg",
+      url: "https://www.pinterest.com/rahuljamba/"
+    },
+    {
+      label: "HealthTech & Edge AI Screens",
+      caption: "Clean longitudinal health dashboards and on-device conversational AI interfaces.",
+      image: "./assets/apps/savva/screenshots/savva-screen-1.jpg",
+      url: "https://www.pinterest.com/rahuljamba/"
+    },
+    {
+      label: "Consumer E-Commerce & Gifting UI",
+      caption: "Interactive product discovery, variant flows, and checkout visual design.",
+      image: "./assets/apps/wini/screenshots/wini-screen-1.jpg",
+      url: "https://www.pinterest.com/rahuljamba/"
+    },
+    {
+      label: "Live Streaming & Mobility UX",
+      caption: "MapKit route tracking and real-time interactive consultation layouts.",
+      image: "./assets/apps/zump/screenshots/zump-screen-1.png",
+      url: "https://www.pinterest.com/rahuljamba/"
+    }
+  ],
 
   healthcarePipeline: [
     {
@@ -405,6 +434,15 @@ window.PORTFOLIO_DATA = {
       role: "Senior Mobile Architect",
       domain: "Generative AI / Healthcare / Computer Vision / Productivity",
       duration: "April 2025 – December 2025",
+      appIcon: "./assets/apps/savva/icon/savva-icon.jpg",
+      appStoreUrl: "https://apps.apple.com/us/app/savva-health-superapp/id6749958462?uo=4",
+      playStoreUrl: "https://play.google.com/store/apps/details?id=com.savva.android",
+      orientation: "portrait",
+      previewScreens: [
+        "./assets/apps/savva/screenshots/savva-screen-1.jpg",
+        "./assets/apps/savva/screenshots/savva-screen-2.jpg",
+        "./assets/apps/savva/screenshots/savva-screen-3.jpg"
+      ],
       techStack: [
         "SwiftUI",
         "SwiftData",
@@ -563,11 +601,19 @@ window.PORTFOLIO_DATA = {
       number: "07",
       featured: false,
       filterCategory: "consumer",
-      title: "Suvich",
+      title: "Suvich – The Real Astrologer",
       company: "Dhawala Online Solutions",
       role: "iOS Developer",
       domain: "Astrology / Live Video & Interactive Consumer Tech",
       duration: "July 2020 – November 2021",
+      appIcon: "./assets/apps/suvich/icon/suvich-icon.jpg",
+      appStoreUrl: "https://apps.apple.com/in/app/suvich-talk-to-astrologers/id1616328951?uo=4",
+      orientation: "portrait",
+      previewScreens: [
+        "./assets/apps/suvich/screenshots/suvich-screen-1.jpg",
+        "./assets/apps/suvich/screenshots/suvich-screen-2.jpg",
+        "./assets/apps/suvich/screenshots/suvich-screen-3.jpg"
+      ],
       techStack: ["Swift", "Live Streaming SDKs"],
       summary:
         "An interactive astrology platform featuring live video streaming and real-time video communication capabilities.",
@@ -591,11 +637,19 @@ window.PORTFOLIO_DATA = {
       number: "08",
       featured: false,
       filterCategory: "consumer",
-      title: "Winni",
+      title: "Wini Cake App",
       company: "Dhawala Online Solutions",
       role: "iOS Developer",
-      domain: "E-commerce / Gifting & Location Logistics",
+      domain: "E-commerce / Online Cake Ordering & Delivery",
       duration: "July 2020 – November 2021",
+      appIcon: "./assets/apps/wini/icon/wini-icon.jpg",
+      appStoreUrl: "https://apps.apple.com/in/app/winni-cakes-flowers-gifts/id1080301515?uo=4",
+      orientation: "portrait",
+      previewScreens: [
+        "./assets/apps/wini/screenshots/wini-screen-1.jpg",
+        "./assets/apps/wini/screenshots/wini-screen-2.jpg",
+        "./assets/apps/wini/screenshots/wini-screen-3.jpg"
+      ],
       techStack: ["Swift", "MapKit"],
       summary:
         "An e-commerce and gifting application featuring interactive product experiences, MapKit location features, and live delivery tracking.",
@@ -616,8 +670,44 @@ window.PORTFOLIO_DATA = {
       highlightLabel: "Location-Aware E-Commerce & Delivery Tracking",
     },
     {
-      id: "multi-domain-client-apps",
+      id: "zump-taxi",
       number: "09",
+      featured: false,
+      filterCategory: "consumer",
+      title: "Zump – Taxi Application",
+      company: "Zump Technologies Inc.",
+      role: "iOS Application Developer",
+      domain: "Taxi / Ride-Hailing & Location Services",
+      duration: "Mobile Consumer Platform",
+      appIcon: "./assets/apps/zump/icon/zump-icon.jpg",
+      appStoreUrl: "https://apps.apple.com/ca/app/zump-rapido-ride/id6477778380?uo=4",
+      orientation: "landscape",
+      previewScreens: [
+        "./assets/apps/zump/screenshots/zump-screen-1.png",
+        "./assets/apps/zump/screenshots/zump-screen-2.png",
+        "./assets/apps/zump/screenshots/zump-screen-3.png"
+      ],
+      techStack: ["Swift", "MapKit", "CoreLocation", "Real-Time Socket Tracking", "Polyline Routing"],
+      summary:
+        "Passenger ride-hailing iOS application featuring pickup/destination search, fare estimation, live driver dispatch, and real-time MapKit route tracking.",
+      description:
+        "Modern passenger ride-hailing iOS application delivering fast pickup/destination search, fare estimation, live driver dispatch, and real-time MapKit route tracking.",
+      contributions: [
+        "Built passenger booking workflows with autocomplete pickup selection, ride tier pricing, and ETA calculation.",
+        "Implemented MapKit overlays, smooth animated vehicle bearing updates, and live trip-state transitions.",
+        "Engineered background location reliability and socket reconnection guards during urban cellular handoffs."
+      ],
+      architectureFlow: [
+        "Pickup & Destination Search (CoreLocation)",
+        "Fare Estimation & Driver Dispatch Engine",
+        "Real-Time Socket Telemetry & MapKit Polyline Routing",
+        "Native Swift Passenger Interface"
+      ],
+      highlightLabel: "Ride-Hailing & Live MapKit Tracking"
+    },
+    {
+      id: "multi-domain-client-apps",
+      number: "10",
       featured: false,
       filterCategory: "consumer",
       title: "Multi-Domain Client Applications",

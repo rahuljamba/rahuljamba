@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rahul Jamba — Senior iOS & Apple Platform Engineer | IoT, Robotics & AI Builder</title>
+  <meta
+    name="description"
+    content="Portfolio of Rahul Jamba — Senior iOS & Apple Platform Engineer (10+ Years) based in Bengaluru, India. Building native Apple experiences, BLE sensor meshes, robotics hardware, FastAPI backends, and local AI systems."
+  />
+  <meta property="og:title" content="Rahul Jamba — Senior iOS & Apple Platform Engineer | IoT, Robotics & AI Builder" />
+  <meta
+    property="og:description"
+    content="10+ years crafting native Apple ecosystem apps, BLE mesh networks, hardware prototypes, real-time Python backends, and edge AI systems."
+  />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#05070b" />
+
+  <!-- Inline SVG Favicon (zero external asset dependency) -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2305070b'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%230a84ff' stroke-width='3'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='system-ui, -apple-system, sans-serif' font-weight='700' font-size='26' fill='%23f5f5f7'%3ERJ%3C/text%3E%3C/svg%3E"
+  />
+
+  <!-- Apple-inspired Inter + JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS via CDN (Zero-Config Static Deployment Ready) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: [
+              "Inter",
+              "-apple-system",
+              "BlinkMacSystemFont",
+              "SF Pro Display",
+              "SF Pro Text",
+              "sans-serif",
+            ],
+            mono: ["JetBrains Mono", "SF Mono", "Menlo", "monospace"],
+          },
+          colors: {
+            obsidian: "#05070b",
+            appleBlue: "#0a84ff",
+            appleIndigo: "#5e5ce6",
+            appleCyan: "#64d2ff",
+            appleGreen: "#30d158",
+          },
+        },
+      },
+    };
+  </script>
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="min-h-screen bg-obsidian text-slate-100 selection:bg-appleBlue/30 selection:text-white">
+  <!-- Ambient Background Layers -->
+  <div class="pointer-events-none fixed inset-0 -z-10 hero-ambient-glow"></div>
+  <div class="pointer-events-none fixed inset-0 -z-10 bg-grid-pattern opacity-45"></div>
+
+  <!-- Sticky Navigation Bar -->
+  <header class="nav-glass sticky top-0 z-50">
+    <nav class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8" aria-label="Primary Navigation">
+      <a href="#top" class="group flex items-center gap-2.5 focus:outline-none">
+        <span class="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-gradient-to-br from-appleBlue/25 to-appleIndigo/25 font-mono text-sm font-bold text-white shadow-inner transition-transform duration-200 group-hover:scale-105">
+          RJ
+        </span>
+        <div class="leading-tight">
+          <span class="block text-sm font-semibold tracking-tight text-white">Rahul Jamba</span>
+          <span class="block text-[11px] font-medium text-slate-400">Bengaluru, India</span>
+        </div>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <div class="hidden items-center gap-7 md:flex">
+        <a
+          href="#stack"
+          data-nav-section="stack"
+          class="text-sm font-medium text-slate-400 transition-colors hover:text-white"
+        >
+          Stack
+        </a>
+        <a
+          href="#projects"
+          data-nav-section="projects"
+          class="text-sm font-medium text-slate-400 transition-colors hover:text-white"
+        >
+          Projects
+        </a>
+        <a
+          href="#beyond-code"
+          data-nav-section="beyond-code"
+          class="text-sm font-medium text-slate-400 transition-colors hover:text-white"
+        >
+          Beyond Code
+        </a>
+        <a
+          href="#contact"
+          data-nav-section="contact"
+          class="text-sm font-medium text-slate-400 transition-colors hover:text-white"
+        >
+          Contact
+        </a>
+      </div>
+
+      <!-- YouTube Channel Link Button + Mobile Menu Button -->
+      <div class="flex items-center gap-2.5">
+        <a
+          href="https://www.youtube.com/@codepsychiatrist1128"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-youtube-link
+          class="inline-flex items-center gap-2 rounded-full border border-rose-500/35 bg-rose-500/10 px-3.5 py-1.5 text-xs font-semibold text-rose-200 transition-all hover:border-rose-400/60 hover:bg-rose-500/20 hover:text-white sm:text-sm"
+          title="YouTube Channel: Code Psychiatrist"
+        >
+          <svg class="h-4 w-4 text-rose-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+          </svg>
+          <span data-youtube-name>Code Psychiatrist</span>
+        </a>
+
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          aria-label="Toggle navigation menu"
+          class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-300 transition-colors hover:bg-white/10 hover:text-white md:hidden"
+        >
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="hidden border-t border-white/10 bg-obsidian/95 px-4 py-3 md:hidden">
+      <div class="flex flex-col space-y-2">
+        <a href="#stack" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white">Stack</a>
+        <a href="#projects" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white">Projects</a>
+        <a href="#beyond-code" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white">Beyond Code</a>
+        <a href="#contact" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white">Contact</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <!-- 1. HERO & PROFILE IMAGE SECTION -->
+    <section class="relative pb-16 pt-12 sm:pb-24 sm:pt-20">
+      <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+        <!-- Left Intro Content -->
+        <div class="order-2 lg:order-1 lg:col-span-8">
+          <div class="mb-5 flex flex-wrap items-center gap-2.5">
+            <span class="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3.5 py-1 text-xs font-medium text-emerald-300">
+              <span class="relative flex h-2 w-2">
+                <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+                <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-400"></span>
+              </span>
+              Bengaluru, India
+            </span>
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3.5 py-1 font-mono text-xs text-slate-300">
+              10+ Years Apple Ecosystem
+            </span>
+          </div>
+
+          <h1 class="text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
+            Rahul Jamba
+          </h1>
+
+          <p class="mt-3 bg-gradient-to-r from-white via-sky-200 to-indigo-300 bg-clip-text text-lg font-semibold leading-snug text-transparent sm:text-2xl">
+            Senior iOS &amp; Apple Platform Engineer (10+ Years) | IoT, Robotics &amp; AI Builder
+          </p>
+
+          <p class="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+            Architecting high-reliability native Apple experiences across <span class="text-white font-medium">Swift, SwiftUI, CoreBluetooth, HealthKit, and CoreML</span>—while bridging software with the physical world through BLE sensor meshes, NMEA GPS fleet diagnostics, custom electricity-generation hardware, real-time Python FastAPI systems, and local edge LLMs.
+          </p>
+
+          <!-- Direct Action Links: GitHub, YouTube, Contact -->
+          <div class="mt-8 flex flex-wrap items-center gap-3.5">
+            <a
+              href="https://github.com/rahuljamba"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-github-link
+              class="inline-flex items-center gap-2.5 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-obsidian shadow-lg shadow-white/10 transition-all hover:-translate-y-0.5 hover:bg-slate-200"
+            >
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+              </svg>
+              GitHub
+            </a>
+
+            <a
+              href="https://www.youtube.com/@codepsychiatrist1128"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-youtube-link
+              class="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:border-rose-400/50 hover:bg-rose-500/15"
+            >
+              <svg class="h-4 w-4 text-rose-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+              </svg>
+              <span>YouTube · <span data-youtube-name>Code Psychiatrist</span></span>
+            </a>
+
+            <a
+              href="#contact"
+              class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 py-2.5 text-sm font-semibold text-slate-200 transition-all hover:-translate-y-0.5 hover:border-appleBlue/60 hover:bg-appleBlue/15 hover:text-white"
+            >
+              <svg class="h-4 w-4 text-appleBlue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+              Contact
+            </a>
+          </div>
+
+          <!-- Quick Signal Metrics -->
+          <div class="mt-9 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div class="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
+              <div class="text-xl font-bold text-white">10+ yrs</div>
+              <div class="text-xs text-slate-400">iOS &amp; Apple Ecosystem</div>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
+              <div class="text-xl font-bold text-white">500+</div>
+              <div class="text-xs text-slate-400">BLE Nodes Tracked</div>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
+              <div class="text-xl font-bold text-white">7</div>
+              <div class="text-xs text-slate-400">Systems Case Studies</div>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
+              <div class="text-xl font-bold text-white">12+ yrs</div>
+              <div class="text-xs text-slate-400">Creator &amp; Lyricist</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Profile Avatar Frame -->
+        <div class="order-1 flex justify-center lg:order-2 lg:col-span-4 lg:justify-end">
+          <div class="relative">
+            <!-- Soft radial ambient aura -->
+            <div class="pointer-events-none absolute -inset-6 rounded-full bg-gradient-to-tr from-appleBlue/25 via-appleIndigo/20 to-appleCyan/20 blur-2xl"></div>
+
+            <!-- Squircle Glowing Avatar Frame -->
+            <div class="avatar-glow-ring relative h-48 w-48 sm:h-60 sm:w-60 lg:h-64 lg:w-64">
+              <div class="avatar-inner relative flex h-full w-full items-center justify-center">
+                <img
+                  src="./assets/profile.jpg"
+                  alt="Rahul Jamba — Senior iOS & Apple Platform Engineer"
+                  class="h-full w-full object-cover"
+                  onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+                />
+                <!-- Clean SVG Placeholder Avatar (renders seamlessly if ./assets/profile.jpg is not present yet) -->
+                <svg
+                  class="hidden h-full w-full"
+                  viewBox="0 0 260 260"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  role="img"
+                  aria-label="Rahul Jamba profile avatar placeholder"
+                >
+                  <defs>
+                    <linearGradient id="avatarBg" x1="0" y1="0" x2="260" y2="260" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#0f172a" />
+                      <stop offset="50%" stop-color="#0b1120" />
+                      <stop offset="100%" stop-color="#05070b" />
+                    </linearGradient>
+                    <linearGradient id="avatarAccent" x1="40" y1="40" x2="220" y2="220" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#0a84ff" />
+                      <stop offset="50%" stop-color="#5e5ce6" />
+                      <stop offset="100%" stop-color="#64d2ff" />
+                    </linearGradient>
+                  </defs>
+                  <rect width="260" height="260" fill="url(#avatarBg)" />
+                  <!-- Subtle telemetry rings -->
+                  <circle cx="130" cy="122" r="92" stroke="url(#avatarAccent)" stroke-opacity="0.18" stroke-dasharray="4 6" stroke-width="1.5" />
+                  <circle cx="130" cy="122" r="68" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1" />
+                  <!-- Stylized silhouette -->
+                  <circle cx="130" cy="96" r="34" fill="url(#avatarAccent)" fill-opacity="0.22" stroke="url(#avatarAccent)" stroke-width="2" />
+                  <path
+                    d="M66 218C66 178.235 94.654 148 130 148C165.346 148 194 178.235 194 218"
+                    fill="url(#avatarAccent)"
+                    fill-opacity="0.16"
+                    stroke="url(#avatarAccent)"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                  <!-- Monogram -->
+                  <text
+                    x="130"
+                    y="105"
+                    text-anchor="middle"
+                    fill="#f8fafc"
+                    font-family="Inter, -apple-system, sans-serif"
+                    font-size="24"
+                    font-weight="700"
+                    letter-spacing="1"
+                  >
+                    RJ
+                  </text>
+                  <rect x="64" y="216" width="132" height="24" rx="12" fill="#0f172a" stroke="#ffffff" stroke-opacity="0.14" />
+                  <text
+                    x="130"
+                    y="232"
+                    text-anchor="middle"
+                    fill="#94a3b8"
+                    font-family="JetBrains Mono, monospace"
+                    font-size="10"
+                    font-weight="500"
+                  >
+                    iOS · IoT · AI
+                  </text>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Floating Hardware/Swift Micro-Badge -->
+            <div class="glass-card absolute -bottom-3 -right-2 rounded-2xl px-3.5 py-2 text-xs shadow-xl sm:-right-4">
+              <div class="flex items-center gap-2">
+                <span class="h-2 w-2 rounded-full bg-appleBlue"></span>
+                <span class="font-mono font-medium text-slate-200">Swift · BLE · Edge AI</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. STRUCTURED TECH STACK (Strictly in 3-Tier Order) -->
+    <section id="stack" class="scroll-mt-24 border-t border-white/10 py-16 sm:py-20">
+      <div class="reveal-up mb-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p class="font-mono text-xs font-semibold uppercase tracking-widest text-appleBlue">Structured Tech Stack</p>
+          <h2 class="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            Three-Tier Engineering Foundation
+          </h2>
+        </div>
+        <p class="max-w-md text-sm text-slate-400">
+          Anchored in a decade of native Apple platforms, expanded into Python/cloud systems and hands-on embedded robotics.
+        </p>
+      </div>
+
+      <div class="space-y-6">
+        <!-- Tier 1 — Primary Core Stack (Native Apple Ecosystem) -->
+        <article class="glass-card reveal-up rounded-3xl p-6 sm:p-8">
+          <div class="flex flex-col gap-3 border-b border-white/10 pb-5 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex items-center gap-3.5">
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-appleBlue/40 bg-appleBlue/15 font-mono text-sm font-bold text-appleBlue">
+                01
+              </span>
+              <div>
+                <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-appleBlue">Tier 1 — Primary Core Stack</span>
+                <h3 class="text-lg font-bold text-white sm:text-xl">Native Apple Ecosystem</h3>
+              </div>
+            </div>
+            <span class="self-start rounded-full border border-appleBlue/25 bg-appleBlue/10 px-3 py-1 font-mono text-xs text-sky-200 sm:self-center">
+              15 Core Frameworks
+            </span>
+          </div>
+
+          <div class="mt-5 flex flex-wrap gap-2.5">
+            <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-white">Swift</span>
+            <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-white">SwiftUI</span>
+            <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-white">UIKit</span>
+            <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-slate-200">Objective-C</span>
+            <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-slate-200">Combine</span>
+            <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-slate-200">CoreData</span>
+            <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-slate-200">HealthKit</span>
+            <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-sky-200">CoreBluetooth (BLE)</span>
+            <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-slate-200">RealityKit</span>
+            <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-slate-200">ARKit</span>
+            <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-slate-200">Vision Framework</span>
+            <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-sky-200">CoreML</span>
+            <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-slate-200">MapKit</span>
+            <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-slate-200">XCTest/XCUITest</span>
+            <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-indigo-200">FoundationModels</span>
+          </div>
+        </article>
+
+        <!-- Tier 2 — Cross-Platform & Backend Journey -->
+        <article class="glass-card reveal-up rounded-3xl p-6 sm:p-8">
+          <div class="flex flex-col gap-3 border-b border-white/10 pb-5 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex items-center gap-3.5">
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-appleIndigo/40 bg-appleIndigo/15 font-mono text-sm font-bold text-indigo-300">
+                02
+              </span>
+              <div>
+                <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-indigo-300">Tier 2 — Cross-Platform &amp; Backend Journey</span>
+                <h3 class="text-lg font-bold text-white sm:text-xl">Cross-Platform, APIs &amp; Real-Time Cloud</h3>
+              </div>
+            </div>
+            <span class="self-start rounded-full border border-indigo-400/25 bg-indigo-500/10 px-3 py-1 font-mono text-xs text-indigo-200 sm:self-center">
+              9 Stack Technologies
+            </span>
+          </div>
+
+          <div class="mt-5 flex flex-wrap gap-2.5">
+            <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-white">React Native (CLI &amp; Expo)</span>
+            <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-white">Python</span>
+            <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-indigo-200">FastAPI</span>
+            <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-slate-200">WebSockets</span>
+            <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-slate-200">SQLAlchemy</span>
+            <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-slate-200">PostgreSQL</span>
+            <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-slate-200">Render Cloud Deployment</span>
+            <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-slate-200">YouTube Data API v3</span>
+            <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-slate-200">ElevenLabs TTS</span>
+          </div>
+        </article>
+
+        <!-- Tier 3 — Robotics, Embedded IoT & Hardware Systems -->
+        <article class="glass-card reveal-up rounded-3xl p-6 sm:p-8">
+          <div class="flex flex-col gap-3 border-b border-white/10 pb-5 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex items-center gap-3.5">
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-emerald-400/40 bg-emerald-500/15 font-mono text-sm font-bold text-emerald-300">
+                03
+              </span>
+              <div>
+                <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-300">Tier 3 — Robotics, Embedded IoT &amp; Hardware Systems</span>
+                <h3 class="text-lg font-bold text-white sm:text-xl">Physical Computing, Telemetry &amp; Power</h3>
+              </div>
+            </div>
+            <span class="self-start rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1 font-mono text-xs text-emerald-200 sm:self-center">
+              7 Hardware Domains
+            </span>
+          </div>
+
+          <div class="mt-5 flex flex-wrap gap-2.5">
+            <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-white">Arduino</span>
+            <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-white">Raspberry Pi</span>
+            <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-emerald-200">BLE Sensor Mesh</span>
+            <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-emerald-200">NMEA GPS Telemetry</span>
+            <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-slate-200">Distributed Cab/Truck Hardware</span>
+            <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-slate-200">Power &amp; Signal Integrity</span>
+            <span class="tech-pill rounded-xl px-3.5 py-2 text-sm font-medium text-slate-200">Electricity Generation Systems</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3. FEATURED PROJECTS & ARCHITECTURE CASE STUDIES -->
+    <section id="projects" class="scroll-mt-24 border-t border-white/10 py-16 sm:py-20">
+      <div class="reveal-up mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <p class="font-mono text-xs font-semibold uppercase tracking-widest text-appleCyan">Architecture Case Studies</p>
+          <h2 class="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            Featured Projects &amp; Systems Built
+          </h2>
+          <p id="projects-visible-count" class="mt-2 text-sm text-slate-400">
+            7 of 7 case studies
+          </p>
+        </div>
+
+        <!-- Interactive Domain Filter Pills -->
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Filter projects by domain">
+          <button
+            type="button"
+            data-project-filter="all"
+            aria-pressed="true"
+            class="filter-btn rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-semibold text-slate-300 hover:border-white/30 hover:text-white"
+          >
+            All (7)
+          </button>
+          <button
+            type="button"
+            data-project-filter="iot-hardware"
+            aria-pressed="false"
+            class="filter-btn rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-semibold text-slate-300 hover:border-white/30 hover:text-white"
+          >
+            IoT &amp; Hardware
+          </button>
+          <button
+            type="button"
+            data-project-filter="apple-ai"
+            aria-pressed="false"
+            class="filter-btn rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-semibold text-slate-300 hover:border-white/30 hover:text-white"
+          >
+            Apple &amp; Edge AI
+          </button>
+          <button
+            type="button"
+            data-project-filter="fullstack-creator"
+            aria-pressed="false"
+            class="filter-btn rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-semibold text-slate-300 hover:border-white/30 hover:text-white"
+          >
+            Real-Time &amp; Automation
+          </button>
+          <button
+            type="button"
+            data-project-filter="mobile"
+            aria-pressed="false"
+            class="filter-btn rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-semibold text-slate-300 hover:border-white/30 hover:text-white"
+          >
+            Cross-Platform Mobile
+          </button>
+        </div>
+      </div>
+
+      <!-- Projects Grid -->
+      <div class="grid gap-6 md:grid-cols-2">
+        <!-- Project 1 -->
+        <article
+          data-project-category="iot-hardware apple-ai"
+          class="glass-card reveal-up flex flex-col justify-between rounded-3xl p-6 sm:p-7"
+        >
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-mono text-xs font-semibold text-emerald-300">PROJECT 01</span>
+              <span class="rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-200">
+                AgriTech, Industrial IoT &amp; Robotics
+              </span>
+            </div>
+
+            <h3 class="mt-3 text-xl font-bold tracking-tight text-white">
+              Livestock BLE Mesh &amp; Sheep Farming Automation
+            </h3>
+
+            <p class="mt-2 inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-slate-200">
+              <span class="text-slate-400">My Role:</span> Lead iOS &amp; BLE Systems Architect
+            </p>
+
+            <p class="mt-4 text-sm leading-relaxed text-slate-300">
+              Engineered a native iOS CoreBluetooth (BLE) tracking platform managing 500+ sheep without connection overhead. Designed passive BLE advertisement packet parsing with embedded GPS coordinates, packet deduplication/throttling, and solar-powered BLE range extenders over RSSI for wide-area farm coverage.
+            </p>
+          </div>
+
+          <div class="mt-6 border-t border-white/10 pt-4">
+            <div class="flex flex-wrap gap-1.5 font-mono text-[11px] text-slate-300">
+              <span class="rounded-md bg-white/5 px-2.5 py-1">CoreBluetooth</span>
+              <span class="rounded-md bg-white/5 px-2.5 py-1">Passive BLE Adv</span>
+              <span class="rounded-md bg-white/5 px-2.5 py-1">GPS Payload</span>
+              <span class="rounded-md bg-white/5 px-2.5 py-1">Solar Repeaters</span>
+            </div>
+
+            <button
+              type="button"
+              data-arch-toggle="arch-p1"
+              aria-expanded="false"
+              class="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-appleCyan transition-colors hover:text-white"
+            >
+              <span data-arch-label>View Architecture Flow</span>
+              <svg data-arch-icon class="h-3.5 w-3.5 transition-transform duration-200" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+              </svg>
+            </button>
+
+            <div id="arch-p1" class="mt-3 hidden rounded-xl border border-white/10 bg-black/40 p-3 font-mono text-[11px] leading-relaxed text-slate-300">
+              500+ Ear/Collar Beacons (GPS in Adv Payload) &rarr; Solar BLE Range Extenders (RSSI Relay) &rarr; iOS CoreBluetooth Passive Scanner &rarr; Deduplication &amp; Throttling Engine &rarr; Live Farm Map
+            </div>
+          </div>
+        </article>
+
+        <!-- Project 2 -->
+        <article
+          data-project-category="iot-hardware"
+          class="glass-card reveal-up flex flex-col justify-between rounded-3xl p-6 sm:p-7"
+        >
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-mono text-xs font-semibold text-amber-300">PROJECT 02</span>
+              <span class="rounded-full border border-amber-400/25 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-200">
+                CleanTech, Embedded Hardware &amp; Robotics
+              </span>
+            </div>
+
+            <h3 class="mt-3 text-xl font-bold tracking-tight text-white">
+              Renewable Electricity Generation &amp; IoT Monitoring Prototype
+            </h3>
+
+            <p class="mt-2 inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-slate-200">
+              <span class="text-slate-400">My Role:</span> Embedded &amp; Hardware Prototype Developer
+            </p>
+
+            <p class="mt-4 text-sm leading-relaxed text-slate-300">
+              Built hands-on hardware prototypes combining mechanical/alternative electricity generation modules with microcontroller telemetry (Arduino/Raspberry Pi) and sensor feedback loops to monitor voltage stability and power output in real time.
+            </p>
+          </div>
+
+          <div class="mt-6 border-t border-white/10 pt-4">
+            <div class="flex flex-wrap gap-1.5 font-mono text-[11px] text-slate-300">
+              <span class="rounded-md bg-white/5 px-2.5 py-1">Arduino</span>
+              <span class="rounded-md bg-white/5 px-2.5 py-1">Raspberry Pi</span>
+              <span class="rounded-md bg-white/5 px-2.5 py-1">Voltage Sensors</span>
+              <span class="rounded-md bg-white/5 px-2.5 py-1">Power Telemetry</span>
+            </div>
+
+            <button
+              type="button"
+              data-arch-toggle="arch-p2"
+              aria-expanded="false"
+              class="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-appleCyan transition-colors hover:text-white"
+            >
+              <span data-arch-label>View Architecture Flow</span>
+              <svg data-arch-icon class="h-3.5 w-3.5 transition-transform duration-200" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+              </svg>
+            </button>
+
+            <div id="arch-p2" class="mt-3 hidden rounded-xl border border-white/10 bg-black/40 p-3 font-mono text-[11px] leading-relaxed text-slate-300">
+              Mechanical / Alternative Generator &rarr; Rectification &amp; Load Sensing &rarr; Arduino/Raspberry Pi ADC Loop &rarr; Real-Time Voltage Stability &amp; Wattage Stream
+            </div>
+          </div>
+        </article>
+
+        <!-- Project 3 -->
+        <article
+          data-project-category="fullstack-creator mobile"
+          class="glass-card reveal-up flex flex-col justify-between rounded-3xl p-6 sm:p-7"
+        >
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-mono text-xs font-semibold text-appleBlue">PROJECT 03</span>
+              <span class="rounded-full border border-appleBlue/30 bg-appleBlue/10 px-3 py-1 text-xs font-medium text-sky-200">
+                Smart Mobility, CivicTech &amp; Real-Time Transit
+              </span>
+            </div>
+
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-xl font-bold tracking-tight text-white">
+                Real-Time Railway Crossing ("Phatak") Status System
+              </h3>
+              <a
+                href="https://github.com/rahuljamba/Phatak"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 font-mono text-[11px] text-sky-300 transition-colors hover:border-appleBlue/60 hover:text-white"
+              >
+                rahuljamba/Phatak &nearr;
+              </a>
+            </div>
+
+            <p class="mt-2 inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-slate-200">
+              <span class="text-slate-400">My Role:</span> Full-Stack &amp; Real-Time Systems Developer
+            </p>
+
+            <p class="mt-4 text-sm leading-relaxed text-slate-300">
+              Architected a low-latency Python FastAPI + WebSocket backend (<code class="font-mono text-sky-300">rahuljamba/Phatak</code>) and mobile interface integrating railway POI datasets, RailRadar telemetry, and live train proximity heuristics to predict real-time railway gate closures.
+            </p>
+          </div>
+
+          <div class="mt-6 border-t border-white/10 pt-4">
+            <div class="flex flex-wrap gap-1.5 font-mono text-[11px] text-slate-300">
+              <span class="rounded-md bg-white/5 px-2.5 py-1">Python</span>
+              <span class="rounded-md bg-white/5 px-2.5 py-1">FastAPI</span>
+              <span class="rounded-md bg-white/5 px-2.5 py-1">WebSockets</span>
+              <span class="rounded-md bg-white/5 px-2.5 py-1">RailRadar Telemetry</span>
+            </div>
+
+            <button
+              type="button"
+              data-arch-toggle="arch-p3"
+              aria-expanded="false"
+              class="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-appleCyan transition-colors hover:text-white"
+            >
+              <span data-arch-label>View Architecture Flow</span>
+              <svg data-arch-icon class="h-3.5 w-3.5 transition-transform duration-200" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+              </svg>
+            </button>
+
+            <div id="arch-p3" class="mt-3 hidden rounded-xl border border-white/10 bg-black/40 p-3 font-mono text-[11px] leading-relaxed text-slate-300">
+              Railway POI Geo-Index + RailRadar Live Feed &rarr; FastAPI Proximity Heuristics Engine &rarr; WebSocket Broadcast &rarr; Mobile Crossing Gate Status UI
+            </div>
+          </div>
+        </article>
+
+        <!-- Project 4 -->
+        <article
+          data-project-category="apple-ai"
+          class="glass-card reveal-up flex flex-col justify-between rounded-3xl p-6 sm:p-7"
+        >
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-mono text-xs font-semibold text-indigo-300">PROJECT 04</span>
+              <span class="rounded-full border border-indigo-400/25 bg-indigo-500/10 px-3 py-1 text-xs font-medium text-indigo-200">
+                HealthTech, Digital Wellness &amp; Edge AI
+              </span>
+            </div>
+
+            <h3 class="mt-3 text-xl font-bold tracking-tight text-white">
+              PulseSync — Local AI &amp; Health Intelligence Suite
+            </h3>
+
+            <p class="mt-2 inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-slate-200">
+              <span class="text-slate-400">My Role:</span> Senior iOS/macOS &amp; AI Integration Engineer
+            </p>
+
+            <p class="mt-4 text-sm leading-relaxed text-slate-300">
+              Developed a cross-device macOS and iOS platform integrating Apple HealthKit background delivery observers, Apple Watch metrics, SQLite persistence, Firebase sync, and local on-device LLM inference via Ollama and <code class="font-mono text-indigo-200">llama.cpp</code>.
+            </p>
+          </div>
+
+          <div class="mt-6 border-t border-white/10 pt-4">
+            <div class="flex flex-wrap gap-1.5 font-mono text-[11px] text-slate-300">
+              <span class="rounded-md bg-white/5 px-2.5 py-1">HealthKit</span>
+              <span class="rounded-md bg-white/5 px-2.5 py-1">iOS / macOS</span>
+              <span class="rounded-md bg-white/5 px-2.5 py-1">SQLite + Firebase</span>
+              <span class="rounded-md bg-white/5 px-2.5 py-1">Ollama &amp; llama.cpp</span>
+            </div>
+
+            <button
+              type="button"
+              data-arch-toggle="arch-p4"
+              aria-expanded="false"
+              class="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-appleCyan transition-colors hover:text-white"
+            >
+              <span data-arch-label>View Architecture Flow</span>
+              <svg data-arch-icon class="h-3.5 w-3.5 transition-transform duration-200" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+              </svg>
+            </button>
+
+            <div id="arch-p4" class="mt-3 hidden rounded-xl border border-white/10 bg-black/40 p-3 font-mono text-[11px] leading-relaxed text-slate-300">
+              Apple Watch &rarr; HealthKit Background Observers &rarr; Local SQLite + Firebase Sync &rarr; On-Device Ollama / llama.cpp Context Synthesis &rarr; macOS/iOS Insights
+            </div>
+          </div>
+        </article>
+
+        <!-- Project 5 -->
+        <article
+          data-project-category="fullstack-creator"
+          class="glass-card reveal-up flex flex-col justify-between rounded-3xl p-6 sm:p-7"
+        >
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-mono text-xs font-semibold text-rose-300">PROJECT 05</span>
+              <span class="rounded-full border border-rose-400/25 bg-rose-500/10 px-3 py-1 text-xs font-medium text-rose-200">
+                Generative AI, Media Automation &amp; Creator Tech
+              </span>
+            </div>
+
+            <h3 class="mt-3 text-xl font-bold tracking-tight text-white">
+              Automated AI 2D Storytelling &amp; YouTube Publishing Pipeline
+            </h3>
+
+            <p class="mt-2 inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-slate-200">
+              <span class="text-slate-400">My Role:</span> Automation Architect &amp; Creator
+            </p>
+
+            <p class="mt-4 text-sm leading-relaxed text-slate-300">
+              Built an end-to-end Python automation pipeline using ElevenLabs text-to-speech, 2D animation generation, and YouTube Data API v3 (OAuth 2.0) to produce and auto-publish book-lesson and storytelling Shorts for a 12-year-old YouTube channel (~3,000+ subscribers).
+            </p>
+          </div>
+
+          <div class="mt-6 border-t border-white/10 pt-4">
+            <div class="flex flex-wrap gap-1.5 font-mono text-[11px] text-slate-300">
+              <span class="rounded-md bg-white/5 px-2.5 py-1">Python</span>
+              <span class="rounded-md bg-white/5 px-2.5 py-1">ElevenLabs TTS</span>
+              <span class="rounded-md bg-white/5 px-2.5 py-1">2D Animation</span>
+              <span class="rounded-md bg-white/5 px-2.5 py-1">YouTube API v3 (OAuth)</span>
+            </div>
+
+            <button
+              type="button"
+              data-arch-toggle="arch-p5"
+              aria-expanded="false"
+              class="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-appleCyan transition-colors hover:text-white"
+            >
+              <span data-arch-label>View Architecture Flow</span>
+              <svg data-arch-icon class="h-3.5 w-3.5 transition-transform duration-200" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+              </svg>
+            </button>
+
+            <div id="arch-p5" class="mt-3 hidden rounded-xl border border-white/10 bg-black/40 p-3 font-mono text-[11px] leading-relaxed text-slate-300">
+              Script &amp; Book Lesson &rarr; ElevenLabs Voice Synthesis &rarr; 2D Animated Shorts Renderer &rarr; YouTube Data API v3 (OAuth 2.0) Auto-Scheduler
+            </div>
+          </div>
+        </article>
+
+        <!-- Project 6 -->
+        <article
+          data-project-category="iot-hardware apple-ai"
+          class="glass-card reveal-up flex flex-col justify-between rounded-3xl p-6 sm:p-7"
+        >
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-mono text-xs font-semibold text-cyan-300">PROJECT 06</span>
+              <span class="rounded-full border border-cyan-400/25 bg-cyan-500/10 px-3 py-1 text-xs font-medium text-cyan-200">
+                Automotive IoT &amp; Logistics Robotics
+              </span>
+            </div>
+
+            <h3 class="mt-3 text-xl font-bold tracking-tight text-white">
+              Distributed Fleet Telemetry &amp; Truck Cab Hardware Diagnostics
+            </h3>
+
+            <p class="mt-2 inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-slate-200">
+              <span class="text-slate-400">My Role:</span> iOS/Hardware Diagnostics &amp; Telemetry Engineer
+            </p>
+
+            <p class="mt-4 text-sm leading-relaxed text-slate-300">
+              Designed fault-isolation workflows across 12V/24V truck electrical systems, external roof GPS receivers (parsing NMEA sentences <code class="font-mono text-cyan-200">$GPRMC</code>, <code class="font-mono text-cyan-200">$GPGGA</code>, <code class="font-mono text-cyan-200">$GPVTG</code>), and Windows 11/USB serial communication layers.
+            </p>
+          </div>
+
+          <div class="mt-6 border-t border-white/10 pt-4">
+            <div class="flex flex-wrap gap-1.5 font-mono text-[11px] text-slate-300">
+              <span class="rounded-md bg-white/5 px-2.5 py-1">12V/24V Power</span>
+              <span class="rounded-md bg-white/5 px-2.5 py-1">$GPRMC / $GPGGA / $GPVTG</span>
+              <span class="rounded-md bg-white/5 px-2.5 py-1">USB Serial (Win11)</span>
+            </div>
+
+            <button
+              type="button"
+              data-arch-toggle="arch-p6"
+              aria-expanded="false"
+              class="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-appleCyan transition-colors hover:text-white"
+            >
+              <span data-arch-label>View Architecture Flow</span>
+              <svg data-arch-icon class="h-3.5 w-3.5 transition-transform duration-200" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+              </svg>
+            </button>
+
+            <div id="arch-p6" class="mt-3 hidden rounded-xl border border-white/10 bg-black/40 p-3 font-mono text-[11px] leading-relaxed text-slate-300">
+              12V/24V Cab Bus + External Roof GPS &rarr; USB Serial Interface (Win 11) &rarr; NMEA Parser ($GPRMC, $GPGGA, $GPVTG) &rarr; Fault-Isolation Telemetry
+            </div>
+          </div>
+        </article>
+
+        <!-- Project 7 (Full-width featured card on md+ so 7-card grid stays balanced) -->
+        <article
+          data-project-category="mobile"
+          class="glass-card reveal-up flex flex-col justify-between rounded-3xl p-6 sm:p-7 md:col-span-2"
+        >
+          <div class="grid gap-6 lg:grid-cols-12 lg:items-center">
+            <div class="lg:col-span-8">
+              <div class="flex flex-wrap items-center gap-3">
+                <span class="font-mono text-xs font-semibold text-purple-300">PROJECT 07</span>
+                <span class="rounded-full border border-purple-400/25 bg-purple-500/10 px-3 py-1 text-xs font-medium text-purple-200">
+                  Cross-Platform Mobile Engineering
+                </span>
+              </div>
+
+              <h3 class="mt-3 text-xl font-bold tracking-tight text-white">
+                Cross-Platform Mobile App Migration
+              </h3>
+
+              <p class="mt-2 inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-slate-200">
+                <span class="text-slate-400">My Role:</span> Mobile Architect
+              </p>
+
+              <p class="mt-4 text-sm leading-relaxed text-slate-300">
+                Recreated complex native iOS screens, state flows, and API integrations in React Native (CLI and Expo) to deliver unified cross-platform mobile experiences.
+              </p>
+            </div>
+
+            <div class="border-t border-white/10 pt-4 lg:col-span-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+              <div class="flex flex-wrap gap-1.5 font-mono text-[11px] text-slate-300">
+                <span class="rounded-md bg-white/5 px-2.5 py-1">React Native CLI</span>
+                <span class="rounded-md bg-white/5 px-2.5 py-1">Expo</span>
+                <span class="rounded-md bg-white/5 px-2.5 py-1">Native iOS Parity</span>
+                <span class="rounded-md bg-white/5 px-2.5 py-1">State &amp; API Flows</span>
+              </div>
+
+              <button
+                type="button"
+                data-arch-toggle="arch-p7"
+                aria-expanded="false"
+                class="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-appleCyan transition-colors hover:text-white"
+              >
+                <span data-arch-label>View Architecture Flow</span>
+                <svg data-arch-icon class="h-3.5 w-3.5 transition-transform duration-200" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                </svg>
+              </button>
+
+              <div id="arch-p7" class="mt-3 hidden rounded-xl border border-white/10 bg-black/40 p-3 font-mono text-[11px] leading-relaxed text-slate-300">
+                Native iOS Screens &amp; Flows &rarr; Shared State &amp; API Contract Layer &rarr; React Native (CLI &amp; Expo) Unified iOS + Android Build
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. BEYOND CODE — CREATOR JOURNEY, TECH, BIO-TECH, BOOKS & CINEMA -->
+    <section id="beyond-code" class="scroll-mt-24 border-t border-white/10 py-16 sm:py-20">
+      <div class="reveal-up mb-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p class="font-mono text-xs font-semibold uppercase tracking-widest text-rose-400">Beyond Code</p>
+          <h2 class="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            Creator Journey, Bio-Tech, Books &amp; Cinema
+          </h2>
+        </div>
+        <p class="max-w-md text-sm text-slate-400">
+          What fuels my engineering curiosity—storytelling, human-machine frontiers, books, iconic animation, and daily discipline.
+        </p>
+      </div>
+
+      <!-- Bento Grid -->
+      <div class="grid gap-5 md:grid-cols-6">
+        <!-- Bento Card 1: YouTube Creator & Lyricist (Wide Featured Card) -->
+        <article class="glass-card reveal-up flex flex-col justify-between rounded-3xl p-6 sm:p-7 md:col-span-4">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-2 rounded-full border border-rose-400/30 bg-rose-500/10 px-3 py-1 text-xs font-semibold text-rose-200">
+                <svg class="h-3.5 w-3.5 text-rose-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+                </svg>
+                12+ Years · ~3K Subscribers
+              </span>
+              <a
+                href="https://www.youtube.com/@codepsychiatrist1128"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-youtube-link
+                class="font-mono text-xs text-rose-300 transition-colors hover:text-white"
+              >
+                Visit <span data-youtube-name>Code Psychiatrist</span> &nearr;
+              </a>
+            </div>
+
+            <h3 class="mt-4 text-xl font-bold text-white">
+              YouTube Creator &amp; Lyricist
+            </h3>
+            <p class="mt-3 text-sm leading-relaxed text-slate-300">
+              Running an established YouTube channel (<span class="font-medium text-white">Code Psychiatrist</span>) alongside Instagram and Facebook pages—writing original Punjabi lyrics, recording Hindi/Punjabi shayari voiceovers, and creating 2D animated book-summary and storytelling Shorts.
+            </p>
+          </div>
+
+          <div class="mt-5 flex flex-wrap gap-2">
+            <span class="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-slate-300">Punjabi Lyrics</span>
+            <span class="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-slate-300">Hindi/Punjabi Shayari</span>
+            <span class="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-slate-300">2D Animated Shorts</span>
+            <span class="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-slate-300">YouTube · Instagram · Facebook</span>
+          </div>
+        </article>
+
+        <!-- Bento Card 2: Emerging Tech & Bio-Tech Curiosity -->
+        <article class="glass-card reveal-up flex flex-col justify-between rounded-3xl p-6 sm:p-7 md:col-span-2">
+          <div>
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-appleBlue/30 bg-appleBlue/10 px-3 py-1 font-mono text-xs font-semibold text-sky-200">
+              Frontier Curiosity
+            </span>
+            <h3 class="mt-4 text-xl font-bold text-white">
+              Emerging Tech &amp; Bio-Tech
+            </h3>
+            <p class="mt-3 text-sm leading-relaxed text-slate-300">
+              Exploring Brain-Computer Interfaces ("mind-reading" concepts), Augmented Reality (AR), Edge AI/ML, and human physiological telemetry combining HealthKit with biometric sensors.
+            </p>
+          </div>
+
+          <div class="mt-5 flex flex-wrap gap-1.5 font-mono text-[11px] text-sky-200">
+            <span class="rounded-md bg-appleBlue/10 px-2.5 py-1">BCI</span>
+            <span class="rounded-md bg-appleBlue/10 px-2.5 py-1">AR</span>
+            <span class="rounded-md bg-appleBlue/10 px-2.5 py-1">Edge AI/ML</span>
+            <span class="rounded-md bg-appleBlue/10 px-2.5 py-1">Biometrics</span>
+          </div>
+        </article>
+
+        <!-- Bento Card 3: Books & Mindset -->
+        <article class="glass-card reveal-up flex flex-col justify-between rounded-3xl p-6 sm:p-7 md:col-span-2">
+          <div>
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-amber-400/25 bg-amber-500/10 px-3 py-1 font-mono text-xs font-semibold text-amber-200">
+              Systems Thinking
+            </span>
+            <h3 class="mt-4 text-xl font-bold text-white">
+              Books &amp; Mindset
+            </h3>
+            <p class="mt-3 text-sm leading-relaxed text-slate-300">
+              Non-fiction and wealth-building classics like <em class="text-white not-italic font-medium">Rich Dad Poor Dad</em>, adapting conceptual lessons into practical systems and short-form visual scripts.
+            </p>
+          </div>
+          <div class="mt-5 text-xs font-mono text-slate-400">
+            Idea &rarr; Mental Model &rarr; Visual Script
+          </div>
+        </article>
+
+        <!-- Bento Card 4: Cinema & Animation Inspirations -->
+        <article class="glass-card reveal-up flex flex-col justify-between rounded-3xl p-6 sm:p-7 md:col-span-2">
+          <div>
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-indigo-400/25 bg-indigo-500/10 px-3 py-1 font-mono text-xs font-semibold text-indigo-200">
+              Story &amp; Ingenuity
+            </span>
+            <h3 class="mt-4 text-xl font-bold text-white">
+              Cinema &amp; Animation
+            </h3>
+            <p class="mt-3 text-sm leading-relaxed text-slate-300">
+              Classic adventure, engineering ingenuity, and iconic animation that shaped creative problem-solving:
+            </p>
+          </div>
+          <div class="mt-4 flex flex-wrap gap-1.5 text-xs">
+            <span class="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-slate-200">Home Alone</span>
+            <span class="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-slate-200">One Piece</span>
+            <span class="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-slate-200">Naruto</span>
+            <span class="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-slate-200">Doraemon</span>
+            <span class="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-slate-200">The Simpsons</span>
+          </div>
+        </article>
+
+        <!-- Bento Card 5: Sports & Discipline -->
+        <article class="glass-card reveal-up flex flex-col justify-between rounded-3xl p-6 sm:p-7 md:col-span-2">
+          <div>
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1 font-mono text-xs font-semibold text-emerald-200">
+              Daily Rhythm
+            </span>
+            <h3 class="mt-4 text-xl font-bold text-white">
+              Sports &amp; Discipline
+            </h3>
+            <p class="mt-3 text-sm leading-relaxed text-slate-300">
+              Sharpening focus and resilience away from the keyboard through court sports, analytical games, and consistent training.
+            </p>
+          </div>
+          <div class="mt-4 flex flex-wrap gap-1.5 text-xs">
+            <span class="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-slate-200">Volleyball</span>
+            <span class="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-slate-200">Basketball</span>
+            <span class="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-slate-200">Mind Puzzles</span>
+            <span class="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-slate-200">Strength Training</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5. CONTACT & FOOTER CTA -->
+    <section id="contact" class="scroll-mt-24 border-t border-white/10 py-16 sm:py-20">
+      <div class="glass-card reveal-up rounded-3xl p-8 sm:p-10">
+        <div class="grid gap-8 lg:grid-cols-12 lg:items-center">
+          <div class="lg:col-span-7">
+            <p class="font-mono text-xs font-semibold uppercase tracking-widest text-appleBlue">Connect &amp; Collaborate</p>
+            <h2 class="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              Let's build resilient Apple apps, IoT telemetry, or edge AI systems.
+            </h2>
+            <p class="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
+              Based in Bengaluru, India. Open to Senior/Lead iOS &amp; Apple Platform Architecture, BLE &amp; hardware-software integrations, and technical collaborations.
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-3 lg:col-span-5 lg:items-end">
+            <div class="flex flex-wrap gap-3">
+              <a
+                href="https://github.com/rahuljamba"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-github-link
+                class="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-obsidian transition-all hover:bg-slate-200"
+              >
+                GitHub Profile &nearr;
+              </a>
+              <a
+                href="https://www.youtube.com/@codepsychiatrist1128"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-youtube-link
+                class="inline-flex items-center gap-2 rounded-full border border-rose-400/40 bg-rose-500/15 px-5 py-2.5 text-sm font-semibold text-rose-100 transition-all hover:bg-rose-500/25"
+              >
+                <span data-youtube-name>Code Psychiatrist</span> &nearr;
+              </a>
+            </div>
+
+            <div class="mt-1 flex flex-wrap items-center gap-2.5">
+              <a
+                href="#"
+                data-mailto-link
+                class="hidden inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 font-mono text-xs text-slate-200 transition-colors hover:border-appleBlue/60 hover:text-white"
+              >
+                <span id="contact-email-display"></span>
+              </a>
+              <button
+                id="copy-email-btn"
+                type="button"
+                class="hidden inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-medium text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
+              >
+                <span id="copy-email-status">Copy Email</span>
+              </button>
+              <a
+                href="https://github.com/rahuljamba/Phatak"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-4 py-2 font-mono text-xs text-slate-300 transition-colors hover:border-appleBlue/50 hover:text-white"
+              >
+                Featured Repo: rahuljamba/Phatak &nearr;
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-white/10 py-8">
+    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-xs text-slate-500 sm:flex-row sm:px-6 lg:px-8">
+      <p>&copy; 2026 Rahul Jamba · Bengaluru, India</p>
+      <div class="flex items-center gap-5">
+        <a href="#stack" class="hover:text-slate-300">Stack</a>
+        <a href="#projects" class="hover:text-slate-300">Projects</a>
+        <a href="#beyond-code" class="hover:text-slate-300">Beyond Code</a>
+        <a href="https://github.com/rahuljamba" target="_blank" rel="noopener noreferrer" data-github-link class="hover:text-slate-300">GitHub</a>
+        <a href="https://www.youtube.com/@codepsychiatrist1128" target="_blank" rel="noopener noreferrer" data-youtube-link class="hover:text-slate-300">YouTube</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

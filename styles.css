@@ -1,0 +1,160 @@
+/* Custom styles complementing Tailwind CSS CDN */
+:root {
+  --bg-obsidian: #05070b;
+  --bg-surface: rgba(15, 19, 28, 0.72);
+  --border-subtle: rgba(255, 255, 255, 0.085);
+  --border-hover: rgba(255, 255, 255, 0.22);
+  --accent-blue: #0a84ff;
+  --accent-indigo: #5e5ce6;
+  --accent-cyan: #64d2ff;
+  --accent-emerald: #30d158;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-obsidian);
+  color: #f5f5f7;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--bg-obsidian);
+  overflow-x: hidden;
+}
+
+/* Subtle dot/grid background texture */
+.bg-grid-pattern {
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.055) 1px, transparent 0);
+  background-size: 32px 32px;
+}
+
+/* Ambient Hero Glow */
+.hero-ambient-glow {
+  background:
+    radial-gradient(600px circle at 18% 12%, rgba(10, 132, 255, 0.14), transparent 60%),
+    radial-gradient(520px circle at 82% 20%, rgba(94, 92, 230, 0.14), transparent 58%),
+    radial-gradient(480px circle at 50% 85%, rgba(100, 210, 255, 0.06), transparent 65%);
+}
+
+/* Apple-inspired glassmorphism card */
+.glass-card {
+  background: linear-gradient(160deg, rgba(22, 27, 38, 0.78) 0%, rgba(12, 15, 23, 0.82) 100%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-subtle);
+  box-shadow:
+    0 10px 30px -15px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s ease,
+    box-shadow 0.28s ease;
+}
+
+.glass-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-hover);
+  box-shadow:
+    0 20px 44px -18px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(10, 132, 255, 0.12),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.11);
+}
+
+/* Sticky Navigation Glass */
+.nav-glass {
+  background: rgba(5, 7, 11, 0.76);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Squircle Avatar Glowing Ring */
+.avatar-glow-ring {
+  position: relative;
+  border-radius: 32px;
+  padding: 3px;
+  background: linear-gradient(135deg, rgba(10, 132, 255, 0.85), rgba(94, 92, 230, 0.75), rgba(100, 210, 255, 0.7));
+  box-shadow:
+    0 0 42px -6px rgba(10, 132, 255, 0.42),
+    0 0 80px -14px rgba(94, 92, 230, 0.35);
+}
+
+.avatar-inner {
+  border-radius: 29px;
+  overflow: hidden;
+  background: linear-gradient(160deg, #0f172a 0%, #090d16 100%);
+}
+
+/* Tech pill hover */
+.tech-pill {
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  transition: all 0.2s ease;
+}
+
+.tech-pill:hover {
+  background: rgba(255, 255, 255, 0.095);
+  border-color: rgba(255, 255, 255, 0.24);
+  transform: translateY(-1px);
+}
+
+/* Active filter button */
+.filter-btn {
+  transition: all 0.2s ease;
+}
+
+.filter-btn[aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.95);
+  color: #05070b;
+  border-color: transparent;
+  box-shadow: 0 4px 16px rgba(255, 255, 255, 0.14);
+}
+
+/* Reveal animation */
+.reveal-up {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-up.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal-up {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .glass-card,
+  .tech-pill {
+    transition: none;
+  }
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #05070b;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.28);
+}

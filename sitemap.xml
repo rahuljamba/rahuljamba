@@ -12,4 +12,8 @@
     <loc>/xray.html</loc>
     <priority>0.7</priority>
   </url>
+  <url>
+    <loc>/cyborg</loc>
+    <priority>0.7</priority>
+  </url>
 </urlset>

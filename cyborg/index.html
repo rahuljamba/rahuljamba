@@ -186,12 +186,20 @@ header,footer,#visitor [hidden]{display:none!important}
 #visitor div{display:flex;align-items:center;gap:8px}
 #visitor button,#visitorColor{height:36px;color:var(--mint);white-space:nowrap;font-size:11px;min-width:36px;border:1px solid #4e5b58}
 #visitor button:hover,#visitorColor:hover{border-color:var(--mint)}
+#visitor #recordButton{padding:0 12px;gap:7px}
+#visitor #recordButton .recDot{width:8px;height:8px;border-radius:50%;background:#ff5d73;flex:none}
+#visitor #recordButton.recording{border-color:#ff5d73;color:#ff8fa0;background:#2a1218}
+#visitor #recordButton.recording .recDot{animation:recPulse 1s ease-in-out infinite}
+#visitor #recordButton .recTime{font-variant-numeric:tabular-nums;color:#ffd0d7}
+#visitor #saveRecordButton{padding:0 12px;color:#0b231b;background:var(--mint);border-color:var(--mint);font-weight:700}
+#visitor #saveRecordButton:hover{filter:brightness(1.06)}
+@keyframes recPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.82)}}
 #visitorColor{display:flex;flex:none;align-items:center;gap:8px;padding:0 10px;cursor:pointer;text-transform:uppercase;letter-spacing:.05em}
 #visitorColor #armorColor{flex:none;width:18px;height:18px;margin:0;border:1px solid #ffffff60}
 #visitor #cameraButton{padding:0 14px}
 body:not(.live) #visitor #cameraButton{color:#0b231b;background:var(--mint)}
-@media(max-width:720px){#visitor{flex-direction:column;text-align:center;gap:10px;max-width:min(90vw,365px)}}
-@media(max-width:360px){#visitor div{gap:5px}#visitor #cameraButton,#visitorColor{padding:0 6px}}
+@media(max-width:720px){#visitor{flex-direction:column;text-align:center;gap:10px;max-width:min(92vw,420px)}#visitor div{flex-wrap:wrap;justify-content:center}}
+@media(max-width:360px){#visitor div{gap:5px}#visitor #cameraButton,#visitorColor,#visitor #recordButton,#visitor #saveRecordButton{padding:0 8px}}
 
 </style>
 </head>
@@ -289,6 +297,12 @@ body:not(.live) #visitor #cameraButton{color:#0b231b;background:var(--mint)}
   <div>
     <label id="visitorColor" for="armorColor" title="Choose mech arm color">Arm color</label>
     <button id="cameraButton">Start camera</button>
+    <button id="recordButton" type="button" aria-pressed="false" title="Record canvas video">
+      <span class="recDot" aria-hidden="true"></span>
+      <span id="recordLabel">Start recording</span>
+      <span id="recordTime" class="recTime" hidden>00:00</span>
+    </button>
+    <button id="saveRecordButton" type="button" hidden title="Choose where to save the recorded video">Save as…</button>
     <button id="expandButton" aria-label="Toggle fullscreen" title="Fullscreen (F)">
       <svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
     </button>
@@ -3083,24 +3097,145 @@ function loadPublicAssets(){
 }
 
 const bar=$('visitor'),message=$('instruction'),cameraButton=$('cameraButton')
+const recordButton=$('recordButton'),recordLabel=$('recordLabel'),recordTime=$('recordTime'),saveRecordButton=$('saveRecordButton')
 let hideTimer,lastMode=''
+let rec=null,recChunks=[],recTimer=null,recStart=0,recStream=null,pendingVideo=null
 function reveal(delay=3200){
   clearTimeout(hideTimer)
   bar.classList.remove('rest')
-  if(session?.ready)hideTimer=setTimeout(()=>bar.classList.add('rest'),delay)
+  if(session?.ready&&!rec&&!pendingVideo)hideTimer=setTimeout(()=>bar.classList.add('rest'),delay)
 }
+function formatRecTime(ms){
+  const s=Math.max(0,Math.floor(ms/1000))
+  return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')
+}
+function pickRecMime(){
+  if(typeof MediaRecorder==='undefined')return ''
+  for(const type of ['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm']){
+    if(MediaRecorder.isTypeSupported(type))return type
+  }
+  return ''
+}
+async function saveRecordedVideo(autoTrigger=false){
+  if(!pendingVideo)return
+  const {blob,ext,mime,filename}=pendingVideo
+  if(typeof window.showSaveFilePicker==='function'){
+    try{
+      const handle=await window.showSaveFilePicker({
+        suggestedName:filename,
+        types:[{description:ext.toUpperCase()+' Video',accept:{[mime.split(';')[0]||'video/'+ext]:['.'+ext]}}]
+      })
+      const writable=await handle.createWritable()
+      await writable.write(blob)
+      await writable.close()
+      pendingVideo=null
+      saveRecordButton.hidden=true
+      message.textContent='Video saved as '+handle.name+'.'
+      reveal(5000)
+      return
+    }catch(err){
+      if(err&&err.name==='AbortError'){
+        message.textContent='Save canceled. Click Save '+ext.toUpperCase()+'… to choose a location.'
+        reveal()
+        return
+      }
+      if(autoTrigger){
+        reveal()
+        return
+      }
+    }
+  }
+  const url=URL.createObjectURL(blob)
+  const a=document.createElement('a')
+  a.href=url
+  a.download=filename
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(()=>URL.revokeObjectURL(url),10000)
+  pendingVideo=null
+  saveRecordButton.hidden=true
+  message.textContent='Downloaded '+filename+'.'
+  reveal(5000)
+}
+function stopCanvasRecording(){
+  if(!rec)return
+  clearInterval(recTimer)
+  recTimer=null
+  recordButton.classList.remove('recording')
+  recordButton.setAttribute('aria-pressed','false')
+  recordLabel.textContent='Start recording'
+  recordTime.hidden=true
+  const active=rec
+  rec=null
+  if(active.state!=='inactive')active.stop()
+}
+function startCanvasRecording(){
+  if(rec)return
+  if(typeof MediaRecorder==='undefined'||typeof stage.captureStream!=='function'){
+    message.textContent='Recording is not supported in this browser.'
+    reveal()
+    return
+  }
+  pendingVideo=null
+  saveRecordButton.hidden=true
+  recChunks=[]
+  const mime=pickRecMime()
+  recStream=stage.captureStream(30)
+  try{
+    rec=mime?new MediaRecorder(recStream,{mimeType:mime,videoBitsPerSecond:6000000}):new MediaRecorder(recStream)
+  }catch(err){
+    recStream.getTracks().forEach(t=>t.stop())
+    recStream=null
+    message.textContent='Could not start recording: '+err.message
+    reveal()
+    return
+  }
+  rec.ondataavailable=e=>{if(e.data&&e.data.size>0)recChunks.push(e.data)}
+  rec.onstop=()=>{
+    if(recStream){recStream.getTracks().forEach(t=>t.stop());recStream=null}
+    const outMime=recChunks[0]?.type||mime||'video/webm'
+    const ext=outMime.includes('mp4')?'mp4':'webm'
+    const stamp=new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')
+    const filename='cyborg-exo-'+stamp+'.'+ext
+    const blob=new Blob(recChunks,{type:outMime})
+    pendingVideo={blob,ext,mime:outMime,filename}
+    saveRecordButton.textContent='Save '+ext.toUpperCase()+'…'
+    saveRecordButton.hidden=false
+    message.textContent='Recording ready. Click Save '+ext.toUpperCase()+'… to choose where to save.'
+    reveal()
+    // Try opening the native Save dialog immediately when supported
+    if(typeof window.showSaveFilePicker==='function'){
+      saveRecordedVideo(true)
+    }
+  }
+  rec.start(250)
+  recStart=performance.now()
+  recordButton.classList.add('recording')
+  recordButton.setAttribute('aria-pressed','true')
+  recordLabel.textContent='Stop recording'
+  recordTime.textContent='00:00'
+  recordTime.hidden=false
+  recTimer=setInterval(()=>{recordTime.textContent=formatRecTime(performance.now()-recStart)},250)
+  message.textContent='Recording live canvas… Click Stop recording when done.'
+  reveal()
+}
+recordButton.onclick=()=>rec?stopCanvasRecording():startCanvasRecording()
+saveRecordButton.onclick=()=>saveRecordedVideo(false)
 function syncVisitor(){
   const mode=!session?'off':!session.stream?'request':!session.ready?'loading':session.exo.on?'exo':'mirror'
   if(mode===lastMode&&mode!=='off')return
   lastMode=mode
   cameraButton.textContent=!session?'Start camera':session.stream?'Stop camera':'Cancel'
-  message.textContent={
-    off:$('hint').textContent,
-    request:'Allow camera access to begin. Video stays on your device.',
-    loading:'Loading hand and body tracking…',
-    mirror:'Open both palms together for half a second to activate Exo.',
-    exo:'Tap your fingers to play. Close both fists to return to Mirror.'
-  }[mode]
+  if(!rec&&!pendingVideo){
+    message.textContent={
+      off:$('hint').textContent,
+      request:'Allow camera access to begin. Video stays on your device.',
+      loading:'Loading hand and body tracking…',
+      mirror:'Open both palms together for half a second to activate Exo.',
+      exo:'Tap your fingers to play. Close both fists to return to Mirror.'
+    }[mode]
+  }
   reveal(6500)
 }
 // Share the editor's native input and its live material update handler.

@@ -7,10 +7,10 @@
 <meta property="og:title" content="Cyborg Exo — Rahul Jamba | Live WebAR Arms">
 <meta name="twitter:title" content="Cyborg Exo — Rahul Jamba | Live WebAR Arms">
 <meta name="description" content="A real-time, gesture-controlled mechanical arm experiment. Open both palms to enter Exo. Camera processing stays in your browser.">
-<link rel="icon" href="../assets/favicon.ico" sizes="any">
-<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
-<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32x32.png">
-<link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png">
+<link rel="icon" href="/assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;font:13px Consolas,"SFMono-Regular","Liberation Mono",monospace;background:#0c1011;color:#e8eeea;--mint:#a6f2c8;--rule:#303738;--muted:#9ca9a8}
@@ -3053,7 +3053,7 @@ measure()
 addEventListener('DOMContentLoaded',()=>draw(performance.now()),{once:true})
 
 // Production only. All masks, poses and camera pixels stay in this tab.
-const publicFiles={"Sinew-live.glb":{"url":"assets/cccde0bc3ae8146d-Sinew-live.glb","size":889816},"Sinew.glb":{"url":"assets/e9ff170594ab92a5-Sinew.glb","size":2234728},"vision_bundle.mjs":{"url":"assets/3252b10e0fd26c40-vision_bundle.mjs","size":137809},"vision_wasm_internal.js":{"url":"assets/4a97e2520ba506c6-vision_wasm_internal.js","size":204284},"vision_wasm_internal.wasm":{"url":"assets/f00ec4731faa23b3-vision_wasm_internal.wasm","size":9574032},"hand.task":{"url":"assets/fbc2a30080c3c557-hand.task","size":7819105},"pose.task":{"url":"assets/59929e1d1ee95287-pose.task","size":5777746},"worker":{"url":"assets/1547bb47b118cad0-worker.js","size":4877}}
+const publicFiles={"Sinew-live.glb":{"url":"/cyborg/assets/cccde0bc3ae8146d-Sinew-live.glb","size":889816},"Sinew.glb":{"url":"/cyborg/assets/e9ff170594ab92a5-Sinew.glb","size":2234728},"vision_bundle.mjs":{"url":"/cyborg/assets/3252b10e0fd26c40-vision_bundle.mjs","size":137809},"vision_wasm_internal.js":{"url":"/cyborg/assets/4a97e2520ba506c6-vision_wasm_internal.js","size":204284},"vision_wasm_internal.wasm":{"url":"/cyborg/assets/f00ec4731faa23b3-vision_wasm_internal.wasm","size":9574032},"hand.task":{"url":"/cyborg/assets/fbc2a30080c3c557-hand.task","size":7819105},"pose.task":{"url":"/cyborg/assets/59929e1d1ee95287-pose.task","size":5777746},"worker":{"url":"/cyborg/assets/1547bb47b118cad0-worker.js","size":4877}}
 const publicData=new Map()
 let publicRigReady=false,publicLoad
 function publicAsset(id){

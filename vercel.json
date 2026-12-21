@@ -1,3 +1,5 @@
 {
-  "cleanUrls": true
+  "cleanUrls": true,
+  "buildCommand": "node -e \"const fs=require('fs');const id=(process.env.GA_MEASUREMENT_ID||'').trim();fs.writeFileSync('ga-config.js','window.GA_MEASUREMENT_ID = '+JSON.stringify(/^G-[A-Z0-9]+$/i.test(id)?id:'')+';\\n');\"",
+  "outputDirectory": "."
 }

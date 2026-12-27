@@ -1,0 +1,1025 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>AlbumBox — Rahul Jamba | Live Gesture Album Cover Collage</title>
+<meta name="description" content="TouchDesigner-inspired live WebAR collage: draw neon-green boxes with both hands to stamp real-time Silk Sonic, Steve Lacy, Daniel Caesar, and Changes webcam filters." />
+<meta name="keywords" content="AlbumBox, WebAR, MediaPipe Hand Tracking, Gesture Control, TouchDesigner Web, Computer Vision, Rahul Jamba" />
+<meta name="author" content="Rahul Jamba" />
+<meta name="robots" content="index, follow" />
+<meta name="theme-color" content="#08090c" />
+<link rel="canonical" href="https://rahuljamba.vercel.app/albumbox" />
+<meta property="og:site_name" content="Rahul Jamba Portfolio" />
+<meta property="og:title" content="AlbumBox — Rahul Jamba | Live Gesture Album Cover Collage" />
+<meta property="og:description" content="Draw live boxes with both hands and touch fingers to stamp real-time Silk Sonic, Steve Lacy, Daniel Caesar, and Changes webcam filters." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://rahuljamba.vercel.app/albumbox" />
+<meta property="og:image" content="https://rahuljamba.vercel.app/assets/profile/rahul-jamba.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="AlbumBox — Rahul Jamba | Live Gesture Album Cover Collage" />
+<meta name="twitter:description" content="Live WebAR hand-gesture album cover collage running 100% locally in your browser." />
+<meta name="twitter:image" content="https://rahuljamba.vercel.app/assets/profile/rahul-jamba.jpg" />
+<link rel="icon" href="/assets/favicon.ico" sizes="any" />
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,700&family=Permanent+Marker&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #08090c;
+    --panel: rgba(12, 14, 19, 0.86);
+    --line: rgba(255, 255, 255, 0.14);
+    --fg: #f3f5f8;
+    --muted: #98a2b3;
+    --neon: #52ff52;
+    --bad: #ff5d73;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--fg);
+    font: 13px/1.4 "Inter", system-ui, -apple-system, sans-serif;
+    user-select: none;
+  }
+  #stage {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+    touch-action: none;
+  }
+  #video { display: none; }
+
+  /* Top subtle HUD status pill */
+  .hud-top {
+    position: fixed;
+    top: 14px;
+    left: 16px;
+    right: 16px;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    pointer-events: none;
+  }
+  .pill {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    color: var(--fg);
+    font-size: 12px;
+    font-weight: 500;
+    backdrop-filter: blur(10px);
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #64748b;
+    flex: none;
+  }
+  .dot.ok { background: var(--neon); box-shadow: 0 0 8px var(--neon); }
+  .dot.bad { background: var(--bad); box-shadow: 0 0 8px var(--bad); }
+  .hint-pill { color: var(--muted); }
+  .hint-pill strong { color: var(--fg); font-weight: 600; }
+
+  /* Start overlay */
+  #intro {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    text-align: center;
+    padding: 24px;
+    background: radial-gradient(circle at 50% 45%, rgba(22, 26, 36, 0.9), rgba(6, 7, 10, 0.97));
+  }
+  #intro[hidden] { display: none; }
+  .brand-title {
+    margin: 0;
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: clamp(32px, 5vw, 52px);
+    letter-spacing: -0.02em;
+  }
+  .brand-title span { color: var(--neon); }
+  #intro p {
+    margin: 0;
+    max-width: 50ch;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .cta {
+    margin-top: 6px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: #061406;
+    background: var(--neon);
+    border: 0;
+    border-radius: 999px;
+    padding: 13px 28px;
+    cursor: pointer;
+    box-shadow: 0 8px 28px rgba(82, 255, 82, 0.25);
+    transition: transform .15s, opacity .15s;
+  }
+  .cta:hover { transform: translateY(-1px); }
+  .cta:disabled { opacity: 0.6; cursor: default; transform: none; }
+
+  /* Bottom dock */
+  .dock {
+    position: fixed;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 25;
+    max-width: calc(100vw - 24px);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 18px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+  }
+  .sep {
+    width: 1px;
+    height: 24px;
+    background: var(--line);
+  }
+  .btn {
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--fg);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 6px 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: border-color .15s, background .15s, color .15s;
+  }
+  .btn:hover { border-color: rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.11); }
+  .btn:disabled { opacity: 0.45; cursor: default; }
+  .btn.theme-btn i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex: none;
+  }
+  .btn.theme-btn.active {
+    border-color: var(--neon);
+    background: rgba(82, 255, 82, 0.16);
+    color: #fff;
+  }
+  .btn.primary {
+    background: var(--neon);
+    border-color: var(--neon);
+    color: #061406;
+  }
+  .btn.rec-dot-btn .rdot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--bad);
+  }
+  .btn.recording {
+    border-color: var(--bad);
+    background: rgba(255, 93, 115, 0.2);
+    color: #ffd0d7;
+  }
+  .btn.recording .rdot { animation: blink 1s infinite; }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  .timer { font-variant-numeric: tabular-nums; font-family: ui-monospace, Menlo, monospace; }
+
+  @media (max-width: 720px) {
+    .hint-pill { display: none; }
+    .sep { display: none; }
+    .dock { width: calc(100vw - 16px); border-radius: 16px; gap: 6px; padding: 8px; }
+    .btn { padding: 6px 10px; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+
+<video id="video" playsinline muted autoplay></video>
+<canvas id="stage"></canvas>
+
+<div class="hud-top">
+  <div class="pill" id="status-pill">
+    <span class="dot" id="status-dot"></span>
+    <span id="status-text">Click Start Camera to begin</span>
+  </div>
+  <div class="pill hint-pill">
+    <strong>Both hands</strong> draw box · <strong>Pinch both / Space</strong> lock · <strong>Drag mouse</strong> works too
+  </div>
+</div>
+
+<div id="intro">
+  <h1 class="brand-title">Album<span>Box</span></h1>
+  <p>
+    Real-time TouchDesigner-inspired gesture collage. Hold up both hands to draw a live neon-green box, then lock it to stamp <strong>Silk Sonic</strong>, <strong>Steve Lacy</strong>, <strong>Daniel Caesar</strong>, and <strong>Changes</strong> webcam filters. Everything runs 100% locally in your browser.
+  </p>
+  <button class="cta" id="start-btn" type="button">Start Camera</button>
+</div>
+
+<div class="dock" role="toolbar" aria-label="AlbumBox Controls">
+  <button class="btn theme-btn active" data-theme="0" type="button"><i style="background:#d8b074"></i>Silk Sonic</button>
+  <button class="btn theme-btn" data-theme="1" type="button"><i style="background:#1976d2"></i>Steve Lacy</button>
+  <button class="btn theme-btn" data-theme="2" type="button"><i style="background:#2f6bff"></i>Daniel Caesar</button>
+  <button class="btn theme-btn" data-theme="3" type="button"><i style="background:#e53228"></i>Changes</button>
+  <div class="sep"></div>
+  <button class="btn primary" id="stamp-btn" type="button" title="Lock current green box (Space)">Stamp Box</button>
+  <button class="btn" id="undo-btn" type="button" title="Remove last box (Z)">Undo</button>
+  <button class="btn" id="clear-btn" type="button" title="Clear all boxes (C)">Clear</button>
+  <div class="sep"></div>
+  <button class="btn rec-dot-btn" id="rec-btn" type="button">
+    <span class="rdot"></span>
+    <span id="rec-label">Record</span>
+    <span class="timer" id="rec-time" hidden>00:00</span>
+  </button>
+  <button class="btn primary" id="save-btn" type="button" hidden>Save Video…</button>
+</div>
+
+<script type="module">
+const MP_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+const MP_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
+const MODELS = "https://storage.googleapis.com/mediapipe-models/";
+const HAND_MODEL = MODELS + "hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
+const FACE_MODEL = MODELS + "face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+const SEG_MODEL = MODELS + "image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite";
+
+const THEMES = [
+  { id: "silk-sonic", name: "Silk Sonic", color: "#d8b074" },
+  { id: "steve-lacy", name: "Steve Lacy", color: "#1976d2" },
+  { id: "daniel-caesar", name: "Daniel Caesar", color: "#2f6bff" },
+  { id: "changes", name: "Changes", color: "#e53228" }
+];
+
+const $ = id => document.getElementById(id);
+const video = $("video");
+const canvas = $("stage");
+const ctx = canvas.getContext("2d");
+
+// Offscreen working canvases for clean per-box real-time shaders
+const rawCamCanvas = document.createElement("canvas");
+const rawCamCtx = rawCamCanvas.getContext("2d", { willReadFrequently: true });
+const segMaskCanvas = document.createElement("canvas");
+const segMaskCtx = segMaskCanvas.getContext("2d");
+const cutoutCanvas = document.createElement("canvas");
+const cutoutCtx = cutoutCanvas.getContext("2d");
+const fxCanvas = document.createElement("canvas");
+const fxCtx = fxCanvas.getContext("2d", { willReadFrequently: true });
+
+let W = window.innerWidth;
+let H = window.innerHeight;
+let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+function resize() {
+  W = window.innerWidth;
+  H = window.innerHeight;
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  // Processing resolution (fast 60fps real-time pixel filters)
+  const scale = Math.min(1, 720 / Math.max(1, W));
+  const pw = Math.max(320, Math.round(W * scale));
+  const ph = Math.max(180, Math.round(H * scale));
+  for (const c of [rawCamCanvas, cutoutCanvas, fxCanvas]) {
+    c.width = pw;
+    c.height = ph;
+  }
+}
+window.addEventListener("resize", resize);
+resize();
+
+function setStatus(text, kind = "") {
+  $("status-text").textContent = text;
+  const dot = $("status-dot");
+  dot.className = "dot" + (kind ? " " + kind : "");
+}
+
+// App State
+let nextThemeIdx = 0;
+let boxes = []; // { x, y, w, h, themeIdx } normalized 0..1 relative to viewport
+let activeBox = null; // live neon-green box { x, y, w, h } normalized
+let mouseDragStart = null;
+let lastVideoTime = -1;
+let cameraRunning = false;
+
+// Trackers
+let handTracker = null;
+let faceTracker = null;
+let segTracker = null;
+let latestFace = null;
+let latestHands = [];
+let segReady = false;
+let segImgData = null;
+
+// Theme selection UI
+function setNextTheme(idx) {
+  nextThemeIdx = ((idx % THEMES.length) + THEMES.length) % THEMES.length;
+  for (const btn of document.querySelectorAll("[data-theme]")) {
+    btn.classList.toggle("active", Number(btn.dataset.theme) === nextThemeIdx);
+  }
+}
+for (const btn of document.querySelectorAll("[data-theme]")) {
+  btn.onclick = () => setNextTheme(Number(btn.dataset.theme));
+}
+
+function stampActiveBox() {
+  if (!activeBox || activeBox.w < 0.05 || activeBox.h < 0.05) {
+    // If no active box is drawn, create a nice default centered box so button/Space always works
+    const presets = [
+      { x: 0.16, y: 0.14, w: 0.50, h: 0.72 },
+      { x: 0.50, y: 0.16, w: 0.36, h: 0.64 },
+      { x: 0.10, y: 0.18, w: 0.44, h: 0.62 },
+      { x: 0.46, y: 0.14, w: 0.42, h: 0.68 }
+    ];
+    const p = presets[nextThemeIdx % presets.length];
+    boxes.push({ ...p, themeIdx: nextThemeIdx });
+  } else {
+    boxes.push({ ...activeBox, themeIdx: nextThemeIdx });
+  }
+  setStatus(`Stamped ${THEMES[nextThemeIdx].name} box (${boxes.length})`, "ok");
+  setNextTheme(nextThemeIdx + 1);
+  pinchHoldStart = 0;
+}
+
+$("stamp-btn").onclick = stampActiveBox;
+$("undo-btn").onclick = () => {
+  if (boxes.length) {
+    const removed = boxes.pop();
+    setNextTheme(removed.themeIdx);
+    setStatus(`Undid ${THEMES[removed.themeIdx].name} box`, "ok");
+  }
+};
+$("clear-btn").onclick = () => {
+  boxes = [];
+  setNextTheme(0);
+  setStatus("Cleared all boxes", "ok");
+};
+
+window.addEventListener("keydown", e => {
+  if (e.code === "Space") { e.preventDefault(); stampActiveBox(); }
+  else if (e.key === "z" || e.key === "Z") $("undo-btn").click();
+  else if (e.key === "c" || e.key === "C") $("clear-btn").click();
+  else if (e.key >= "1" && e.key <= "4") setNextTheme(Number(e.key) - 1);
+});
+
+// Mouse / Touch drag fallback to draw & stamp box directly
+function normPoint(clientX, clientY) {
+  return { x: Math.max(0, Math.min(1, clientX / W)), y: Math.max(0, Math.min(1, clientY / H)) };
+}
+canvas.addEventListener("pointerdown", e => {
+  if (!cameraRunning) return;
+  canvas.setPointerCapture(e.pointerId);
+  mouseDragStart = normPoint(e.clientX, e.clientY);
+  activeBox = { x: mouseDragStart.x, y: mouseDragStart.y, w: 0, h: 0 };
+});
+canvas.addEventListener("pointermove", e => {
+  if (!mouseDragStart) return;
+  const p = normPoint(e.clientX, e.clientY);
+  activeBox = {
+    x: Math.min(mouseDragStart.x, p.x),
+    y: Math.min(mouseDragStart.y, p.y),
+    w: Math.abs(p.x - mouseDragStart.x),
+    h: Math.abs(p.y - mouseDragStart.y)
+  };
+});
+canvas.addEventListener("pointerup", () => {
+  if (!mouseDragStart) return;
+  mouseDragStart = null;
+  if (activeBox && activeBox.w > 0.06 && activeBox.h > 0.06) {
+    stampActiveBox();
+  }
+  activeBox = null;
+});
+
+// Helper: cover-fit mirrored video rect
+function getCoverRect(vw, vh, tw, th) {
+  const va = vw / Math.max(1, vh);
+  const ta = tw / Math.max(1, th);
+  let sx = 0, sy = 0, sw = vw, sh = vh;
+  if (va > ta) {
+    sw = vh * ta;
+    sx = (vw - sw) / 2;
+  } else {
+    sh = vw / ta;
+    sy = (vh - sh) / 2;
+  }
+  return { sx, sy, sw, sh };
+}
+
+function mapCamNormToView(u, v) {
+  const vw = video.videoWidth || 1280;
+  const vh = video.videoHeight || 720;
+  const { sx, sy, sw, sh } = getCoverRect(vw, vh, W, H);
+  // u is un-mirrored camera 0..1; we mirror X for selfie view
+  const px = (u * vw - sx) / sw;
+  const py = (v * vh - sy) / sh;
+  return { x: 1 - px, y: py };
+}
+
+// Fast pseudo-grain table for analog film look
+const GRAIN_SIZE = 256;
+const grainVals = new Float32Array(GRAIN_SIZE * GRAIN_SIZE);
+for (let i = 0; i < grainVals.length; i++) grainVals[i] = (Math.random() - 0.5) * 2;
+let grainOffset = 0;
+
+// Render real-time album cover filter inside a normalized box
+function drawFilteredBox(box) {
+  const bx = box.x * W;
+  const by = box.y * H;
+  const bw = box.w * W;
+  const bh = box.h * H;
+  if (bw < 4 || bh < 4) return;
+
+  const pw = rawCamCanvas.width;
+  const ph = rawCamCanvas.height;
+  const sx = Math.max(0, Math.floor(box.x * pw));
+  const sy = Math.max(0, Math.floor(box.y * ph));
+  const sw = Math.max(2, Math.min(pw - sx, Math.ceil(box.w * pw)));
+  const sh = Math.max(2, Math.min(ph - sy, Math.ceil(box.h * ph)));
+
+  const theme = THEMES[box.themeIdx] || THEMES[0];
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(bx, by, bw, bh);
+  ctx.clip();
+
+  if (theme.id === "steve-lacy") {
+    // 1. Vivid Cerulean Blue Background
+    const bgGrad = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
+    bgGrad.addColorStop(0, "#147be0");
+    bgGrad.addColorStop(1, "#0b58b8");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(bx, by, bw, bh);
+
+    // 2. Segmented Live Person Cutout
+    if (segReady) {
+      ctx.drawImage(cutoutCanvas, sx, sy, sw, sh, bx, by, bw, bh);
+    } else {
+      ctx.drawImage(rawCamCanvas, sx, sy, sw, sh, bx, by, bw, bh);
+    }
+
+    // 3. Silver Crescent Horns + Target Rings graphic overlay (tracks face if detected)
+    drawGeminiRightsOverlay(bx, by, bw, bh);
+  } else {
+    // Pixel-level duotone shader on region only (blazing fast!)
+    const img = rawCamCtx.getImageData(sx, sy, sw, sh);
+    const d = img.data;
+    const goff = grainOffset;
+
+    if (theme.id === "silk-sonic") {
+      // Vintage sepia chocolate & warm antique gold 2-tone poster/grain
+      for (let i = 0; i < d.length; i += 4) {
+        const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        const g = grainVals[(i + goff) & 65535] * 28;
+        const v = lum + g;
+        if (v > 124) {
+          d[i] = 216; d[i + 1] = 178; d[i + 2] = 122; // warm gold
+        } else if (v > 98) {
+          const t = (v - 98) / 26;
+          d[i] = 82 + t * 134;
+          d[i + 1] = 48 + t * 130;
+          d[i + 2] = 33 + t * 89;
+        } else {
+          d[i] = 74; d[i + 1] = 43; d[i + 2] = 30; // deep cocoa brown
+        }
+        d[i + 3] = 255;
+      }
+    } else if (theme.id === "daniel-caesar") {
+      // Deep royal cobalt-blue monochrome with heavy analog film grain
+      for (let i = 0; i < d.length; i += 4) {
+        const lum = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255;
+        const g = grainVals[(i + goff) & 65535] * 0.08;
+        const v = Math.max(0, Math.min(1, Math.pow(lum, 0.9) * 1.15 + g));
+        if (v < 0.45) {
+          const t = v / 0.45;
+          d[i] = 4 + t * 16;
+          d[i + 1] = 14 + t * 62;
+          d[i + 2] = 70 + t * 145;
+        } else {
+          const t = (v - 0.45) / 0.55;
+          d[i] = 20 + t * 205;
+          d[i + 1] = 76 + t * 165;
+          d[i + 2] = 215 + t * 40;
+        }
+        d[i + 3] = 255;
+      }
+    } else if (theme.id === "changes") {
+      // Vivid crimson-red duotone filter
+      for (let i = 0; i < d.length; i += 4) {
+        const lum = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255;
+        const g = grainVals[(i + goff) & 65535] * 0.04;
+        const v = Math.max(0, Math.min(1, (lum - 0.08) * 1.28 + g));
+        d[i] = Math.round(18 + v * 224);
+        d[i + 1] = Math.round(12 + Math.pow(v, 1.55) * 62);
+        d[i + 2] = Math.round(12 + Math.pow(v, 1.65) * 50);
+        d[i + 3] = 255;
+      }
+    }
+
+    fxCtx.putImageData(img, sx, sy);
+    ctx.drawImage(fxCanvas, sx, sy, sw, sh, bx, by, bw, bh);
+
+    // Album Cover Typography & Borders
+    if (theme.id === "silk-sonic") {
+      const pad = Math.max(8, Math.min(bw, bh) * 0.045);
+      ctx.strokeStyle = "rgba(216, 178, 122, 0.85)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(bx + pad, by + pad, bw - pad * 2, bh - pad * 2);
+
+      const cx = bx + bw / 2;
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#4a2b1e";
+      ctx.font = `700 ${Math.max(10, Math.round(bh * 0.032))}px "Inter", sans-serif`;
+      ctx.fillText("AN EVENING WITH", cx, by + pad + bh * 0.065);
+
+      ctx.font = `italic 700 ${Math.max(22, Math.round(Math.min(bw * 0.16, bh * 0.16)))}px "Playfair Display", Georgia, serif`;
+      ctx.fillStyle = "#4a2b1e";
+      ctx.fillText("Silk Sonic", cx, by + pad + bh * 0.21);
+
+      ctx.font = `700 ${Math.max(11, Math.round(Math.min(bw * 0.055, bh * 0.055)))}px "Playfair Display", Georgia, serif`;
+      ctx.fillStyle = "#e6c388";
+      ctx.fillText("Bruno Mars • Anderson .Paak", cx, by + bh - pad - bh * 0.055);
+    } else if (theme.id === "changes") {
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#ffffff";
+      ctx.font = `400 ${Math.max(16, Math.round(Math.min(bw * 0.09, bh * 0.085)))}px "Permanent Marker", cursive`;
+      ctx.save();
+      ctx.translate(bx + bw * 0.06, by + bh * 0.26);
+      ctx.rotate(-0.08);
+      ctx.fillText("CHANGES", 0, 0);
+      ctx.restore();
+    }
+  }
+
+  ctx.restore();
+
+  // Subtle crisp edge around locked box
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(bx, by, bw, bh);
+}
+
+// Stylized silver crescent horns & target rings (Steve Lacy Gemini Rights vibe)
+function drawGeminiRightsOverlay(bx, by, bw, bh) {
+  let fx = bx + bw * 0.5;
+  let fy = by + bh * 0.45;
+  let size = Math.min(bw, bh) * 0.48;
+
+  if (latestFace && latestFace.length > 454) {
+    const nose = mapCamNormToView(latestFace[1].x, latestFace[1].y);
+    const leftCheek = mapCamNormToView(latestFace[234].x, latestFace[234].y);
+    const rightCheek = mapCamNormToView(latestFace[454].x, latestFace[454].y);
+    fx = nose.x * W;
+    fy = nose.y * H;
+    const faceW = Math.hypot((rightCheek.x - leftCheek.x) * W, (rightCheek.y - leftCheek.y) * H);
+    size = Math.max(40, faceW * 1.15);
+  }
+
+  ctx.save();
+  ctx.translate(fx, fy);
+
+  // Subtle concentric glowing target ring across center of face
+  ctx.strokeStyle = "rgba(255, 70, 50, 0.45)";
+  ctx.lineWidth = Math.max(2, size * 0.025);
+  ctx.beginPath();
+  ctx.arc(0, size * 0.02, size * 0.34, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Metallic silver curved visor/horns crescent
+  const grad = ctx.createLinearGradient(-size * 0.65, -size * 0.6, size * 0.65, size * 0.4);
+  grad.addColorStop(0, "#e5ebf2");
+  grad.addColorStop(0.5, "#8b95a5");
+  grad.addColorStop(1, "#cfd6e0");
+  ctx.fillStyle = grad;
+  ctx.strokeStyle = "rgba(255,255,255,0.65)";
+  ctx.lineWidth = 1.2;
+
+  ctx.beginPath();
+  ctx.moveTo(-size * 0.42, -size * 0.38);
+  ctx.quadraticCurveTo(-size * 0.65, -size * 0.12, -size * 0.48, size * 0.22);
+  ctx.quadraticCurveTo(-size * 0.30, -size * 0.05, 0, -size * 0.10);
+  ctx.quadraticCurveTo(size * 0.30, -size * 0.05, size * 0.48, size * 0.22);
+  ctx.quadraticCurveTo(size * 0.65, -size * 0.12, size * 0.42, -size * 0.38);
+  ctx.quadraticCurveTo(size * 0.25, -size * 0.22, 0, -size * 0.22);
+  ctx.quadraticCurveTo(-size * 0.25, -size * 0.22, -size * 0.42, -size * 0.38);
+  ctx.closePath();
+  ctx.globalAlpha = 0.86;
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function updateSegmentationCutout(now) {
+  segReady = false;
+  if (!segTracker || !boxes.some(b => THEMES[b.themeIdx].id === "steve-lacy")) return;
+  try {
+    const res = segTracker.segmentForVideo(video, now);
+    const masks = res.confidenceMasks;
+    if (!masks || !masks.length) return;
+    const mask = masks[0];
+    const mw = mask.width;
+    const mh = mask.height;
+    const data = mask.getAsFloat32Array();
+    if (segMaskCanvas.width !== mw || segMaskCanvas.height !== mh) {
+      segMaskCanvas.width = mw;
+      segMaskCanvas.height = mh;
+      segImgData = segMaskCtx.createImageData(mw, mh);
+    }
+    const px = segImgData.data;
+    for (let i = 0; i < data.length; i++) {
+      const a = Math.max(0, Math.min(255, Math.round((data[i] - 0.32) * 3.1 * 255)));
+      const j = i * 4;
+      px[j] = 255;
+      px[j + 1] = 255;
+      px[j + 2] = 255;
+      px[j + 3] = a;
+    }
+    segMaskCtx.putImageData(segImgData, 0, 0);
+
+    const pw = cutoutCanvas.width;
+    const ph = cutoutCanvas.height;
+    cutoutCtx.clearRect(0, 0, pw, ph);
+    // Draw mirrored mask matching rawCamCanvas
+    const { sx, sy, sw, sh } = getCoverRect(mw, mh, pw, ph);
+    cutoutCtx.save();
+    cutoutCtx.translate(pw, 0);
+    cutoutCtx.scale(-1, 1);
+    cutoutCtx.drawImage(segMaskCanvas, sx, sy, sw, sh, 0, 0, pw, ph);
+    cutoutCtx.restore();
+    cutoutCtx.globalCompositeOperation = "source-in";
+    cutoutCtx.drawImage(rawCamCanvas, 0, 0, pw, ph);
+    cutoutCtx.globalCompositeOperation = "source-over";
+    segReady = true;
+  } catch (_) {
+    segReady = false;
+  }
+}
+
+// Gesture state: Open both hands (thumb + index apart) to resize; touch thumb+index on BOTH hands to capture!
+let wasBothOpen = false;
+let pinchHoldStart = 0;
+let pinchLocked = false;
+let frozenRect = null;
+const PINCH_CLOSE_RATIO = 0.34; // skin-to-skin thumb-index touch / palm size (works reliably on webcams)
+const PINCH_OPEN_RATIO = 0.48;  // clearly open L-shape to arm capture & resize box
+const PINCH_HOLD_MS = 60;       // ~2 frames anti-jitter so quick taps always register
+
+function getPinchRatio(lms) {
+  if (!lms || lms.length < 10) return 1;
+  const thumbIdx = Math.hypot(lms[4].x - lms[8].x, lms[4].y - lms[8].y);
+  const palmSize = Math.max(0.03, Math.hypot(lms[0].x - lms[9].x, lms[0].y - lms[9].y));
+  return thumbIdx / palmSize;
+}
+
+function updateHandsGesture(now) {
+  if (mouseDragStart) return; // mouse drag takes precedence
+  if (latestHands.length >= 2) {
+    const h1 = latestHands[0];
+    const h2 = latestHands[1];
+    const r1 = getPinchRatio(h1);
+    const r2 = getPinchRatio(h2);
+
+    const p1 = mapCamNormToView((h1[4].x + h1[8].x) * 0.5, (h1[4].y + h1[8].y) * 0.5);
+    const p2 = mapCamNormToView((h2[4].x + h2[8].x) * 0.5, (h2[4].y + h2[8].y) * 0.5);
+    const liveRect = {
+      x: Math.min(p1.x, p2.x),
+      y: Math.min(p1.y, p2.y),
+      w: Math.max(0.03, Math.abs(p2.x - p1.x)),
+      h: Math.max(0.03, Math.abs(p2.y - p1.y))
+    };
+
+    const bothOpen = r1 > PINCH_OPEN_RATIO && r2 > PINCH_OPEN_RATIO;
+    const bothTouching = r1 < PINCH_CLOSE_RATIO && r2 < PINCH_CLOSE_RATIO;
+
+    if (bothOpen) {
+      // Hands clearly open: freely resize the green frame, NEVER auto-stamp
+      wasBothOpen = true;
+      pinchLocked = false;
+      pinchHoldStart = 0;
+      frozenRect = null;
+      activeBox = liveRect;
+      setStatus(`Resizing box (${THEMES[nextThemeIdx].name}) — touch thumb & index on both hands to capture`, "ok");
+    } else if (bothTouching && wasBothOpen && !pinchLocked) {
+      // Lock box at the exact size you stretched before pinching
+      activeBox = frozenRect || liveRect;
+      if (!pinchHoldStart) pinchHoldStart = now;
+      if (now - pinchHoldStart >= PINCH_HOLD_MS) {
+        stampActiveBox();
+        pinchLocked = true;
+        wasBothOpen = false;
+        pinchHoldStart = 0;
+        frozenRect = null;
+      }
+    } else {
+      // Transition zone: freeze size once either hand starts closing after being open
+      pinchHoldStart = 0;
+      if (wasBothOpen && !pinchLocked && (r1 < 0.42 || r2 < 0.42)) {
+        if (!frozenRect) frozenRect = activeBox || liveRect;
+        activeBox = frozenRect;
+      } else if (!pinchLocked) {
+        activeBox = liveRect;
+      }
+    }
+  } else {
+    activeBox = null;
+    wasBothOpen = false;
+    pinchHoldStart = 0;
+    pinchLocked = false;
+    frozenRect = null;
+  }
+}
+
+function drawHandCornerGuides() {
+  if (latestHands.length < 1 || mouseDragStart) return;
+  for (const h of latestHands.slice(0, 2)) {
+    const thumb = mapCamNormToView(h[4].x, h[4].y);
+    const index = mapCamNormToView(h[8].x, h[8].y);
+    const touching = getPinchRatio(h) < PINCH_CLOSE_RATIO;
+    const tx = thumb.x * W, ty = thumb.y * H;
+    const ix = index.x * W, iy = index.y * H;
+
+    ctx.save();
+    ctx.strokeStyle = touching ? "#ffffff" : "rgba(82, 255, 82, 0.7)";
+    ctx.lineWidth = touching ? 2.5 : 1.5;
+    ctx.setLineDash(touching ? [] : [4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(tx, ty);
+    ctx.lineTo(ix, iy);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    for (const [px, py] of [[tx, ty], [ix, iy]]) {
+      ctx.fillStyle = touching ? "#ffffff" : "#52ff52";
+      ctx.beginPath();
+      ctx.arc(px, py, touching ? 6 : 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
+function renderLoop() {
+  requestAnimationFrame(renderLoop);
+  if (!cameraRunning || video.readyState < 2) return;
+
+  const now = performance.now();
+  grainOffset = (grainOffset + 4099) & 65535;
+
+  // Draw mirrored webcam frame to rawCamCanvas & main stage
+  const vw = video.videoWidth;
+  const vh = video.videoHeight;
+  const { sx, sy, sw, sh } = getCoverRect(vw, vh, W, H);
+
+  if (video.currentTime !== lastVideoTime) {
+    lastVideoTime = video.currentTime;
+    const pw = rawCamCanvas.width;
+    const ph = rawCamCanvas.height;
+    const pr = getCoverRect(vw, vh, pw, ph);
+    rawCamCtx.save();
+    rawCamCtx.translate(pw, 0);
+    rawCamCtx.scale(-1, 1);
+    rawCamCtx.drawImage(video, pr.sx, pr.sy, pr.sw, pr.sh, 0, 0, pw, ph);
+    rawCamCtx.restore();
+
+    if (handTracker) {
+      const hr = handTracker.detectForVideo(video, now);
+      latestHands = hr.landmarks || [];
+    }
+    if (faceTracker && boxes.some(b => THEMES[b.themeIdx].id === "steve-lacy")) {
+      const fr = faceTracker.detectForVideo(video, now);
+      latestFace = fr.faceLandmarks && fr.faceLandmarks[0] || null;
+    }
+    updateSegmentationCutout(now);
+    updateHandsGesture(now);
+  }
+
+  // 1. Live background webcam feed
+  ctx.save();
+  ctx.translate(W, 0);
+  ctx.scale(-1, 1);
+  ctx.drawImage(video, sx, sy, sw, sh, 0, 0, W, H);
+  ctx.restore();
+
+  // 2. Render every locked album-cover box in order (multi-layer live collage!)
+  for (const box of boxes) {
+    drawFilteredBox(box);
+  }
+
+  // 3. Draw live neon-green bounding box between both hands or mouse drag
+  if (!pinchLocked && activeBox && activeBox.w > 0.01 && activeBox.h > 0.01) {
+    const bx = activeBox.x * W;
+    const by = activeBox.y * H;
+    const bw = activeBox.w * W;
+    const bh = activeBox.h * H;
+
+    ctx.strokeStyle = "#52ff52";
+    ctx.lineWidth = 2.2;
+    ctx.strokeRect(bx, by, bw, bh);
+
+    // Subtle label showing next theme
+    const label = THEMES[nextThemeIdx].name.toUpperCase();
+    ctx.font = '700 10px "Inter", sans-serif';
+    const tw = ctx.measureText(label).width + 12;
+    ctx.fillStyle = "rgba(8, 12, 8, 0.85)";
+    ctx.fillRect(bx, Math.max(0, by - 20), tw, 18);
+    ctx.fillStyle = "#52ff52";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(label, bx + 6, Math.max(9, by - 11));
+
+    // Pinch lock progress bar
+    if (pinchHoldStart > 0 && !pinchLocked) {
+      const pct = Math.min(1, (now - pinchHoldStart) / PINCH_HOLD_MS);
+      ctx.fillStyle = "#52ff52";
+      ctx.fillRect(bx, by + bh - 4, bw * pct, 4);
+    }
+  }
+
+  // 4. Visual corner dots/pinch indicators on thumb & index tips
+  drawHandCornerGuides();
+}
+
+async function initTrackers() {
+  setStatus("Loading MediaPipe hand & vision models…");
+  const mp = await import(MP_URL);
+  const files = await mp.FilesetResolver.forVisionTasks(MP_WASM);
+
+  const mkHand = d => mp.HandLandmarker.createFromOptions(files, {
+    baseOptions: { modelAssetPath: HAND_MODEL, delegate: d },
+    runningMode: "VIDEO",
+    numHands: 2
+  });
+  const mkFace = d => mp.FaceLandmarker.createFromOptions(files, {
+    baseOptions: { modelAssetPath: FACE_MODEL, delegate: d },
+    runningMode: "VIDEO",
+    numFaces: 1
+  });
+  const mkSeg = d => mp.ImageSegmenter.createFromOptions(files, {
+    baseOptions: { modelAssetPath: SEG_MODEL, delegate: d },
+    runningMode: "VIDEO",
+    outputCategoryMask: false,
+    outputConfidenceMasks: true
+  });
+
+  try { handTracker = await mkHand("GPU"); } catch (_) { handTracker = await mkHand("CPU"); }
+  try { faceTracker = await mkFace("GPU"); } catch (_) { faceTracker = await mkFace("CPU").catch(() => null); }
+  try { segTracker = await mkSeg("GPU"); } catch (_) { segTracker = await mkSeg("CPU").catch(() => null); }
+
+  setStatus("Ready — raise both hands or drag mouse", "ok");
+}
+
+$("start-btn").onclick = async () => {
+  $("start-btn").disabled = true;
+  setStatus("Requesting camera access…");
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } },
+      audio: false
+    });
+    video.srcObject = stream;
+    await video.play();
+    cameraRunning = true;
+    $("intro").hidden = true;
+    renderLoop();
+    await initTrackers();
+  } catch (err) {
+    $("start-btn").disabled = false;
+    setStatus("Camera blocked or failed: " + err.message, "bad");
+  }
+};
+
+// Recording + Save Location Picker
+let rec = null, recChunks = [], recTimer = null, recStart = 0, recStream = null, pendingVideo = null;
+const recBtn = $("rec-btn"), recLabel = $("rec-label"), recTime = $("rec-time"), saveBtn = $("save-btn");
+
+function fmtTime(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+}
+function pickMime() {
+  if (typeof MediaRecorder === "undefined") return "";
+  for (const t of ["video/mp4;codecs=avc1.42E01E", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"]) {
+    if (MediaRecorder.isTypeSupported(t)) return t;
+  }
+  return "";
+}
+async function saveVideo(auto = false) {
+  if (!pendingVideo) return;
+  const { blob, ext, mime, filename } = pendingVideo;
+  if (typeof window.showSaveFilePicker === "function") {
+    try {
+      const h = await window.showSaveFilePicker({
+        suggestedName: filename,
+        types: [{ description: ext.toUpperCase() + " Video", accept: { [mime.split(";")[0] || "video/" + ext]: ["." + ext] } }]
+      });
+      const w = await h.createWritable();
+      await w.write(blob);
+      await w.close();
+      pendingVideo = null;
+      saveBtn.hidden = true;
+      setStatus("Saved as " + h.name, "ok");
+      return;
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+      if (auto) return;
+    }
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  pendingVideo = null;
+  saveBtn.hidden = true;
+  setStatus("Downloaded " + filename, "ok");
+}
+saveBtn.onclick = () => saveVideo(false);
+
+recBtn.onclick = () => {
+  if (rec) {
+    clearInterval(recTimer);
+    recBtn.classList.remove("recording");
+    recLabel.textContent = "Record";
+    recTime.hidden = true;
+    const active = rec;
+    rec = null;
+    if (active.state !== "inactive") active.stop();
+    return;
+  }
+  if (!cameraRunning || typeof MediaRecorder === "undefined") {
+    setStatus("Start camera before recording", "bad");
+    return;
+  }
+  pendingVideo = null;
+  saveBtn.hidden = true;
+  recChunks = [];
+  const mime = pickMime();
+  recStream = canvas.captureStream(30);
+  rec = mime ? new MediaRecorder(recStream, { mimeType: mime, videoBitsPerSecond: 6000000 }) : new MediaRecorder(recStream);
+  rec.ondataavailable = e => { if (e.data && e.data.size > 0) recChunks.push(e.data); };
+  rec.onstop = () => {
+    if (recStream) { recStream.getTracks().forEach(t => t.stop()); recStream = null; }
+    const outMime = recChunks[0]?.type || mime || "video/webm";
+    const ext = outMime.includes("mp4") ? "mp4" : "webm";
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+    const filename = "albumbox-" + stamp + "." + ext;
+    pendingVideo = { blob: new Blob(recChunks, { type: outMime }), ext, mime: outMime, filename };
+    saveBtn.textContent = "Save " + ext.toUpperCase() + "…";
+    saveBtn.hidden = false;
+    setStatus("Recording ready — choose save location", "ok");
+    if (typeof window.showSaveFilePicker === "function") saveVideo(true);
+  };
+  rec.start(250);
+  recStart = performance.now();
+  recBtn.classList.add("recording");
+  recLabel.textContent = "Stop";
+  recTime.textContent = "00:00";
+  recTime.hidden = false;
+  recTimer = setInterval(() => { recTime.textContent = fmtTime(performance.now() - recStart); }, 250);
+  setStatus("Recording canvas…", "ok");
+};
+</script>
+<script src="/ga-config.js" defer></script>
+<script src="/analytics.js" defer></script>
+</body>
+</html>

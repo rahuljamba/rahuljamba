@@ -21,6 +21,10 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://rahuljamba.vercel.app/facescan</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://rahuljamba.vercel.app/project.html?id=iot-enterprise-logistics</loc>
     <priority>0.7</priority>
   </url>

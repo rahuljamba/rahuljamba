@@ -1,0 +1,977 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>FaceScan — Rahul Jamba | Real-Time 3D Particle Face Calibration</title>
+<meta name="description" content="TouchDesigner-inspired real-time 3D face calibration and glowing holographic particle digital twin powered by MediaPipe &amp; Three.js. Runs 100% locally in your browser." />
+<meta name="keywords" content="FaceScan, 3D Face Calibration, Holographic Particle Face, TouchDesigner Web, MediaPipe FaceLandmarker, Three.js, WebGL, Computer Vision, Rahul Jamba" />
+<meta name="author" content="Rahul Jamba" />
+<meta name="robots" content="index, follow" />
+<meta name="theme-color" content="#05060a" />
+<link rel="canonical" href="https://rahuljamba.vercel.app/facescan" />
+<meta property="og:site_name" content="Rahul Jamba Portfolio" />
+<meta property="og:title" content="FaceScan — Rahul Jamba | Real-Time 3D Particle Face Calibration" />
+<meta property="og:description" content="Calibrate your face in 5 seconds to generate a live glowing 3D holographic particle digital twin in your browser. Zero server uploads." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://rahuljamba.vercel.app/facescan" />
+<meta property="og:image" content="https://rahuljamba.vercel.app/assets/profile/rahul-jamba.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="FaceScan — Rahul Jamba | Real-Time 3D Particle Face Calibration" />
+<meta name="twitter:description" content="Real-time 5-second face calibration and holographic particle digital twin running locally in your browser." />
+<meta name="twitter:image" content="https://rahuljamba.vercel.app/assets/profile/rahul-jamba.jpg" />
+<link rel="icon" href="/assets/favicon.ico" sizes="any" />
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #05060a;
+    --panel: rgba(10, 12, 20, 0.88);
+    --line: rgba(255, 255, 255, 0.14);
+    --fg: #f3f6fc;
+    --muted: #94a3b8;
+    --cyan: #38e8ff;
+    --green: #39ff14;
+    --amber: #facc15;
+    --bad: #ff5d73;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--fg);
+    font: 13px/1.4 "Inter", system-ui, -apple-system, sans-serif;
+    user-select: none;
+  }
+  #video { display: none; }
+
+  /* Full Split-Screen Stage */
+  .split {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    background: #05060a;
+  }
+  .pane {
+    position: relative;
+    overflow: hidden;
+    background: #05060a;
+  }
+  .pane-right {
+    border-left: 1px solid rgba(255, 255, 255, 0.12);
+    background: #0a0c12;
+  }
+  .pane canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Subtle Pane Badges */
+  .pane-badge {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 12;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    font: 600 11px/1 "JetBrains Mono", monospace;
+    letter-spacing: 0.04em;
+    color: var(--fg);
+    backdrop-filter: blur(10px);
+  }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #64748b;
+  }
+  .dot.ok { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .dot.cal { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+  .dot.bad { background: var(--bad); box-shadow: 0 0 8px var(--bad); }
+
+  /* Calibration Banner inside Right Pane (matching video) */
+  #cal-banner {
+    position: absolute;
+    top: 54px;
+    left: 14px;
+    right: 14px;
+    z-index: 15;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(12, 14, 18, 0.9);
+    border: 1px solid rgba(250, 204, 21, 0.55);
+    backdrop-filter: blur(8px);
+  }
+  #cal-banner[hidden] { display: none; }
+  .cal-text {
+    font: 600 12px/1.3 "JetBrains Mono", monospace;
+    color: var(--amber);
+    margin-bottom: 7px;
+  }
+  .cal-track {
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+  }
+  .cal-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #facc15, #38e8ff, #c084fc);
+    transition: width 0.12s linear;
+  }
+
+  /* Telemetry readout bottom-left of right pane */
+  #telemetry {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 12;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    font: 500 11px/1 "JetBrains Mono", monospace;
+    color: var(--cyan);
+  }
+
+  /* Intro Overlay */
+  #intro {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    text-align: center;
+    padding: 24px;
+    background: radial-gradient(circle at 50% 42%, rgba(28, 38, 72, 0.92), rgba(5, 6, 10, 0.98));
+  }
+  #intro[hidden] { display: none; }
+  .brand {
+    margin: 0;
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  .brand span {
+    background: linear-gradient(90deg, #38e8ff, #818cf8, #e879f9);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  #intro p {
+    margin: 0;
+    max-width: 52ch;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .cta {
+    margin-top: 6px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: #041016;
+    background: linear-gradient(90deg, #38e8ff, #7dd3fc);
+    border: 0;
+    border-radius: 999px;
+    padding: 13px 28px;
+    cursor: pointer;
+    box-shadow: 0 10px 30px rgba(56, 232, 255, 0.28);
+    transition: transform .15s, opacity .15s;
+  }
+  .cta:hover { transform: translateY(-1px); }
+  .cta:disabled { opacity: 0.6; cursor: default; transform: none; }
+
+  /* Bottom Floating Controls */
+  .dock {
+    position: fixed;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 30;
+    max-width: calc(100vw - 24px);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 18px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6);
+  }
+  .sep { width: 1px; height: 22px; background: var(--line); }
+  .btn {
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--fg);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 7px 13px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: all .15s ease;
+  }
+  .btn:hover { border-color: rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.12); }
+  .btn.primary {
+    background: linear-gradient(90deg, #facc15, #f59e0b);
+    border-color: #facc15;
+    color: #161002;
+  }
+  .btn.save-btn {
+    background: var(--cyan);
+    border-color: var(--cyan);
+    color: #041016;
+  }
+  .btn.pal i { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+  .btn.pal.active { border-color: var(--cyan); background: rgba(56, 232, 255, 0.16); }
+  .btn.recording { border-color: var(--bad); background: rgba(255, 93, 115, 0.22); color: #ffd0d7; }
+  .rdot { width: 8px; height: 8px; border-radius: 50%; background: var(--bad); }
+  .btn.recording .rdot { animation: blink 1s infinite; }
+  .timer { font: 600 11px/1 "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  @media (max-width: 780px) {
+    .split { grid-template-columns: 1fr; grid-template-rows: 1.25fr 1fr; }
+    .pane-right { border-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+    .sep { display: none; }
+    .dock { width: calc(100vw - 16px); gap: 6px; padding: 7px; }
+    .btn { padding: 6px 10px; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+
+<video id="video" playsinline muted autoplay></video>
+
+<main class="split">
+  <section class="pane pane-left">
+    <canvas id="gl-canvas"></canvas>
+    <div class="pane-badge">
+      <span class="dot" id="twin-dot"></span>
+      <span id="twin-status">3D HOLOGRAPHIC TWIN</span>
+    </div>
+  </section>
+
+  <section class="pane pane-right">
+    <canvas id="cam-canvas"></canvas>
+    <div class="pane-badge">
+      <span class="dot" id="cam-dot"></span>
+      <span id="cam-status">CAMERA IDLE</span>
+    </div>
+    <div id="telemetry">0 fps</div>
+    <div id="cal-banner" hidden>
+      <div class="cal-text" id="cal-text">calibration 1/10 — slowly turn your head</div>
+      <div class="cal-track"><div class="cal-fill" id="cal-fill"></div></div>
+    </div>
+  </section>
+</main>
+
+<div id="intro">
+  <h1 class="brand">Face<span>Scan</span></h1>
+  <p>
+    Real-time <strong>5-second face calibration</strong> &amp; glowing <strong>3D holographic particle digital twin</strong>.
+    Left panel renders your live expression-synced particle head; right panel tracks neon-green face contours. 100% local in your browser.
+  </p>
+  <button class="cta" id="start-btn" type="button">Start Camera</button>
+</div>
+
+<div class="dock" role="toolbar" aria-label="FaceScan Controls">
+  <button class="btn primary" id="cal-btn" type="button" title="Run 5-second face calibration (C)">Calibrate (5s)</button>
+  <div class="sep"></div>
+  <button class="btn pal active" data-pal="0" type="button"><i style="background:#38e8ff"></i>Holo</button>
+  <button class="btn pal" data-pal="1" type="button"><i style="background:#e879f9"></i>Violet</button>
+  <button class="btn pal" data-pal="2" type="button"><i style="background:#39ff14"></i>Matrix</button>
+  <button class="btn pal" data-pal="3" type="button"><i style="background:#fbbf24"></i>Solar</button>
+  <div class="sep"></div>
+  <button class="btn" id="rec-btn" type="button">
+    <span class="rdot"></span>
+    <span id="rec-label">Record</span>
+    <span class="timer" id="rec-time" hidden>00:00</span>
+  </button>
+  <button class="btn save-btn" id="save-btn" type="button" hidden>Save Video…</button>
+</div>
+
+<script type="module">
+const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+const MP_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+const MP_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
+const FACE_MODEL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+
+const PALETTES = [
+  { name: "Holo",   core: [0.22, 0.91, 1.00], rim: [0.58, 0.32, 1.00], vortex: [0.92, 0.28, 0.92] },
+  { name: "Violet", core: [0.91, 0.48, 0.98], rim: [0.28, 0.45, 1.00], vortex: [0.22, 0.91, 1.00] },
+  { name: "Matrix", core: [0.25, 1.00, 0.35], rim: [0.05, 0.65, 0.35], vortex: [0.65, 1.00, 0.65] },
+  { name: "Solar",  core: [1.00, 0.80, 0.25], rim: [1.00, 0.28, 0.16], vortex: [1.00, 0.55, 0.10] }
+];
+
+const $ = id => document.getElementById(id);
+const video = $("video");
+const glCanvas = $("gl-canvas");
+const camCanvas = $("cam-canvas");
+const camCtx = camCanvas.getContext("2d");
+
+let THREE = null, renderer = null, scene = null, camera = null;
+let particleSystem = null, particleMat = null, dustSystem = null;
+let faceTracker = null;
+let running = false;
+
+// Live tracked state
+const head = {
+  rx: 0, ry: 0, rz: 0,
+  jaw: 0, smile: 0, blinkL: 0, blinkR: 0, brow: 0,
+  found: false
+};
+let latestLms = null;
+let activePalette = 0;
+
+// Calibration state (5s, 10 steps)
+const CAL_DURATION_MS = 5000;
+let calActive = false;
+let calStart = 0;
+let calMix = 0; // 0 = formed holographic face, 1 = exploding purple vortex
+let calSamples = [];
+let calibratedWidthScale = 1.0;
+let calibratedHeightScale = 1.0;
+
+// FPS counter
+let frames = 0, fpsAt = performance.now();
+
+// Palette switching
+for (const btn of document.querySelectorAll("[data-pal]")) {
+  btn.onclick = () => {
+    activePalette = Number(btn.dataset.pal);
+    for (const b of document.querySelectorAll("[data-pal]")) b.classList.toggle("active", b === btn);
+    if (particleMat) {
+      const p = PALETTES[activePalette];
+      particleMat.uniforms.uCore.value.set(...p.core);
+      particleMat.uniforms.uRim.value.set(...p.rim);
+      particleMat.uniforms.uVortex.value.set(...p.vortex);
+    }
+  };
+}
+
+// Calibration trigger
+function startCalibration() {
+  if (!running || calActive) return;
+  calActive = true;
+  calStart = performance.now();
+  calSamples = [];
+  $("cal-banner").hidden = false;
+  $("twin-dot").className = "dot cal";
+  $("twin-status").textContent = "CALIBRATING 3D MESH…";
+}
+$("cal-btn").onclick = startCalibration;
+window.addEventListener("keydown", e => {
+  if (e.key === "c" || e.key === "C") startCalibration();
+});
+
+// Build high-density sculpted 3D holographic head + neck + shoulders particle bust
+function buildParticleHead() {
+  const COUNT = 15000;
+  const positions = new Float32Array(COUNT * 3);
+  const vortexDirs = new Float32Array(COUNT * 3);
+  const sizes = new Float32Array(COUNT);
+  const regions = new Float32Array(COUNT); // 0=face, 1=skull/hair, 2=eyes, 3=mouth, 4=neck/shoulders
+
+  for (let i = 0; i < COUNT; i++) {
+    let x = 0, y = 0, z = 0, region = 0, size = 1.8;
+
+    if (i < 10200) {
+      // Sculpted cranium + face surface (parametric ovoid with brow, cheekbones, nose, jaw & chin)
+      const u = Math.random();
+      const v = Math.random();
+      const theta = u * Math.PI * 2;
+      const phi = Math.acos(2 * v - 1);
+
+      let rx = 0.88, ry = 1.18, rz = 0.96;
+      const sx = Math.sin(phi) * Math.cos(theta);
+      const sy = Math.cos(phi);
+      const sz = Math.sin(phi) * Math.sin(theta);
+
+      // Taper jaw/chin cleanly
+      if (sy < 0) {
+        const jawT = Math.min(1, -sy);
+        rx *= (1.0 - 0.34 * jawT * jawT);
+        if (sz > 0) rz *= (1.0 - 0.14 * jawT);
+      }
+
+      x = sx * rx;
+      y = sy * ry;
+      z = sz * rz;
+
+      // Front facial sculpting (z > 0)
+      if (z > 0) {
+        // Nose bridge & tip
+        const noseDist = Math.abs(x) / 0.15;
+        if (y < 0.24 && y > -0.26 && noseDist < 1.2) {
+          const ny = 1 - Math.abs(y - (-0.12)) / 0.34;
+          if (ny > 0) z += Math.exp(-noseDist * noseDist * 1.6) * ny * 0.26;
+        }
+        // Subtle eye socket recesses
+        for (const ex of [-0.30, 0.30]) {
+          const ed = Math.hypot((x - ex) / 0.16, (y - 0.18) / 0.11);
+          if (ed < 1.2) z -= Math.exp(-ed * ed * 1.8) * 0.12;
+        }
+        // Cheekbones
+        for (const cx of [-0.46, 0.46]) {
+          const cd = Math.hypot((x - cx) / 0.24, (y + 0.06) / 0.18);
+          if (cd < 1.2) z += Math.exp(-cd * cd * 1.5) * 0.08;
+        }
+        // Brow ridge
+        const bd = Math.abs(y - 0.34) / 0.09;
+        if (bd < 1.4 && Math.abs(x) < 0.56) z += Math.exp(-bd * bd) * 0.07;
+
+        // Lips mound
+        const ld = Math.hypot(x / 0.25, (y + 0.42) / 0.1);
+        if (ld < 1.3) {
+          z += Math.exp(-ld * ld * 1.6) * 0.1;
+          region = 3.0;
+        }
+        size = 1.6 + Math.random() * 1.7;
+      } else {
+        region = 1.0;
+        size = 1.1 + Math.random() * 1.2;
+      }
+    } else if (i < 11000) {
+      // Bright glowing eyes (left & right)
+      const isRight = i % 2 === 0 ? 1 : -1;
+      const a = Math.random() * Math.PI * 2;
+      const rad = Math.sqrt(Math.random()) * 0.11;
+      x = isRight * 0.30 + Math.cos(a) * rad * 1.25;
+      y = 0.18 + Math.sin(a) * rad * 0.72;
+      z = 0.87 + (1 - rad / 0.11) * 0.05;
+      region = 2.0;
+      size = 2.4 + Math.random() * 1.6;
+    } else if (i < 11650) {
+      // Crisp glowing lips outline (animates live with jawOpen!)
+      const t = Math.random() * Math.PI * 2;
+      const lipW = 0.26;
+      const lipH = 0.065;
+      x = Math.cos(t) * lipW;
+      y = -0.43 + Math.sin(t) * lipH;
+      z = 0.90 + Math.cos(t * 2) * 0.03;
+      region = 3.0;
+      size = 2.1 + Math.random() * 1.2;
+    } else if (i < 12100) {
+      // Ears
+      const side = i % 2 === 0 ? 1 : -1;
+      const a = Math.random() * Math.PI * 2;
+      x = side * (0.88 + Math.cos(a) * 0.06);
+      y = 0.08 + Math.sin(a) * 0.22;
+      z = -0.05 + (Math.random() - 0.5) * 0.16;
+      region = 1.0;
+      size = 1.4;
+    } else {
+      // Neck & shoulders particle bust fading gently into space
+      const t = Math.random();
+      const ang = Math.random() * Math.PI * 2;
+      const yBust = -1.05 - t * 1.05;
+      const shoulderSpread = t < 0.36 ? 0.38 : 0.38 + Math.pow((t - 0.36) / 0.64, 0.8) * 1.65;
+      x = Math.cos(ang) * shoulderSpread * (0.85 + Math.random() * 0.22);
+      y = yBust;
+      z = Math.sin(ang) * (t < 0.36 ? 0.34 : 0.52) - 0.12;
+      region = 4.0;
+      size = (1 - t * 0.55) * (1.2 + Math.random() * 1.5);
+    }
+
+    positions[i * 3] = x;
+    positions[i * 3 + 1] = y;
+    positions[i * 3 + 2] = z;
+
+    // Swirl nebula displacement vectors for calibration burst
+    const va = Math.random() * Math.PI * 2;
+    const vr = 1.4 + Math.random() * 2.8;
+    vortexDirs[i * 3] = Math.cos(va) * vr;
+    vortexDirs[i * 3 + 1] = (Math.random() - 0.5) * 3.2;
+    vortexDirs[i * 3 + 2] = Math.sin(va) * vr;
+
+    sizes[i] = size;
+    regions[i] = region;
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute("aVortex", new THREE.BufferAttribute(vortexDirs, 3));
+  geo.setAttribute("aSize", new THREE.BufferAttribute(sizes, 1));
+  geo.setAttribute("aRegion", new THREE.BufferAttribute(regions, 1));
+
+  const p = PALETTES[activePalette];
+  particleMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    uniforms: {
+      uTime: { value: 0 },
+      uCalMix: { value: 0 },
+      uJaw: { value: 0 },
+      uSmile: { value: 0 },
+      uBlinkL: { value: 0 },
+      uBlinkR: { value: 0 },
+      uBrow: { value: 0 },
+      uScale: { value: new THREE.Vector3(1, 1, 1) },
+      uCore: { value: new THREE.Vector3(...p.core) },
+      uRim: { value: new THREE.Vector3(...p.rim) },
+      uVortex: { value: new THREE.Vector3(...p.vortex) }
+    },
+    vertexShader: `
+      attribute vec3 aVortex;
+      attribute float aSize;
+      attribute float aRegion;
+      uniform float uTime;
+      uniform float uCalMix;
+      uniform float uJaw;
+      uniform float uSmile;
+      uniform float uBlinkL;
+      uniform float uBlinkR;
+      uniform float uBrow;
+      uniform vec3 uScale;
+      varying vec3 vColor;
+      varying float vAlpha;
+
+      void main() {
+        vec3 pos = position * uScale;
+
+        // Live facial expressions mirrored on sculpted 3D particle head
+        if (pos.z > 0.2 && pos.y < -0.25 && pos.y > -1.05 && abs(pos.x) < 0.55) {
+          float jawInfluence = smoothstep(-0.22, -0.58, pos.y) * smoothstep(0.6, 0.1, abs(pos.x));
+          if (pos.y < -0.43) pos.y -= uJaw * 0.28 * jawInfluence;
+          // Smile lift at mouth corners
+          float corner = smoothstep(0.08, 0.3, abs(pos.x)) * smoothstep(-0.65, -0.35, pos.y);
+          pos.y += uSmile * 0.08 * corner;
+        }
+        // Blink eyes
+        if (aRegion > 1.8 && aRegion < 2.2) {
+          float blink = pos.x < 0.0 ? uBlinkL : uBlinkR;
+          pos.y = mix(pos.y, 0.18, blink * 0.85);
+        }
+        // Brow raise
+        if (pos.z > 0.25 && pos.y > 0.26 && pos.y < 0.56 && abs(pos.x) < 0.55) {
+          pos.y += uBrow * 0.08;
+        }
+
+        // Calibration cosmic vortex swirl
+        float angle = uCalMix * (uTime * 2.8 + length(aVortex) * 1.6);
+        mat2 rot = mat2(cos(angle), -sin(angle), sin(angle), cos(angle));
+        vec3 swirled = aVortex;
+        swirled.xz = rot * swirled.xz;
+        pos = mix(pos, swirled, uCalMix);
+
+        vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = aSize * (1.0 + uCalMix * 0.4) * (10.5 / max(1.0, -mv.z));
+
+        // Holographic cyan core -> violet rim gradient + purple vortex tint during calibration
+        float rimFactor = clamp(1.0 - max(0.0, normalize(pos).z), 0.0, 1.0);
+        vec3 baseCol = mix(uCore, uRim, pow(rimFactor, 1.15));
+        if (aRegion > 1.8 && aRegion < 2.2) baseCol = mix(baseCol, vec3(1.0), 0.65);
+        if (aRegion > 2.8 && aRegion < 3.2) baseCol = mix(baseCol, vec3(0.95, 0.98, 1.0), 0.4);
+        vColor = mix(baseCol, mix(uVortex, uRim, 0.35), uCalMix);
+
+        float shoulderFade = aRegion > 3.5 ? smoothstep(-2.1, -1.0, position.y) : 1.0;
+        float twinkle = 0.84 + 0.16 * sin(uTime * 3.0 + position.x * 12.0 + position.y * 9.0);
+        vAlpha = shoulderFade * twinkle * (aRegion > 0.8 && aRegion < 1.2 ? 0.32 : 0.78);
+      }
+    `,
+    fragmentShader: `
+      varying vec3 vColor;
+      varying float vAlpha;
+      void main() {
+        float d = length(gl_PointCoord - 0.5);
+        if (d > 0.5) discard;
+        float glow = pow(1.0 - d * 2.0, 2.2);
+        gl_FragColor = vec4(vColor, glow * vAlpha);
+      }
+    `
+  });
+
+  particleSystem = new THREE.Points(geo, particleMat);
+  scene.add(particleSystem);
+
+  // Ambient cosmic dust nebula behind the head
+  const DUST = 900;
+  const dPos = new Float32Array(DUST * 3);
+  for (let i = 0; i < DUST; i++) {
+    dPos[i * 3] = (Math.random() - 0.5) * 9.5;
+    dPos[i * 3 + 1] = (Math.random() - 0.5) * 6.5;
+    dPos[i * 3 + 2] = -1.5 - Math.random() * 4.0;
+  }
+  const dGeo = new THREE.BufferGeometry();
+  dGeo.setAttribute("position", new THREE.BufferAttribute(dPos, 3));
+  const dMat = new THREE.PointsMaterial({ color: 0x67e8f9, size: 0.025, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false });
+  dustSystem = new THREE.Points(dGeo, dMat);
+  scene.add(dustSystem);
+}
+
+function initThree() {
+  renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, alpha: false, preserveDrawingBuffer: true });
+  renderer.setClearColor(0x05060a, 1);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+  camera.position.set(0, -0.18, 4.35);
+  buildParticleHead();
+  resize();
+}
+
+function resize() {
+  const lp = glCanvas.parentElement.getBoundingClientRect();
+  const rp = camCanvas.parentElement.getBoundingClientRect();
+  if (renderer && lp.width > 0 && lp.height > 0) {
+    renderer.setSize(lp.width, lp.height, false);
+    camera.aspect = lp.width / lp.height;
+    camera.updateProjectionMatrix();
+  }
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (rp.width > 0 && rp.height > 0) {
+    camCanvas.width = Math.round(rp.width * dpr);
+    camCanvas.height = Math.round(rp.height * dpr);
+    camCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+}
+window.addEventListener("resize", resize);
+
+// Concentric neon-green face wireframe mesh overlay on right webcam pane
+const OVAL_LOOP = [10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109,10];
+const LEFT_EYE = [33,7,163,144,145,153,154,155,133,173,157,158,159,160,161,246,33];
+const RIGHT_EYE = [362,382,381,380,374,373,390,249,263,466,388,387,386,385,384,398,362];
+const LIPS_OUTER = [61,146,91,181,84,17,314,405,321,375,291,409,270,269,267,0,37,39,40,185,61];
+const LIPS_INNER = [78,95,88,178,87,14,317,402,318,324,308,415,310,311,312,13,82,81,80,191,78];
+const NOSE_LINE = [168,6,197,195,5,4,1,19,94,2];
+const BROW_L = [70,63,105,66,107];
+const BROW_R = [300,293,334,296,336];
+
+function getCoverRect(vw, vh, tw, th) {
+  const va = vw / Math.max(1, vh), ta = tw / Math.max(1, th);
+  let sx = 0, sy = 0, sw = vw, sh = vh;
+  if (va > ta) { sw = vh * ta; sx = (vw - sw) / 2; }
+  else { sh = vw / ta; sy = (vh - sh) / 2; }
+  return { sx, sy, sw, sh };
+}
+
+function drawWebcamPane() {
+  const rw = camCanvas.parentElement.clientWidth;
+  const rh = camCanvas.parentElement.clientHeight;
+  if (rw < 2 || rh < 2 || video.readyState < 2) return;
+  const vw = video.videoWidth || 1280, vh = video.videoHeight || 720;
+  const { sx, sy, sw, sh } = getCoverRect(vw, vh, rw, rh);
+
+  camCtx.save();
+  camCtx.translate(rw, 0);
+  camCtx.scale(-1, 1);
+  camCtx.drawImage(video, sx, sy, sw, sh, 0, 0, rw, rh);
+  camCtx.restore();
+
+  if (!latestLms || calActive) return;
+
+  const mapPt = p => {
+    const px = ((p.x * vw - sx) / sw) * rw;
+    const py = ((p.y * vh - sy) / sh) * rh;
+    return [rw - px, py];
+  };
+
+  // Concentric neon-green rings matching the TouchDesigner face contour style
+  const nose = mapPt(latestLms[1]);
+  const drawLoop = (ids, color, width, scale = 1) => {
+    camCtx.strokeStyle = color;
+    camCtx.lineWidth = width;
+    camCtx.beginPath();
+    ids.forEach((id, idx) => {
+      const [x, y] = mapPt(latestLms[id]);
+      const sxp = nose[0] + (x - nose[0]) * scale;
+      const syp = nose[1] + (y - nose[1]) * scale;
+      idx === 0 ? camCtx.moveTo(sxp, syp) : camCtx.lineTo(sxp, syp);
+    });
+    camCtx.stroke();
+  };
+
+  camCtx.save();
+  camCtx.lineJoin = "round";
+  camCtx.lineCap = "round";
+  for (const sc of [1.0, 0.86, 0.72, 0.58]) {
+    drawLoop(OVAL_LOOP, `rgba(57, 255, 20, ${0.9 - (1 - sc) * 0.6})`, sc === 1 ? 1.8 : 1.15, sc);
+  }
+  drawLoop(LEFT_EYE, "#39ff14", 1.6);
+  drawLoop(RIGHT_EYE, "#39ff14", 1.6);
+  drawLoop(LIPS_OUTER, "#39ff14", 1.6);
+  drawLoop(LIPS_INNER, "rgba(57,255,20,0.7)", 1.1);
+  drawLoop(NOSE_LINE, "#39ff14", 1.4);
+  drawLoop(BROW_L, "#39ff14", 1.5);
+  drawLoop(BROW_R, "#39ff14", 1.5);
+  camCtx.restore();
+}
+
+let lastVidTime = -1;
+function renderLoop() {
+  requestAnimationFrame(renderLoop);
+  if (!running) return;
+  const now = performance.now();
+
+  if (video.readyState >= 2 && video.currentTime !== lastVidTime) {
+    lastVidTime = video.currentTime;
+    if (faceTracker) {
+      try {
+        const res = faceTracker.detectForVideo(video, now);
+        latestLms = res.faceLandmarks && res.faceLandmarks[0] || null;
+        if (latestLms) {
+          head.found = true;
+          const bs = res.faceBlendshapes && res.faceBlendshapes[0] ? res.faceBlendshapes[0].categories : [];
+          const getBS = name => {
+            const c = bs.find(x => x.categoryName === name);
+            return c ? c.score : 0;
+          };
+          head.jaw += (getBS("jawOpen") - head.jaw) * 0.45;
+          head.smile += (((getBS("mouthSmileLeft") + getBS("mouthSmileRight")) * 0.5) - head.smile) * 0.4;
+          head.blinkL += (getBS("eyeBlinkLeft") - head.blinkL) * 0.55;
+          head.blinkR += (getBS("eyeBlinkRight") - head.blinkR) * 0.55;
+          head.brow += (getBS("browInnerUp") - head.brow) * 0.4;
+
+          const mat = res.facialTransformationMatrixes && res.facialTransformationMatrixes[0];
+          if (mat && mat.data) {
+            const m = new THREE.Matrix4().fromArray(mat.data);
+            const e = new THREE.Euler().setFromRotationMatrix(m, "YXZ");
+            head.ry += (-e.y - head.ry) * 0.35;
+            head.rx += (e.x - head.rx) * 0.35;
+            head.rz += (-e.z - head.rz) * 0.35;
+          }
+
+          if (calActive) {
+            const fw = Math.hypot(latestLms[454].x - latestLms[234].x, latestLms[454].y - latestLms[234].y);
+            const fh = Math.hypot(latestLms[152].x - latestLms[10].x, latestLms[152].y - latestLms[10].y);
+            if (fw > 0.05 && fh > 0.05) calSamples.push(fw / fh);
+          }
+        } else {
+          head.found = false;
+        }
+      } catch (_) {}
+    }
+  }
+
+  // Calibration timeline (5s swirl -> smooth reveal!)
+  if (calActive) {
+    const elapsed = now - calStart;
+    const p = Math.min(1, elapsed / CAL_DURATION_MS);
+    const step = Math.min(10, Math.floor(p * 10) + 1);
+    $("cal-text").textContent = `calibration ${step}/10 — slowly turn your head`;
+    $("cal-fill").style.width = `${Math.round(p * 100)}%`;
+    const targetMix = p < 0.85 ? 1 : (1 - (p - 0.85) / 0.15);
+    calMix += (targetMix - calMix) * 0.12;
+
+    if (elapsed >= CAL_DURATION_MS) {
+      calActive = false;
+      $("cal-banner").hidden = true;
+      if (calSamples.length) {
+        const avgRatio = calSamples.reduce((a, b) => a + b, 0) / calSamples.length;
+        // Map user's natural face width/height ratio subtly onto the 3D digital twin
+        calibratedWidthScale = Math.max(0.84, Math.min(1.18, avgRatio / 0.78));
+        calibratedHeightScale = 1 / Math.max(0.92, Math.min(1.08, calibratedWidthScale));
+      }
+      $("twin-dot").className = "dot ok";
+      $("twin-status").textContent = "CALIBRATED · LIVE TWIN";
+    }
+  } else {
+    calMix += (0 - calMix) * 0.1;
+  }
+
+  // Update 3D particle head transforms & shader uniforms
+  if (particleSystem && particleMat) {
+    particleSystem.rotation.y = head.ry + Math.sin(now * 0.0007) * 0.04;
+    particleSystem.rotation.x = head.rx;
+    particleSystem.rotation.z = head.rz;
+
+    particleMat.uniforms.uTime.value = now * 0.001;
+    particleMat.uniforms.uCalMix.value = calMix;
+    particleMat.uniforms.uJaw.value = head.jaw;
+    particleMat.uniforms.uSmile.value = head.smile;
+    particleMat.uniforms.uBlinkL.value = head.blinkL;
+    particleMat.uniforms.uBlinkR.value = head.blinkR;
+    particleMat.uniforms.uBrow.value = head.brow;
+    particleMat.uniforms.uScale.value.set(calibratedWidthScale, calibratedHeightScale, 1.0);
+  }
+  if (dustSystem) dustSystem.rotation.y = now * 0.00008;
+
+  renderer.render(scene, camera);
+  drawWebcamPane();
+
+  // Composite recording frame if active
+  if (rec) drawRecordingComposite();
+
+  frames++;
+  if (now - fpsAt >= 1000) {
+    $("telemetry").textContent = `${Math.round((frames * 1000) / (now - fpsAt))} fps`;
+    frames = 0;
+    fpsAt = now;
+  }
+}
+
+$("start-btn").onclick = async () => {
+  $("start-btn").disabled = true;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } },
+      audio: false
+    });
+    video.srcObject = stream;
+    await video.play();
+    $("intro").hidden = true;
+    $("cam-dot").className = "dot ok";
+    $("cam-status").textContent = "LIVE INPUT · LOADING AI";
+
+    THREE = await import(THREE_URL);
+    initThree();
+    running = true;
+    renderLoop();
+
+    const mp = await import(MP_URL);
+    const files = await mp.FilesetResolver.forVisionTasks(MP_WASM);
+    const mk = d => mp.FaceLandmarker.createFromOptions(files, {
+      baseOptions: { modelAssetPath: FACE_MODEL, delegate: d },
+      runningMode: "VIDEO",
+      numFaces: 1,
+      outputFaceBlendshapes: true,
+      outputFacialTransformationMatrixes: true
+    });
+    try { faceTracker = await mk("GPU"); } catch (_) { faceTracker = await mk("CPU"); }
+
+    $("cam-status").textContent = "LIVE · FACE TRACKING";
+    $("twin-dot").className = "dot ok";
+    $("twin-status").textContent = "LIVE TWIN · PRESS CALIBRATE";
+  } catch (err) {
+    $("start-btn").disabled = false;
+    $("cam-dot").className = "dot bad";
+    $("cam-status").textContent = "ERROR: " + err.message;
+  }
+};
+
+// Full Split-Screen Video Recording + Save Location Picker
+const recCanvas = document.createElement("canvas");
+const recCtx = recCanvas.getContext("2d");
+let rec = null, recChunks = [], recTimer = null, recStart = 0, recStream = null, pendingVideo = null;
+const recBtn = $("rec-btn"), recLabel = $("rec-label"), recTime = $("rec-time"), saveBtn = $("save-btn");
+
+function drawRecordingComposite() {
+  const rw = recCanvas.width, rh = recCanvas.height;
+  const splitX = Math.round(rw * 0.59);
+  recCtx.fillStyle = "#05060a";
+  recCtx.fillRect(0, 0, rw, rh);
+  recCtx.drawImage(glCanvas, 0, 0, splitX, rh);
+  recCtx.drawImage(camCanvas, splitX, 0, rw - splitX, rh);
+  recCtx.fillStyle = "rgba(255,255,255,0.16)";
+  recCtx.fillRect(splitX, 0, 2, rh);
+}
+
+function fmtTime(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+}
+function pickMime() {
+  if (typeof MediaRecorder === "undefined") return "";
+  for (const t of ["video/mp4;codecs=avc1.42E01E", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"]) {
+    if (MediaRecorder.isTypeSupported(t)) return t;
+  }
+  return "";
+}
+async function saveVideo(auto = false) {
+  if (!pendingVideo) return;
+  const { blob, ext, mime, filename } = pendingVideo;
+  if (typeof window.showSaveFilePicker === "function") {
+    try {
+      const h = await window.showSaveFilePicker({
+        suggestedName: filename,
+        types: [{ description: ext.toUpperCase() + " Video", accept: { [mime.split(";")[0] || "video/" + ext]: ["." + ext] } }]
+      });
+      const w = await h.createWritable();
+      await w.write(blob);
+      await w.close();
+      pendingVideo = null;
+      saveBtn.hidden = true;
+      return;
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+      if (auto) return;
+    }
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  pendingVideo = null;
+  saveBtn.hidden = true;
+}
+saveBtn.onclick = () => saveVideo(false);
+
+recBtn.onclick = () => {
+  if (rec) {
+    clearInterval(recTimer);
+    recBtn.classList.remove("recording");
+    recLabel.textContent = "Record";
+    recTime.hidden = true;
+    const active = rec;
+    rec = null;
+    if (active.state !== "inactive") active.stop();
+    return;
+  }
+  if (!running || typeof MediaRecorder === "undefined") return;
+  recCanvas.width = 1280;
+  recCanvas.height = 720;
+  pendingVideo = null;
+  saveBtn.hidden = true;
+  recChunks = [];
+  const mime = pickMime();
+  recStream = recCanvas.captureStream(30);
+  rec = mime ? new MediaRecorder(recStream, { mimeType: mime, videoBitsPerSecond: 6000000 }) : new MediaRecorder(recStream);
+  rec.ondataavailable = e => { if (e.data && e.data.size > 0) recChunks.push(e.data); };
+  rec.onstop = () => {
+    if (recStream) { recStream.getTracks().forEach(t => t.stop()); recStream = null; }
+    const outMime = recChunks[0]?.type || mime || "video/webm";
+    const ext = outMime.includes("mp4") ? "mp4" : "webm";
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+    const filename = "facescan-" + stamp + "." + ext;
+    pendingVideo = { blob: new Blob(recChunks, { type: outMime }), ext, mime: outMime, filename };
+    saveBtn.textContent = "Save " + ext.toUpperCase() + "…";
+    saveBtn.hidden = false;
+    if (typeof window.showSaveFilePicker === "function") saveVideo(true);
+  };
+  rec.start(250);
+  recStart = performance.now();
+  recBtn.classList.add("recording");
+  recLabel.textContent = "Stop";
+  recTime.textContent = "00:00";
+  recTime.hidden = false;
+  recTimer = setInterval(() => { recTime.textContent = fmtTime(performance.now() - recStart); }, 250);
+};
+</script>
+<script src="/ga-config.js" defer></script>
+<script src="/analytics.js" defer></script>
+</body>
+</html>

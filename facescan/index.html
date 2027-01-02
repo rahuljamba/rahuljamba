@@ -325,10 +325,10 @@ const MP_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wa
 const FACE_MODEL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
 
 const PALETTES = [
-  { name: "Holo",   core: [0.22, 0.91, 1.00], rim: [0.58, 0.32, 1.00], vortex: [0.92, 0.28, 0.92] },
-  { name: "Violet", core: [0.91, 0.48, 0.98], rim: [0.28, 0.45, 1.00], vortex: [0.22, 0.91, 1.00] },
-  { name: "Matrix", core: [0.25, 1.00, 0.35], rim: [0.05, 0.65, 0.35], vortex: [0.65, 1.00, 0.65] },
-  { name: "Solar",  core: [1.00, 0.80, 0.25], rim: [1.00, 0.28, 0.16], vortex: [1.00, 0.55, 0.10] }
+  { name: "Holo",   core: [0.35, 0.78, 1.00], rim: [0.76, 0.34, 1.00], vortex: [0.95, 0.28, 0.92], glow: "rgba(138, 72, 255, 0.72)", glowInner: "rgba(80, 195, 255, 0.52)" },
+  { name: "Violet", core: [0.92, 0.52, 1.00], rim: [0.35, 0.45, 1.00], vortex: [0.22, 0.91, 1.00], glow: "rgba(210, 70, 255, 0.72)", glowInner: "rgba(130, 100, 255, 0.5)" },
+  { name: "Matrix", core: [0.28, 1.00, 0.42], rim: [0.04, 0.65, 0.35], vortex: [0.65, 1.00, 0.65], glow: "rgba(57, 255, 20, 0.52)",  glowInner: "rgba(30, 200, 110, 0.4)" },
+  { name: "Solar",  core: [1.00, 0.84, 0.30], rim: [1.00, 0.30, 0.16], vortex: [1.00, 0.55, 0.10], glow: "rgba(255, 120, 25, 0.62)", glowInner: "rgba(255, 210, 60, 0.46)" }
 ];
 
 const $ = id => document.getElementById(id);
@@ -338,6 +338,7 @@ const camCanvas = $("cam-canvas");
 const camCtx = camCanvas.getContext("2d");
 
 let THREE = null, renderer = null, scene = null, camera = null;
+let twinGroup = null, headMesh = null, headMeshMat = null, haloSprite = null;
 let particleSystem = null, particleMat = null, dustSystem = null;
 let faceTracker = null;
 let running = false;
@@ -364,15 +365,38 @@ let calibratedHeightScale = 1.0;
 let frames = 0, fpsAt = performance.now();
 
 // Palette switching
+function makeHaloTexture(innerColor, outerColor) {
+  const c = document.createElement("canvas");
+  c.width = 256; c.height = 256;
+  const g = c.getContext("2d");
+  const grad = g.createRadialGradient(128, 128, 10, 128, 128, 128);
+  grad.addColorStop(0.0, innerColor);
+  grad.addColorStop(0.45, outerColor);
+  grad.addColorStop(1.0, "rgba(0,0,0,0)");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 256, 256);
+  const tex = new THREE.CanvasTexture(c);
+  tex.needsUpdate = true;
+  return tex;
+}
+
 for (const btn of document.querySelectorAll("[data-pal]")) {
   btn.onclick = () => {
     activePalette = Number(btn.dataset.pal);
     for (const b of document.querySelectorAll("[data-pal]")) b.classList.toggle("active", b === btn);
+    const p = PALETTES[activePalette];
     if (particleMat) {
-      const p = PALETTES[activePalette];
       particleMat.uniforms.uCore.value.set(...p.core);
       particleMat.uniforms.uRim.value.set(...p.rim);
       particleMat.uniforms.uVortex.value.set(...p.vortex);
+    }
+    if (headMeshMat) {
+      headMeshMat.uniforms.uCore.value.set(...p.core);
+      headMeshMat.uniforms.uRim.value.set(...p.rim);
+    }
+    if (haloSprite && THREE) {
+      if (haloSprite.material.map) haloSprite.material.map.dispose();
+      haloSprite.material.map = makeHaloTexture(p.glowInner, p.glow);
     }
   };
 }
@@ -392,124 +416,203 @@ window.addEventListener("keydown", e => {
   if (e.key === "c" || e.key === "C") startCalibration();
 });
 
-// Build high-density sculpted 3D holographic head + neck + shoulders particle bust
+// Sculpted 3D human head point deformation shared by both holographic shell mesh and surface particles
+function sculptHeadVertex(sx, sy, sz) {
+  let rx = 0.88, ry = 1.18, rz = 0.96;
+  if (sy < 0) {
+    const jawT = Math.min(1, -sy);
+    rx *= (1.0 - 0.34 * jawT * jawT);
+    if (sz > 0) rz *= (1.0 - 0.14 * jawT);
+  }
+  let x = sx * rx;
+  let y = sy * ry;
+  let z = sz * rz;
+  let region = z > 0 ? 0.0 : 1.0;
+
+  if (z > 0) {
+    // Nose bridge & tip
+    const noseDist = Math.abs(x) / 0.15;
+    if (y < 0.28 && y > -0.26 && noseDist < 1.35) {
+      const ny = 1 - Math.abs(y - (-0.10)) / 0.38;
+      if (ny > 0) z += Math.exp(-noseDist * noseDist * 1.55) * ny * 0.29;
+    }
+    // Eye sockets
+    for (const ex of [-0.30, 0.30]) {
+      const ed = Math.hypot((x - ex) / 0.16, (y - 0.18) / 0.10);
+      if (ed < 1.3) z -= Math.exp(-ed * ed * 1.75) * 0.13;
+    }
+    // Cheekbones
+    for (const cx of [-0.46, 0.46]) {
+      const cd = Math.hypot((x - cx) / 0.25, (y + 0.06) / 0.19);
+      if (cd < 1.3) z += Math.exp(-cd * cd * 1.45) * 0.095;
+    }
+    // Brow ridge
+    const bd = Math.abs(y - 0.34) / 0.09;
+    if (bd < 1.5 && Math.abs(x) < 0.58) z += Math.exp(-bd * bd) * 0.075;
+    // Lips mound
+    const ld = Math.hypot(x / 0.26, (y + 0.42) / 0.10);
+    if (ld < 1.35) {
+      z += Math.exp(-ld * ld * 1.6) * 0.11;
+      region = 3.0;
+    }
+    // Chin projection
+    const chd = Math.hypot(x / 0.22, (y + 0.88) / 0.18);
+    if (chd < 1.2) z += Math.exp(-chd * chd * 1.6) * 0.08;
+  }
+  return { x, y, z, region };
+}
+
+// Build radiant holographic 3D human bust (Volumetric Aura + Fresnel Shell + 18,000 Surface Particles)
 function buildParticleHead() {
-  const COUNT = 15000;
+  twinGroup = new THREE.Group();
+  scene.add(twinGroup);
+
+  const p = PALETTES[activePalette];
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  // 1. Volumetric Violet/Cyan Outer Glow Aura behind head & shoulders
+  const haloMat = new THREE.SpriteMaterial({
+    map: makeHaloTexture(p.glowInner, p.glow),
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    opacity: 0.92
+  });
+  haloSprite = new THREE.Sprite(haloMat);
+  haloSprite.position.set(0, -0.05, -0.9);
+  haloSprite.scale.set(4.5, 4.9, 1);
+  scene.add(haloSprite);
+
+  // 2. Sculpted Translucent Holographic Fresnel Head Mesh (gives instant unmistakable 3D human silhouette!)
+  const shellGeo = new THREE.SphereGeometry(1, 64, 64);
+  const sp = shellGeo.attributes.position;
+  for (let i = 0; i < sp.count; i++) {
+    const { x, y, z } = sculptHeadVertex(sp.getX(i), sp.getY(i), sp.getZ(i));
+    sp.setXYZ(i, x, y, z);
+  }
+  shellGeo.computeVertexNormals();
+
+  headMeshMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    uniforms: {
+      uTime: { value: 0 },
+      uCalMix: { value: 0 },
+      uCore: { value: new THREE.Vector3(...p.core) },
+      uRim: { value: new THREE.Vector3(...p.rim) }
+    },
+    vertexShader: `
+      varying vec3 vNormal;
+      varying vec3 vViewDir;
+      varying vec3 vLocal;
+      void main() {
+        vLocal = position;
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vNormal = normalize(normalMatrix * normal + vec3(0.0, 0.0, 0.0001));
+        vViewDir = normalize(-mv.xyz + vec3(0.0, 0.0, 0.0001));
+        gl_Position = projectionMatrix * mv;
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform float uCalMix;
+      uniform vec3 uCore;
+      uniform vec3 uRim;
+      varying vec3 vNormal;
+      varying vec3 vViewDir;
+      varying vec3 vLocal;
+      void main() {
+        vec3 n = normalize(vNormal + vec3(0.0, 0.0, 0.0001));
+        vec3 v = normalize(vViewDir + vec3(0.0, 0.0, 0.0001));
+        float ndv = clamp(abs(dot(n, v)), 0.0, 1.0);
+        float fresnel = pow(max(0.0001, 1.0 - ndv), 1.85);
+        float scan = 0.90 + 0.10 * sin(vLocal.y * 42.0 - uTime * 3.5);
+        vec3 col = mix(uCore * 0.42, uRim * 1.25, fresnel) * scan;
+        float alpha = (0.14 + 0.72 * fresnel) * (1.0 - uCalMix * 0.85);
+        gl_FragColor = vec4(col, alpha);
+      }
+    `
+  });
+  headMesh = new THREE.Mesh(shellGeo, headMeshMat);
+  twinGroup.add(headMesh);
+
+  // Subtle sculpted holographic ears attached to mesh
+  const earGeo = new THREE.TorusGeometry(0.14, 0.042, 12, 24);
+  for (const side of [-1, 1]) {
+    const ear = new THREE.Mesh(earGeo, headMeshMat);
+    ear.position.set(side * 0.86, 0.05, -0.05);
+    ear.rotation.y = side * 0.55;
+    ear.scale.set(0.65, 1.35, 1.0);
+    twinGroup.add(ear);
+  }
+
+  // 3. Dense 18,000 Glowing Micro-Particles across sculpted face, eyes, lips, ears, neck & shoulders
+  const COUNT = 18000;
   const positions = new Float32Array(COUNT * 3);
   const vortexDirs = new Float32Array(COUNT * 3);
   const sizes = new Float32Array(COUNT);
-  const regions = new Float32Array(COUNT); // 0=face, 1=skull/hair, 2=eyes, 3=mouth, 4=neck/shoulders
+  const regions = new Float32Array(COUNT); // 0=face, 1=skull, 2=eyes, 3=mouth, 4=neck/shoulders
 
   for (let i = 0; i < COUNT; i++) {
-    let x = 0, y = 0, z = 0, region = 0, size = 1.8;
+    let x = 0, y = 0, z = 0, region = 0, size = 1.9;
 
-    if (i < 10200) {
-      // Sculpted cranium + face surface (parametric ovoid with brow, cheekbones, nose, jaw & chin)
+    if (i < 12200) {
       const u = Math.random();
       const v = Math.random();
       const theta = u * Math.PI * 2;
       const phi = Math.acos(2 * v - 1);
-
-      let rx = 0.88, ry = 1.18, rz = 0.96;
-      const sx = Math.sin(phi) * Math.cos(theta);
-      const sy = Math.cos(phi);
-      const sz = Math.sin(phi) * Math.sin(theta);
-
-      // Taper jaw/chin cleanly
-      if (sy < 0) {
-        const jawT = Math.min(1, -sy);
-        rx *= (1.0 - 0.34 * jawT * jawT);
-        if (sz > 0) rz *= (1.0 - 0.14 * jawT);
-      }
-
-      x = sx * rx;
-      y = sy * ry;
-      z = sz * rz;
-
-      // Front facial sculpting (z > 0)
-      if (z > 0) {
-        // Nose bridge & tip
-        const noseDist = Math.abs(x) / 0.15;
-        if (y < 0.24 && y > -0.26 && noseDist < 1.2) {
-          const ny = 1 - Math.abs(y - (-0.12)) / 0.34;
-          if (ny > 0) z += Math.exp(-noseDist * noseDist * 1.6) * ny * 0.26;
-        }
-        // Subtle eye socket recesses
-        for (const ex of [-0.30, 0.30]) {
-          const ed = Math.hypot((x - ex) / 0.16, (y - 0.18) / 0.11);
-          if (ed < 1.2) z -= Math.exp(-ed * ed * 1.8) * 0.12;
-        }
-        // Cheekbones
-        for (const cx of [-0.46, 0.46]) {
-          const cd = Math.hypot((x - cx) / 0.24, (y + 0.06) / 0.18);
-          if (cd < 1.2) z += Math.exp(-cd * cd * 1.5) * 0.08;
-        }
-        // Brow ridge
-        const bd = Math.abs(y - 0.34) / 0.09;
-        if (bd < 1.4 && Math.abs(x) < 0.56) z += Math.exp(-bd * bd) * 0.07;
-
-        // Lips mound
-        const ld = Math.hypot(x / 0.25, (y + 0.42) / 0.1);
-        if (ld < 1.3) {
-          z += Math.exp(-ld * ld * 1.6) * 0.1;
-          region = 3.0;
-        }
-        size = 1.6 + Math.random() * 1.7;
-      } else {
-        region = 1.0;
-        size = 1.1 + Math.random() * 1.2;
-      }
-    } else if (i < 11000) {
-      // Bright glowing eyes (left & right)
+      const res = sculptHeadVertex(Math.sin(phi) * Math.cos(theta), Math.cos(phi), Math.sin(phi) * Math.sin(theta));
+      x = res.x; y = res.y; z = res.z; region = res.region;
+      size = z > 0 ? (1.7 + Math.random() * 1.9) : (1.1 + Math.random() * 1.3);
+    } else if (i < 13100) {
+      // Bright glowing eyes
       const isRight = i % 2 === 0 ? 1 : -1;
       const a = Math.random() * Math.PI * 2;
-      const rad = Math.sqrt(Math.random()) * 0.11;
-      x = isRight * 0.30 + Math.cos(a) * rad * 1.25;
+      const rad = Math.sqrt(Math.random()) * 0.115;
+      x = isRight * 0.30 + Math.cos(a) * rad * 1.3;
       y = 0.18 + Math.sin(a) * rad * 0.72;
-      z = 0.87 + (1 - rad / 0.11) * 0.05;
+      z = 0.89 + (1 - rad / 0.115) * 0.05;
       region = 2.0;
-      size = 2.4 + Math.random() * 1.6;
-    } else if (i < 11650) {
-      // Crisp glowing lips outline (animates live with jawOpen!)
+      size = 2.5 + Math.random() * 1.8;
+    } else if (i < 13900) {
+      // Crisp glowing smile/lips outline
       const t = Math.random() * Math.PI * 2;
-      const lipW = 0.26;
-      const lipH = 0.065;
-      x = Math.cos(t) * lipW;
-      y = -0.43 + Math.sin(t) * lipH;
-      z = 0.90 + Math.cos(t * 2) * 0.03;
+      x = Math.cos(t) * 0.27;
+      y = -0.43 + Math.sin(t) * 0.065;
+      z = 0.92 + Math.cos(t * 2) * 0.03;
       region = 3.0;
-      size = 2.1 + Math.random() * 1.2;
-    } else if (i < 12100) {
+      size = 2.2 + Math.random() * 1.4;
+    } else if (i < 14500) {
       // Ears
       const side = i % 2 === 0 ? 1 : -1;
       const a = Math.random() * Math.PI * 2;
-      x = side * (0.88 + Math.cos(a) * 0.06);
-      y = 0.08 + Math.sin(a) * 0.22;
-      z = -0.05 + (Math.random() - 0.5) * 0.16;
+      x = side * (0.88 + Math.cos(a) * 0.07);
+      y = 0.06 + Math.sin(a) * 0.24;
+      z = -0.05 + (Math.random() - 0.5) * 0.14;
       region = 1.0;
-      size = 1.4;
+      size = 1.6;
     } else {
-      // Neck & shoulders particle bust fading gently into space
+      // Neck & shoulders particle bust fading cleanly into cosmic dark
       const t = Math.random();
       const ang = Math.random() * Math.PI * 2;
-      const yBust = -1.05 - t * 1.05;
-      const shoulderSpread = t < 0.36 ? 0.38 : 0.38 + Math.pow((t - 0.36) / 0.64, 0.8) * 1.65;
-      x = Math.cos(ang) * shoulderSpread * (0.85 + Math.random() * 0.22);
+      const yBust = -1.04 - t * 1.15;
+      const shoulderSpread = t < 0.34 ? 0.38 : 0.38 + Math.pow((t - 0.34) / 0.66, 0.78) * 1.75;
+      x = Math.cos(ang) * shoulderSpread * (0.88 + Math.random() * 0.2);
       y = yBust;
-      z = Math.sin(ang) * (t < 0.36 ? 0.34 : 0.52) - 0.12;
+      z = Math.sin(ang) * (t < 0.34 ? 0.34 : 0.54) - 0.12;
       region = 4.0;
-      size = (1 - t * 0.55) * (1.2 + Math.random() * 1.5);
+      size = (1 - t * 0.48) * (1.35 + Math.random() * 1.6);
     }
 
     positions[i * 3] = x;
     positions[i * 3 + 1] = y;
     positions[i * 3 + 2] = z;
 
-    // Swirl nebula displacement vectors for calibration burst
     const va = Math.random() * Math.PI * 2;
-    const vr = 1.4 + Math.random() * 2.8;
+    const vr = 1.4 + Math.random() * 2.9;
     vortexDirs[i * 3] = Math.cos(va) * vr;
-    vortexDirs[i * 3 + 1] = (Math.random() - 0.5) * 3.2;
+    vortexDirs[i * 3 + 1] = (Math.random() - 0.5) * 3.3;
     vortexDirs[i * 3 + 2] = Math.sin(va) * vr;
 
     sizes[i] = size;
@@ -522,7 +625,6 @@ function buildParticleHead() {
   geo.setAttribute("aSize", new THREE.BufferAttribute(sizes, 1));
   geo.setAttribute("aRegion", new THREE.BufferAttribute(regions, 1));
 
-  const p = PALETTES[activePalette];
   particleMat = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
@@ -530,6 +632,7 @@ function buildParticleHead() {
     uniforms: {
       uTime: { value: 0 },
       uCalMix: { value: 0 },
+      uPixelRatio: { value: dpr },
       uJaw: { value: 0 },
       uSmile: { value: 0 },
       uBlinkL: { value: 0 },
@@ -546,6 +649,7 @@ function buildParticleHead() {
       attribute float aRegion;
       uniform float uTime;
       uniform float uCalMix;
+      uniform float uPixelRatio;
       uniform float uJaw;
       uniform float uSmile;
       uniform float uBlinkL;
@@ -558,25 +662,20 @@ function buildParticleHead() {
       void main() {
         vec3 pos = position * uScale;
 
-        // Live facial expressions mirrored on sculpted 3D particle head
         if (pos.z > 0.2 && pos.y < -0.25 && pos.y > -1.05 && abs(pos.x) < 0.55) {
           float jawInfluence = smoothstep(-0.22, -0.58, pos.y) * smoothstep(0.6, 0.1, abs(pos.x));
           if (pos.y < -0.43) pos.y -= uJaw * 0.28 * jawInfluence;
-          // Smile lift at mouth corners
           float corner = smoothstep(0.08, 0.3, abs(pos.x)) * smoothstep(-0.65, -0.35, pos.y);
           pos.y += uSmile * 0.08 * corner;
         }
-        // Blink eyes
         if (aRegion > 1.8 && aRegion < 2.2) {
           float blink = pos.x < 0.0 ? uBlinkL : uBlinkR;
           pos.y = mix(pos.y, 0.18, blink * 0.85);
         }
-        // Brow raise
         if (pos.z > 0.25 && pos.y > 0.26 && pos.y < 0.56 && abs(pos.x) < 0.55) {
           pos.y += uBrow * 0.08;
         }
 
-        // Calibration cosmic vortex swirl
         float angle = uCalMix * (uTime * 2.8 + length(aVortex) * 1.6);
         mat2 rot = mat2(cos(angle), -sin(angle), sin(angle), cos(angle));
         vec3 swirled = aVortex;
@@ -585,18 +684,18 @@ function buildParticleHead() {
 
         vec4 mv = modelViewMatrix * vec4(pos, 1.0);
         gl_Position = projectionMatrix * mv;
-        gl_PointSize = aSize * (1.0 + uCalMix * 0.4) * (10.5 / max(1.0, -mv.z));
+        gl_PointSize = aSize * uPixelRatio * (1.0 + uCalMix * 0.45) * (9.5 / max(1.0, -mv.z));
 
-        // Holographic cyan core -> violet rim gradient + purple vortex tint during calibration
-        float rimFactor = clamp(1.0 - max(0.0, normalize(pos).z), 0.0, 1.0);
-        vec3 baseCol = mix(uCore, uRim, pow(rimFactor, 1.15));
-        if (aRegion > 1.8 && aRegion < 2.2) baseCol = mix(baseCol, vec3(1.0), 0.65);
-        if (aRegion > 2.8 && aRegion < 3.2) baseCol = mix(baseCol, vec3(0.95, 0.98, 1.0), 0.4);
+        vec3 nPos = normalize(pos + vec3(0.0, 0.0, 0.0001));
+        float rimFactor = clamp(1.0 - max(0.0, nPos.z), 0.0, 1.0);
+        vec3 baseCol = mix(uCore, uRim, pow(max(0.0001, rimFactor), 1.1));
+        if (aRegion > 1.8 && aRegion < 2.2) baseCol = mix(baseCol, vec3(1.0), 0.72);
+        if (aRegion > 2.8 && aRegion < 3.2) baseCol = mix(baseCol, vec3(0.95, 0.98, 1.0), 0.5);
         vColor = mix(baseCol, mix(uVortex, uRim, 0.35), uCalMix);
 
-        float shoulderFade = aRegion > 3.5 ? smoothstep(-2.1, -1.0, position.y) : 1.0;
-        float twinkle = 0.84 + 0.16 * sin(uTime * 3.0 + position.x * 12.0 + position.y * 9.0);
-        vAlpha = shoulderFade * twinkle * (aRegion > 0.8 && aRegion < 1.2 ? 0.32 : 0.78);
+        float shoulderFade = aRegion > 3.5 ? smoothstep(-2.2, -1.0, position.y) : 1.0;
+        float twinkle = 0.85 + 0.15 * sin(uTime * 3.0 + position.x * 12.0 + position.y * 9.0);
+        vAlpha = shoulderFade * twinkle * (aRegion > 0.8 && aRegion < 1.2 ? 0.38 : 0.88);
       }
     `,
     fragmentShader: `
@@ -604,18 +703,18 @@ function buildParticleHead() {
       varying float vAlpha;
       void main() {
         float d = length(gl_PointCoord - 0.5);
-        if (d > 0.5) discard;
-        float glow = pow(1.0 - d * 2.0, 2.2);
+        if (d >= 0.495) discard;
+        float glow = pow(max(0.0001, 1.0 - d * 2.0), 1.8);
         gl_FragColor = vec4(vColor, glow * vAlpha);
       }
     `
   });
 
   particleSystem = new THREE.Points(geo, particleMat);
-  scene.add(particleSystem);
+  twinGroup.add(particleSystem);
 
-  // Ambient cosmic dust nebula behind the head
-  const DUST = 900;
+  // Ambient cosmic stardust nebula
+  const DUST = 1000;
   const dPos = new Float32Array(DUST * 3);
   for (let i = 0; i < DUST; i++) {
     dPos[i * 3] = (Math.random() - 0.5) * 9.5;
@@ -624,7 +723,7 @@ function buildParticleHead() {
   }
   const dGeo = new THREE.BufferGeometry();
   dGeo.setAttribute("position", new THREE.BufferAttribute(dPos, 3));
-  const dMat = new THREE.PointsMaterial({ color: 0x67e8f9, size: 0.025, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false });
+  const dMat = new THREE.PointsMaterial({ color: 0xa78bfa, size: 0.032, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false });
   dustSystem = new THREE.Points(dGeo, dMat);
   scene.add(dustSystem);
 }
@@ -799,12 +898,18 @@ function renderLoop() {
     calMix += (0 - calMix) * 0.1;
   }
 
-  // Update 3D particle head transforms & shader uniforms
-  if (particleSystem && particleMat) {
-    particleSystem.rotation.y = head.ry + Math.sin(now * 0.0007) * 0.04;
-    particleSystem.rotation.x = head.rx;
-    particleSystem.rotation.z = head.rz;
-
+  // Update 3D holographic human bust transforms & shader uniforms
+  if (twinGroup) {
+    twinGroup.rotation.y = head.ry + Math.sin(now * 0.0007) * 0.04;
+    twinGroup.rotation.x = head.rx;
+    twinGroup.rotation.z = head.rz;
+    twinGroup.scale.set(calibratedWidthScale, calibratedHeightScale, 1.0);
+  }
+  if (headMeshMat) {
+    headMeshMat.uniforms.uTime.value = now * 0.001;
+    headMeshMat.uniforms.uCalMix.value = calMix;
+  }
+  if (particleMat) {
     particleMat.uniforms.uTime.value = now * 0.001;
     particleMat.uniforms.uCalMix.value = calMix;
     particleMat.uniforms.uJaw.value = head.jaw;
@@ -812,11 +917,21 @@ function renderLoop() {
     particleMat.uniforms.uBlinkL.value = head.blinkL;
     particleMat.uniforms.uBlinkR.value = head.blinkR;
     particleMat.uniforms.uBrow.value = head.brow;
-    particleMat.uniforms.uScale.value.set(calibratedWidthScale, calibratedHeightScale, 1.0);
+    particleMat.uniforms.uScale.value.set(1.0, 1.0, 1.0);
+  }
+  if (haloSprite) {
+    const pulse = 1.0 + Math.sin(now * 0.002) * 0.04 + calMix * 0.35;
+    haloSprite.scale.set(4.5 * pulse, 4.9 * pulse, 1);
   }
   if (dustSystem) dustSystem.rotation.y = now * 0.00008;
 
-  renderer.render(scene, camera);
+  if (renderer && scene && camera) {
+    const lp = glCanvas.parentElement.getBoundingClientRect();
+    if (lp.width > 2 && lp.height > 2 && (Math.abs(glCanvas.clientWidth - lp.width) > 2 || glCanvas.width === 0)) {
+      resize();
+    }
+    renderer.render(scene, camera);
+  }
   drawWebcamPane();
 
   // Composite recording frame if active

@@ -343,13 +343,20 @@ const PALETTES = [
   { name: "Solar",  top: [1.00, 0.82, 0.32], core: [1.00, 0.54, 0.22], rim: [0.98, 0.24, 0.36], hi: [1.00, 0.96, 0.84], vortex: [1.00, 0.55, 0.10], glow: "rgba(245, 108, 28, 0.32)", glowInner: "rgba(245, 185, 58, 0.24)" }
 ];
 
-// MediaPipe contour rings for right webcam pane
+// Deep MediaPipe contour loops for right webcam pane (head, eyes+iris, brows, nose+nostrils, ears, lips, neck)
 const OVAL_LOOP = [10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109,10];
 const LEFT_EYE = [33,7,163,144,145,153,154,155,133,173,157,158,159,160,161,246,33];
 const RIGHT_EYE = [362,382,381,380,374,373,390,249,263,466,388,387,386,385,384,398,362];
+const L_BROW_LOOP = [70,63,105,66,107,55,65,52,53,46,70];
+const R_BROW_LOOP = [300,293,334,296,336,285,295,282,283,276,300];
 const LIPS_OUTER = [61,146,91,181,84,17,314,405,321,375,291,409,270,269,267,0,37,39,40,185,61];
 const LIPS_INNER = [78,95,88,178,87,14,317,402,318,324,308,415,310,311,312,13,82,81,80,191,78];
 const NOSE_LINE = [168,6,197,195,5,4,1,19,94,2];
+const NOSE_ALAE_LOOP = [129,98,97,2,326,327,358,279,278,344,440,275,4,45,220,115,48,64,129];
+const NOSTRIL_L = [64,98,97,2,19,94,141,242,20,79,218,64];
+const NOSTRIL_R = [294,327,326,2,19,94,370,462,250,309,438,294];
+const EAR_L_GUIDE = [162,127,234,93,132,58];
+const EAR_R_GUIDE = [389,356,454,323,361,288];
 const BROW_L = [70,63,105,66,107];
 const BROW_R = [300,293,334,296,336];
 
@@ -546,11 +553,30 @@ const DEFORM_GLSL = `
   }
 `;
 
-// Sample soft floating dots organically across face.glb surface + hovering halo aura
+// Sample 45,000+ triangle-area-weighted gradient dots directly on face.glb surface (+ soft floating aura dots!)
 function createFloatingParticles(sourceGeo, count) {
   const posAttr = sourceGeo.attributes.position.array;
   const nrmAttr = sourceGeo.attributes.normal.array;
-  const vCount = sourceGeo.attributes.position.count;
+  const idxAttr = sourceGeo.index ? sourceGeo.index.array : null;
+  const triCount = idxAttr ? idxAttr.length / 3 : Math.floor(sourceGeo.attributes.position.count / 3);
+
+  const cdf = new Float32Array(triCount);
+  let totalArea = 0;
+  for (let t = 0; t < triCount; t++) {
+    const a = (idxAttr ? idxAttr[t * 3] : t * 3) * 3;
+    const b = (idxAttr ? idxAttr[t * 3 + 1] : t * 3 + 1) * 3;
+    const c = (idxAttr ? idxAttr[t * 3 + 2] : t * 3 + 2) * 3;
+    const abx = posAttr[b] - posAttr[a], aby = posAttr[b + 1] - posAttr[a + 1], abz = posAttr[b + 2] - posAttr[a + 2];
+    const acx = posAttr[c] - posAttr[a], acy = posAttr[c + 1] - posAttr[a + 1], acz = posAttr[c + 2] - posAttr[a + 2];
+    const cx = aby * acz - abz * acy, cy = abz * acx - abx * acz, cz = abx * acy - aby * acx;
+    let area = 0.5 * Math.hypot(cx, cy, cz);
+    // Boost front face & ears density so nose, eyes, lips, and ears form a crisp glowing dot sculpture
+    const mz = (posAttr[a + 2] + posAttr[b + 2] + posAttr[c + 2]) / 3;
+    const mx = Math.abs((posAttr[a] + posAttr[b] + posAttr[c]) / 3);
+    if (mz > 0.65 || mx > 0.76) area *= 1.85;
+    totalArea += area;
+    cdf[t] = totalArea;
+  }
 
   const outPos = new Float32Array(count * 3);
   const outNrm = new Float32Array(count * 3);
@@ -559,33 +585,50 @@ function createFloatingParticles(sourceGeo, count) {
   const outSeed = new Float32Array(count);
   const outIsAura = new Float32Array(count);
 
+  const surfaceCutoff = Math.floor(count * 0.86);
   for (let i = 0; i < count; i++) {
-    const isAura = i >= Math.floor(count * 0.72) ? 1.0 : 0.0;
-    const vi = Math.floor(Math.random() * vCount) * 3;
-    const nx = nrmAttr[vi], ny = nrmAttr[vi + 1], nz = nrmAttr[vi + 2];
+    const isAura = i >= surfaceCutoff ? 1.0 : 0.0;
+    const r = Math.random() * totalArea;
+    let lo = 0, hi = triCount - 1;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (cdf[mid] < r) lo = mid + 1;
+      else hi = mid;
+    }
+    const i0 = (idxAttr ? idxAttr[lo * 3] : lo * 3) * 3;
+    const i1 = (idxAttr ? idxAttr[lo * 3 + 1] : lo * 3 + 1) * 3;
+    const i2 = (idxAttr ? idxAttr[lo * 3 + 2] : lo * 3 + 2) * 3;
+    let u = Math.random(), v = Math.random();
+    if (u + v > 1) { u = 1 - u; v = 1 - v; }
+    const w = 1 - u - v;
+
+    const px = w * posAttr[i0] + u * posAttr[i1] + v * posAttr[i2];
+    const py = w * posAttr[i0 + 1] + u * posAttr[i1 + 1] + v * posAttr[i2 + 1];
+    const pz = w * posAttr[i0 + 2] + u * posAttr[i1 + 2] + v * posAttr[i2 + 2];
+    const nx = w * nrmAttr[i0] + u * nrmAttr[i1] + v * nrmAttr[i2];
+    const ny = w * nrmAttr[i0 + 1] + u * nrmAttr[i1 + 1] + v * nrmAttr[i2 + 1];
+    const nz = w * nrmAttr[i0 + 2] + u * nrmAttr[i1 + 2] + v * nrmAttr[i2 + 2];
     const nl = Math.hypot(nx, ny, nz) || 1;
-    const px = posAttr[vi], py = posAttr[vi + 1], pz = posAttr[vi + 2];
 
-    // Surface micro-dots hug the head; aura dots drift organically outward into the pure black space
     const driftOut = isAura > 0.5
-      ? (0.06 + Math.pow(Math.random(), 1.55) * 0.72)
-      : (0.008 + Math.random() * 0.028);
+      ? (0.04 + Math.pow(Math.random(), 1.6) * 0.65)
+      : (Math.random() * 0.010);
 
-    outPos[i * 3]     = px + (nx / nl) * driftOut + (isAura ? (Math.random() - 0.5) * 0.16 : 0);
-    outPos[i * 3 + 1] = py + (ny / nl) * driftOut + (isAura ? (Math.random() - 0.5) * 0.18 : 0);
-    outPos[i * 3 + 2] = pz + (nz / nl) * driftOut + (isAura ? (Math.random() - 0.5) * 0.16 : 0);
+    outPos[i * 3]     = px + (nx / nl) * driftOut + (isAura ? (Math.random() - 0.5) * 0.14 : 0);
+    outPos[i * 3 + 1] = py + (ny / nl) * driftOut + (isAura ? (Math.random() - 0.5) * 0.16 : 0);
+    outPos[i * 3 + 2] = pz + (nz / nl) * driftOut + (isAura ? (Math.random() - 0.5) * 0.14 : 0);
 
     outNrm[i * 3] = nx / nl;
     outNrm[i * 3 + 1] = ny / nl;
     outNrm[i * 3 + 2] = nz / nl;
 
     const va = Math.random() * Math.PI * 2;
-    const vr = 1.1 + Math.random() * 3.1;
+    const vr = 1.0 + Math.random() * 3.1;
     outVortex[i * 3] = Math.cos(va) * vr;
     outVortex[i * 3 + 1] = (Math.random() - 0.4) * 3.6;
     outVortex[i * 3 + 2] = Math.sin(va) * vr;
 
-    outSize[i] = isAura > 0.5 ? (1.2 + Math.random() * 2.1) : (1.1 + Math.random() * 1.4);
+    outSize[i] = isAura > 0.5 ? (1.15 + Math.random() * 1.85) : (0.95 + Math.random() * 1.10);
     outSeed[i] = Math.random() * 6.28318;
     outIsAura[i] = isAura;
   }
@@ -840,7 +883,8 @@ async function initThree() {
         col += uHi * spec * 0.44;
 
         float neckFade = smoothstep(-1.72, -1.02, vLocal.y);
-        float alpha = (0.15 + diff * 0.16 + fresnel * 0.70) * neckFade * (1.0 - uCalMix * 0.90);
+        // Ultra-faint internal volume guide so the 45k gradient dots define the entire human head!
+        float alpha = (0.04 + diff * 0.04 + fresnel * 0.22) * neckFade * (1.0 - uCalMix * 0.96);
         gl_FragColor = vec4(col, alpha);
       }
     `
@@ -931,8 +975,8 @@ async function initThree() {
   mouthMesh.renderOrder = 3;
   twinGroup.add(mouthMesh);
 
-  // Floating small dots / particles drifting organically around the head (10,500 soft Gaussian dots)
-  const pGeo = createFloatingParticles(geo, 10500);
+  // Pure dense gradient Point Cloud (45,000 dots forming the entire 3D human head + hovering aura!)
+  const pGeo = createFloatingParticles(geo, 45000);
   particleMat = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
@@ -1029,8 +1073,8 @@ async function initThree() {
           uJaw, uJawX, uSmileL, uSmileR, uFrown, uFunnel, uStretch, uMouthX
         );
 
-        // Organic floating motion for drifting dots around the 3D head
-        float floatAmp = aAura > 0.5 ? 0.055 : 0.008;
+        // Soft organic motion (minimal jitter on surface dots, dreamy float on outer aura dots)
+        float floatAmp = aAura > 0.5 ? 0.048 : 0.004;
         base.x += sin(uTime * 0.75 + aSeed) * floatAmp;
         base.y += cos(uTime * 0.62 + aSeed * 1.3) * floatAmp;
         base.z += sin(uTime * 0.55 + aSeed * 0.8) * floatAmp;
@@ -1043,18 +1087,27 @@ async function initThree() {
         vec3 pos = mix(base, swirled, uCalMix);
 
         vec4 mv = modelViewMatrix * vec4(pos, 1.0);
-        gl_Position = projectionMatrix * mv;
-        gl_PointSize = max(1.6 * uPixelRatio, aSize * uPixelRatio * (1.0 + uCalMix * 0.45) * (5.6 / max(1.0, -mv.z)));
+        vec3 vN = normalize(normalMatrix * aNormal + vec3(0.0, 0.0, 0.0001));
+        vec3 vD = normalize(-mv.xyz + vec3(0.0, 0.0, 0.0001));
+        float ndv = clamp(abs(dot(vN, vD)), 0.0, 1.0);
+        float fresnel = pow(max(0.0001, 1.0 - ndv), 1.55);
 
-        float wave = 0.5 + 0.5 * sin(uTime * 0.7 + uYaw * 1.9 + position.x * 0.9);
-        float crownT = smoothstep(-0.75, 1.05, position.y);
-        vec3 bodyCol = mix(uCore, uTop, clamp(crownT * 0.84 + wave * 0.16, 0.0, 1.0));
-        vec3 baseCol = mix(uRim, bodyCol, 0.45 + 0.55 * crownT);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = max(1.55 * uPixelRatio, aSize * uPixelRatio * (1.0 + uCalMix * 0.45) * (5.6 / max(1.0, -mv.z)));
+
+        // Cyan-blue right/crown <-> violet-magenta left/ear/jaw gradient matching reference video!
+        float sideT = smoothstep(-0.62, 0.58, position.x);
+        float crownT = smoothstep(-0.72, 1.02, position.y);
+        float blueMix = clamp(crownT * 0.58 + sideT * 0.52, 0.0, 1.0);
+        vec3 bodyCol = mix(uCore, uTop, blueMix);
+        vec3 rimCol = mix(uRim, uTop * 1.18, clamp(sideT * 0.65 + crownT * 0.35, 0.0, 1.0));
+        vec3 baseCol = mix(bodyCol, rimCol, fresnel * 0.85);
         vColor = mix(baseCol, mix(uVortex, uRim, 0.35), uCalMix);
 
-        float neckFade = smoothstep(-1.72, -1.00, position.y);
-        float gentlePulse = 0.74 + 0.26 * sin(uTime * 1.8 + aSeed * 4.0);
-        vAlpha = neckFade * gentlePulse * mix(aAura > 0.5 ? 0.36 : 0.42, 0.84, uCalMix);
+        float neckFade = smoothstep(-1.72, -0.96, position.y);
+        float gentlePulse = 0.82 + 0.18 * sin(uTime * 1.4 + aSeed * 3.0);
+        float surfAlpha = 0.22 + fresnel * 0.68;
+        vAlpha = neckFade * gentlePulse * mix(aAura > 0.5 ? 0.26 : surfAlpha, 0.82, uCalMix);
       }
     `,
     fragmentShader: `
@@ -1063,7 +1116,7 @@ async function initThree() {
       void main() {
         float d = length(gl_PointCoord - 0.5);
         if (d >= 0.495) discard;
-        gl_FragColor = vec4(vColor, exp(-d * d * 12.0) * vAlpha);
+        gl_FragColor = vec4(vColor, exp(-d * d * 10.5) * vAlpha);
       }
     `
   });
@@ -1152,29 +1205,122 @@ function drawWebcamPane() {
   camCtx.save();
   camCtx.lineJoin = "round";
   camCtx.lineCap = "round";
-  for (const sc of [1.0, 0.88, 0.76, 0.64, 0.52, 0.40]) {
-    drawLoop(OVAL_LOOP, `rgba(57, 255, 20, ${0.92 - (1 - sc) * 0.55})`, sc === 1 ? 1.8 : 1.1, sc);
-  }
+
   const chin = mapPt(latestLms[152]);
+  const topH = mapPt(latestLms[10]);
   const jawL = mapPt(latestLms[234]);
   const jawR = mapPt(latestLms[454]);
   const faceW = Math.hypot(jawR[0] - jawL[0], jawR[1] - jawL[1]);
-  for (let r = 1; r <= 4; r++) {
-    const ry = chin[1] + r * faceW * 0.11;
-    const rwRing = faceW * (0.38 + r * 0.08);
-    camCtx.strokeStyle = `rgba(57, 255, 20, ${0.78 - r * 0.14})`;
+  const faceH = Math.hypot(chin[0] - topH[0], chin[1] - topH[1]);
+
+  // Subtle vertical midline symmetry axis
+  camCtx.strokeStyle = "rgba(57, 255, 20, 0.28)";
+  camCtx.lineWidth = 1;
+  camCtx.beginPath();
+  camCtx.moveTo(topH[0], topH[1] - faceH * 0.14);
+  camCtx.lineTo(chin[0], chin[1] + faceH * 0.12);
+  camCtx.stroke();
+
+  // 1. Head / Face Oval: 7 concentric neon-green contour rings + crown arcs over top of head
+  for (const sc of [1.0, 0.90, 0.80, 0.70, 0.60, 0.50, 0.40]) {
+    drawLoop(OVAL_LOOP, `rgba(57, 255, 20, ${0.95 - (1 - sc) * 0.52})`, sc === 1 ? 1.85 : 1.05, sc);
+  }
+  for (let c = 1; c <= 2; c++) {
+    camCtx.strokeStyle = `rgba(57, 255, 20, ${0.58 - c * 0.16})`;
+    camCtx.lineWidth = 1.1;
+    camCtx.beginPath();
+    camCtx.ellipse(topH[0], topH[1] + faceH * 0.08, faceW * (0.44 + c * 0.08), faceH * (0.14 + c * 0.06), 0, Math.PI * 1.12, Math.PI * 1.88);
+    camCtx.stroke();
+  }
+
+  // 2. Ears (left & right curved helix + inner ear contours anchored to temple/jaw landmarks)
+  drawLoop(EAR_L_GUIDE, "#39ff14", 1.5);
+  drawLoop(EAR_R_GUIDE, "#39ff14", 1.5);
+  for (const [edgePt, side] of [[jawL, -1], [jawR, 1]]) {
+    const dir = edgePt[0] < nose[0] ? -1 : 1;
+    for (let r = 1; r <= 2; r++) {
+      camCtx.strokeStyle = `rgba(57, 255, 20, ${0.78 - r * 0.22})`;
+      camCtx.lineWidth = 1.15;
+      camCtx.beginPath();
+      camCtx.ellipse(edgePt[0] + dir * faceW * (0.04 + r * 0.025), edgePt[1], faceW * (0.045 + r * 0.015), faceH * (0.13 + r * 0.02), 0, dir > 0 ? -Math.PI * 0.45 : Math.PI * 0.55, dir > 0 ? Math.PI * 0.45 : Math.PI * 1.45);
+      camCtx.stroke();
+    }
+  }
+
+  // 3. Eyes: MULTIPLE concentric orbital/eyelid circles + live iris ring + pupil dot!
+  const drawEyeGroup = (ids, irisCenterIdx, irisEdgeIdx) => {
+    const pts = ids.map(id => mapPt(latestLms[id]));
+    let ex = 0, ey = 0;
+    for (const q of pts) { ex += q[0]; ey += q[1]; }
+    ex /= pts.length; ey /= pts.length;
+    for (const sc of [1.0, 1.38, 1.78]) {
+      camCtx.strokeStyle = sc === 1 ? "#39ff14" : `rgba(57, 255, 20, ${sc < 1.5 ? 0.65 : 0.38})`;
+      camCtx.lineWidth = sc === 1 ? 1.65 : 1.0;
+      camCtx.beginPath();
+      pts.forEach((q, idx) => {
+        const px = ex + (q[0] - ex) * sc;
+        const py = ey + (q[1] - ey) * sc;
+        idx === 0 ? camCtx.moveTo(px, py) : camCtx.lineTo(px, py);
+      });
+      camCtx.stroke();
+    }
+    if (latestLms[irisCenterIdx] && latestLms[irisEdgeIdx]) {
+      const ic = mapPt(latestLms[irisCenterIdx]);
+      const ie = mapPt(latestLms[irisEdgeIdx]);
+      const ir = Math.max(3, Math.hypot(ie[0] - ic[0], ie[1] - ic[1]));
+      camCtx.strokeStyle = "#39ff14";
+      camCtx.lineWidth = 1.4;
+      camCtx.beginPath();
+      camCtx.arc(ic[0], ic[1], ir, 0, Math.PI * 2);
+      camCtx.stroke();
+      camCtx.strokeStyle = "rgba(57, 255, 20, 0.72)";
+      camCtx.lineWidth = 1.0;
+      camCtx.beginPath();
+      camCtx.arc(ic[0], ic[1], ir * 0.52, 0, Math.PI * 2);
+      camCtx.stroke();
+      camCtx.fillStyle = "#39ff14";
+      camCtx.beginPath();
+      camCtx.arc(ic[0], ic[1], Math.max(1.8, ir * 0.22), 0, Math.PI * 2);
+      camCtx.fill();
+    }
+  };
+  drawEyeGroup(LEFT_EYE, 468, 469);
+  drawEyeGroup(RIGHT_EYE, 473, 474);
+
+  // 4. Eyebrows (full closed brow contour loops)
+  drawLoop(L_BROW_LOOP, "#39ff14", 1.35);
+  drawLoop(R_BROW_LOOP, "#39ff14", 1.35);
+
+  // 5. Nose bridge + nose wings/alae + BOTH NOSTRILS ("nose ke chedd")!
+  drawLoop(NOSE_LINE, "#39ff14", 1.55);
+  drawLoop(NOSE_ALAE_LOOP, "#39ff14", 1.35);
+  drawLoop(NOSTRIL_L, "#39ff14", 1.45);
+  drawLoop(NOSTRIL_R, "#39ff14", 1.45);
+  for (const nIds of [[98, 2, 141], [327, 2, 370]]) {
+    const pA = mapPt(latestLms[nIds[0]]), pB = mapPt(latestLms[nIds[1]]), pC = mapPt(latestLms[nIds[2]]);
+    const nx = (pA[0] + pB[0] + pC[0]) / 3;
+    const ny = (pA[1] + pB[1] + pC[1]) / 3;
+    camCtx.strokeStyle = "rgba(57, 255, 20, 0.92)";
+    camCtx.lineWidth = 1.25;
+    camCtx.beginPath();
+    camCtx.ellipse(nx, ny, Math.max(3, faceW * 0.036), Math.max(2, faceW * 0.022), 0, 0, Math.PI * 2);
+    camCtx.stroke();
+  }
+
+  // 6. Mouth & Lips (outer, inner + subtle outer ring)
+  drawLoop(LIPS_OUTER, "#39ff14", 1.7);
+  drawLoop(LIPS_INNER, "rgba(57, 255, 20, 0.85)", 1.2);
+
+  // 7. Curved neon-green neck contour rings flowing beneath the chin
+  for (let r = 1; r <= 5; r++) {
+    const ry = chin[1] + r * faceW * 0.095;
+    const rwRing = faceW * (0.36 + r * 0.075);
+    camCtx.strokeStyle = `rgba(57, 255, 20, ${0.84 - r * 0.12})`;
     camCtx.lineWidth = 1.25;
     camCtx.beginPath();
     camCtx.ellipse(chin[0], ry - faceW * 0.04, rwRing, faceW * 0.12, 0, 0.18 * Math.PI, 0.82 * Math.PI);
     camCtx.stroke();
   }
-  drawLoop(LEFT_EYE, "#39ff14", 1.6);
-  drawLoop(RIGHT_EYE, "#39ff14", 1.6);
-  drawLoop(LIPS_OUTER, "#39ff14", 1.6);
-  drawLoop(LIPS_INNER, "rgba(57,255,20,0.75)", 1.15);
-  drawLoop(NOSE_LINE, "#39ff14", 1.4);
-  drawLoop(BROW_L, "#39ff14", 1.5);
-  drawLoop(BROW_R, "#39ff14", 1.5);
   camCtx.restore();
 }
 

@@ -363,20 +363,22 @@ let renderer = null, scene = null, camera = null;
 let twinGroup = null, haloSprite = null;
 let headMesh = null, headMat = null;
 let eyeL = null, eyeR = null, eyeMatL = null, eyeMatR = null;
+let mouthMesh = null, mouthMat = null;
 let particleSystem = null, particleMat = null, dustSystem = null;
 let faceTracker = null;
 let running = false;
 
-// Real-time face tracking state (independent L/R eyes, nose micro-shifts, ear flicker, mouth no-teeth opening)
+// Real-time full face tracking state (eyes L/R, brows L/R, cheeks, nose, ears, jaw & mouth)
 const state = {
   rx: 0, ry: 0, rz: 0,
   prevRy: 0, prevRz: 0,
   earL: 0, earR: 0,
   noseX: 0, noseY: 0, noseSneerL: 0, noseSneerR: 0, noseFlare: 0,
-  blinkL: 0, blinkR: 0, wideL: 0, wideR: 0,
+  blinkL: 0, blinkR: 0, wideL: 0, wideR: 0, squintL: 0, squintR: 0,
   gazeLX: 0, gazeLY: 0, gazeRX: 0, gazeRY: 0,
-  jaw: 0, smile: 0, funnel: 0,
-  browL: 0, browR: 0,
+  jaw: 0, jawX: 0, smileL: 0, smileR: 0, frown: 0, funnel: 0, stretch: 0, mouthX: 0,
+  browInner: 0, browL: 0, browR: 0, browDownL: 0, browDownR: 0,
+  cheekPuff: 0, cheekSquintL: 0, cheekSquintR: 0,
   found: false
 };
 let latestLms = null;
@@ -435,6 +437,12 @@ for (const btn of document.querySelectorAll("[data-pal]")) {
       eyeMatR.uniforms.uCore.value.set(...p.core);
       eyeMatR.uniforms.uHi.value.set(...p.hi);
     }
+    if (mouthMat) {
+      mouthMat.uniforms.uTop.value.set(...p.top);
+      mouthMat.uniforms.uCore.value.set(...p.core);
+      mouthMat.uniforms.uRim.value.set(...p.rim);
+      mouthMat.uniforms.uHi.value.set(...p.hi);
+    }
     if (haloSprite) {
       if (haloSprite.material.map) haloSprite.material.map.dispose();
       haloSprite.material.map = makeHaloTexture(p.glowInner, p.glow);
@@ -465,9 +473,10 @@ const DEFORM_GLSL = `
     vec3 pos,
     float earL, float earR,
     vec2 noseShift, float noseSneerL, float noseSneerR, float noseFlare,
-    float blinkL, float blinkR, float wideL, float wideR,
-    float browL, float browR,
-    float jaw, float smile, float funnel
+    float blinkL, float blinkR, float wideL, float wideR, float squintL, float squintR,
+    float browL, float browR, float browDownL, float browDownR,
+    float cheekPuff, float cheekSquintL, float cheekSquintR,
+    float jaw, float jawX, float smileL, float smileR, float frown, float funnel, float stretch, float mouthX
   ) {
     vec3 p = pos;
 
@@ -480,46 +489,58 @@ const DEFORM_GLSL = `
       p.x += sign(p.x) * eAmt * 0.028 * earRegion;
     }
 
-    // 2. Nose micro-movement: tip shift + wrinkle/sneer + subtle nostril flare
+    // 2. Nose micro-movement: tip shift + wrinkle/sneer + nostril flare
     float noseTipMask = smoothstep(0.22, 0.0, abs(p.x)) * smoothstep(-0.18, 0.02, p.y) * smoothstep(0.28, 0.06, p.y) * smoothstep(0.95, 1.24, p.z);
-    p.x += noseShift.x * 0.085 * noseTipMask;
-    p.y += noseShift.y * 0.065 * noseTipMask;
+    p.x += noseShift.x * 0.09 * noseTipMask;
+    p.y += noseShift.y * 0.07 * noseTipMask;
     float sneerL = smoothstep(0.0, -0.18, p.x) * smoothstep(-0.26, -0.06, p.x) * smoothstep(-0.22, 0.04, p.y) * smoothstep(0.32, 0.08, p.y) * smoothstep(0.88, 1.12, p.z);
     float sneerR = smoothstep(0.0,  0.18, p.x) * smoothstep( 0.26,  0.06, p.x) * smoothstep(-0.22, 0.04, p.y) * smoothstep(0.32, 0.08, p.y) * smoothstep(0.88, 1.12, p.z);
-    p.y += (noseSneerL * sneerL + noseSneerR * sneerR) * 0.065;
+    p.y += (noseSneerL * sneerL + noseSneerR * sneerR) * 0.07;
     float flareMask = smoothstep(0.04, 0.14, abs(p.x)) * smoothstep(0.24, 0.12, abs(p.x)) * smoothstep(-0.14, -0.02, p.y) * smoothstep(0.10, -0.01, p.y) * smoothstep(0.94, 1.16, p.z);
-    p.x += sign(p.x) * noseFlare * 0.045 * flareMask;
+    p.x += sign(p.x) * noseFlare * 0.05 * flareMask;
 
-    // 3. Independent left & right brow lift
-    float browMaskL = smoothstep(-0.04, -0.22, p.x) * smoothstep(-0.62, -0.34, p.x) * smoothstep(0.42, 0.56, p.y) * smoothstep(0.76, 0.60, p.y) * smoothstep(0.78, 1.02, p.z);
-    float browMaskR = smoothstep( 0.04,  0.22, p.x) * smoothstep( 0.62,  0.34, p.x) * smoothstep(0.42, 0.56, p.y) * smoothstep(0.76, 0.60, p.y) * smoothstep(0.78, 1.02, p.z);
-    p.y += (browL * browMaskL + browR * browMaskR) * 0.065;
+    // 3. Independent left & right brow lift + brow furrow/down
+    float browMaskL = smoothstep(-0.02, -0.20, p.x) * smoothstep(-0.62, -0.34, p.x) * smoothstep(0.42, 0.56, p.y) * smoothstep(0.76, 0.60, p.y) * smoothstep(0.78, 1.02, p.z);
+    float browMaskR = smoothstep( 0.02,  0.20, p.x) * smoothstep( 0.62,  0.34, p.x) * smoothstep(0.42, 0.56, p.y) * smoothstep(0.76, 0.60, p.y) * smoothstep(0.78, 1.02, p.z);
+    p.y += ((browL - browDownL * 0.9) * browMaskL + (browR - browDownR * 0.9) * browMaskR) * 0.075;
 
-    // 4. Independent left & right eyelid close/wide deformation around sockets (±0.31, 0.34)
-    float elDist = length((p.xy - vec2(-0.31, 0.34)) / vec2(0.16, 0.11));
-    float erDist = length((p.xy - vec2( 0.31, 0.34)) / vec2(0.16, 0.11));
+    // 4. Cheeks puff & cheek squint (apple lift)
+    float cheekL = smoothstep(-0.14, -0.44, p.x) * smoothstep(-0.78, -0.48, p.x) * smoothstep(-0.48, -0.10, p.y) * smoothstep(0.24, -0.02, p.y) * smoothstep(0.55, 0.92, p.z);
+    float cheekR = smoothstep( 0.14,  0.44, p.x) * smoothstep( 0.78,  0.48, p.x) * smoothstep(-0.48, -0.10, p.y) * smoothstep(0.24, -0.02, p.y) * smoothstep(0.55, 0.92, p.z);
+    p.x += sign(p.x) * cheekPuff * (cheekL + cheekR) * 0.085;
+    p.z += cheekPuff * (cheekL + cheekR) * 0.075;
+    p.y += (cheekSquintL * cheekL + cheekSquintR * cheekR) * 0.045;
+
+    // 5. Independent left & right eyelid close / squint / wide around sockets (±0.31, 0.34)
+    float elDist = length((p.xy - vec2(-0.31, 0.34)) / vec2(0.16, 0.10));
+    float erDist = length((p.xy - vec2( 0.31, 0.34)) / vec2(0.16, 0.10));
     float frontEyes = smoothstep(0.72, 0.94, p.z);
     float elMask = smoothstep(1.25, 0.0, elDist) * frontEyes;
     float erMask = smoothstep(1.25, 0.0, erDist) * frontEyes;
-    p.y = mix(p.y, 0.34, clamp((blinkL * elMask + blinkR * erMask) * 0.65, 0.0, 0.72));
-    p.y += sign(p.y - 0.34) * (wideL * elMask + wideR * erMask) * 0.025;
+    float closeL = clamp(blinkL + squintL * 0.45, 0.0, 1.0);
+    float closeR = clamp(blinkR + squintR * 0.45, 0.0, 1.0);
+    p.y = mix(p.y, 0.34, clamp((closeL * elMask + closeR * erMask) * 0.68, 0.0, 0.75));
+    p.y += sign(p.y - 0.34) * (wideL * elMask + wideR * erMask) * 0.032;
 
-    // 5. Real mouth opening & smile (NO teeth, pure transparent gradient interior!)
-    float frontMouth = smoothstep(0.70, 1.02, p.z);
-    float jawMask = smoothstep(-0.38, -0.58, p.y) * smoothstep(-1.12, -0.78, p.y) * smoothstep(0.62, 0.12, abs(p.x));
-    p.y -= jaw * 0.24 * jawMask * frontMouth;
-    p.z -= jaw * 0.05 * jawMask * frontMouth;
-    // Slight upper lip lift on open mouth/funnel
+    // 6. Full jaw & mouth deformation (jaw open, lateral shift, smile L/R, frown, funnel, stretch — NO teeth!)
+    float frontMouth = smoothstep(0.68, 1.02, p.z);
+    float jawMask = smoothstep(-0.36, -0.58, p.y) * smoothstep(-1.14, -0.80, p.y) * smoothstep(0.64, 0.10, abs(p.x));
+    p.y -= jaw * 0.28 * jawMask * frontMouth;
+    p.z -= jaw * 0.06 * jawMask * frontMouth;
+    p.x += jawX * 0.12 * jawMask * frontMouth;
+
     float upperLip = smoothstep(-0.44, -0.34, p.y) * smoothstep(-0.20, -0.32, p.y) * smoothstep(0.32, 0.04, abs(p.x));
-    p.y += (jaw * 0.05 + funnel * 0.03) * upperLip * frontMouth;
-    // Pucker / funnel narrowing horizontally
-    float puckerMask = smoothstep(-0.62, -0.44, p.y) * smoothstep(-0.24, -0.40, p.y) * smoothstep(0.38, 0.08, abs(p.x));
-    p.x *= (1.0 - funnel * 0.14 * puckerMask * frontMouth);
-    p.z += funnel * 0.05 * puckerMask * frontMouth;
-    // Smile corners lift subtly
-    float corner = smoothstep(0.10, 0.28, abs(p.x)) * smoothstep(0.56, 0.28, abs(p.x)) * smoothstep(-0.62, -0.40, p.y) * smoothstep(-0.20, -0.38, p.y);
-    p.y += smile * 0.075 * corner * frontMouth;
-    p.x += sign(p.x) * smile * 0.04 * corner * frontMouth;
+    p.y += (jaw * 0.06 + funnel * 0.035) * upperLip * frontMouth;
+
+    float puckerMask = smoothstep(-0.64, -0.44, p.y) * smoothstep(-0.22, -0.40, p.y) * smoothstep(0.40, 0.08, abs(p.x));
+    p.x *= (1.0 + (stretch * 0.12 - funnel * 0.18) * puckerMask * frontMouth);
+    p.x += mouthX * 0.10 * puckerMask * frontMouth;
+    p.z += funnel * 0.055 * puckerMask * frontMouth;
+
+    float cL = smoothstep(-0.08, -0.26, p.x) * smoothstep(-0.56, -0.28, p.x) * smoothstep(-0.62, -0.40, p.y) * smoothstep(-0.20, -0.38, p.y);
+    float cR = smoothstep( 0.08,  0.26, p.x) * smoothstep( 0.56,  0.28, p.x) * smoothstep(-0.62, -0.40, p.y) * smoothstep(-0.20, -0.38, p.y);
+    p.y += ((smileL - frown * 0.7) * cL + (smileR - frown * 0.7) * cR) * 0.085 * frontMouth;
+    p.x += (-smileL * cL + smileR * cR) * 0.04 * frontMouth;
 
     return p;
   }
@@ -612,32 +633,35 @@ function makeEyeMaterial(p) {
       varying vec2 vUv;
       void main() {
         vec2 c = (vUv - 0.5) * 2.0;
-        // Independent eyelid open/close height
-        float openH = clamp(0.62 + uWide * 0.34 - uBlink * 0.60, 0.04, 0.98);
-        float eyeMask = (c.x * c.x) / 0.92 + (c.y * c.y) / (openH * openH);
+        // Sleek almond/hooded eye shape matching reference screenshot (independent open/close!)
+        float openH = clamp(0.46 + uWide * 0.42 - uBlink * 0.44, 0.03, 0.92);
+        // Subtle almond taper toward outer/inner corners
+        float almondY = c.y * (1.0 + 0.35 * c.x * c.x);
+        float eyeMask = (c.x * c.x) / 0.96 + (almondY * almondY) / (openH * openH);
         if (eyeMask > 1.0) discard;
-        float edge = smoothstep(1.0, 0.58, eyeMask);
+        float edge = smoothstep(1.0, 0.62, eyeMask);
+        // Luminous cyan-white lash/lid rim glow
+        float rimGlow = smoothstep(0.45, 0.88, eyeMask) * smoothstep(1.0, 0.82, eyeMask);
 
-        // Gaze-shifted iris & pupil
-        vec2 gp = c - uGaze * vec2(0.32, 0.20);
+        // Gaze-shifted pale blue iris & crisp pinpoint dark pupil
+        vec2 gp = c - uGaze * vec2(0.34, 0.18);
         float r = length(gp);
-        float limbus = smoothstep(0.49, 0.43, r);
-        float iris = smoothstep(0.45, 0.36, r);
-        float pupil = smoothstep(0.21, 0.11, r);
+        float iris = smoothstep(0.40, 0.30, r);
+        float pupil = smoothstep(0.17, 0.08, r);
 
-        vec3 sclera = mix(uTop * 0.72, uHi * 1.15, 0.72);
-        vec3 irisCol = mix(uCore * 0.65, uTop * 1.05, smoothstep(0.42, 0.18, r));
-        vec3 pupilCol = vec3(0.03, 0.05, 0.14);
+        vec3 sclera = mix(uTop * 0.92, uHi * 1.25, 0.78);
+        vec3 irisCol = mix(uCore * 0.55, uTop * 1.12, smoothstep(0.38, 0.14, r));
+        vec3 pupilCol = vec3(0.03, 0.06, 0.16);
 
-        vec3 col = mix(sclera, mix(irisCol, vec3(0.08, 0.12, 0.28), 0.35), limbus);
-        col = mix(col, irisCol, iris * 0.85);
-        col = mix(col, pupilCol, pupil * 0.94);
+        vec3 col = mix(sclera, irisCol, iris * 0.82);
+        col = mix(col, pupilCol, pupil * 0.96);
+        col += uHi * rimGlow * 0.85;
 
-        // Crisp corneal specular glint
-        vec2 gl = gp - vec2(0.11, 0.13);
-        col += vec3(1.0) * smoothstep(0.11, 0.0, length(gl)) * 0.92;
+        // Crisp corneal glint
+        vec2 gl = gp - vec2(0.09, 0.09);
+        col += vec3(1.0) * smoothstep(0.10, 0.0, length(gl)) * 0.95;
 
-        float alpha = edge * (0.92 - uBlink * 0.55) * (1.0 - uCalMix);
+        float alpha = edge * (0.94 - uBlink * 0.52) * (1.0 - uCalMix);
         gl_FragColor = vec4(col, alpha);
       }
     `
@@ -710,11 +734,23 @@ async function initThree() {
       uBlinkR: { value: 0 },
       uWideL: { value: 0 },
       uWideR: { value: 0 },
+      uSquintL: { value: 0 },
+      uSquintR: { value: 0 },
       uBrowL: { value: 0 },
       uBrowR: { value: 0 },
+      uBrowDownL: { value: 0 },
+      uBrowDownR: { value: 0 },
+      uCheekPuff: { value: 0 },
+      uCheekSquintL: { value: 0 },
+      uCheekSquintR: { value: 0 },
       uJaw: { value: 0 },
-      uSmile: { value: 0 },
-      uFunnel: { value: 0 }
+      uJawX: { value: 0 },
+      uSmileL: { value: 0 },
+      uSmileR: { value: 0 },
+      uFrown: { value: 0 },
+      uFunnel: { value: 0 },
+      uStretch: { value: 0 },
+      uMouthX: { value: 0 }
     },
     vertexShader: `
       uniform float uEarL;
@@ -727,11 +763,23 @@ async function initThree() {
       uniform float uBlinkR;
       uniform float uWideL;
       uniform float uWideR;
+      uniform float uSquintL;
+      uniform float uSquintR;
       uniform float uBrowL;
       uniform float uBrowR;
+      uniform float uBrowDownL;
+      uniform float uBrowDownR;
+      uniform float uCheekPuff;
+      uniform float uCheekSquintL;
+      uniform float uCheekSquintR;
       uniform float uJaw;
-      uniform float uSmile;
+      uniform float uJawX;
+      uniform float uSmileL;
+      uniform float uSmileR;
+      uniform float uFrown;
       uniform float uFunnel;
+      uniform float uStretch;
+      uniform float uMouthX;
       varying vec3 vNormal;
       varying vec3 vViewDir;
       varying vec3 vLocal;
@@ -741,9 +789,10 @@ async function initThree() {
           position,
           uEarL, uEarR,
           uNoseShift, uNoseSneerL, uNoseSneerR, uNoseFlare,
-          uBlinkL, uBlinkR, uWideL, uWideR,
-          uBrowL, uBrowR,
-          uJaw, uSmile, uFunnel
+          uBlinkL, uBlinkR, uWideL, uWideR, uSquintL, uSquintR,
+          uBrowL, uBrowR, uBrowDownL, uBrowDownR,
+          uCheekPuff, uCheekSquintL, uCheekSquintR,
+          uJaw, uJawX, uSmileL, uSmileR, uFrown, uFunnel, uStretch, uMouthX
         );
         vLocal = def;
         vec4 mv = modelViewMatrix * vec4(def, 1.0);
@@ -757,7 +806,8 @@ async function initThree() {
       uniform float uCalMix;
       uniform float uYaw;
       uniform float uJaw;
-      uniform float uSmile;
+      uniform float uSmileL;
+      uniform float uSmileR;
       uniform vec3 uTop;
       uniform vec3 uCore;
       uniform vec3 uRim;
@@ -771,55 +821,115 @@ async function initThree() {
         vec3 v = normalize(vViewDir + vec3(0.0, 0.0, 0.0001));
 
         float ndv = clamp(abs(dot(n, v)), 0.0, 1.0);
-        float fresnel = pow(max(0.0001, 1.0 - ndv), 1.75);
+        float fresnel = pow(max(0.0001, 1.0 - ndv), 1.72);
 
-        vec3 lKey = normalize(vec3(0.38, 0.56, 0.74));
+        vec3 lKey = normalize(vec3(0.45, 0.56, 0.72));
         vec3 lFill = normalize(vec3(-0.74, -0.18, 0.42));
         float diff = max(0.0, dot(n, lKey)) * 0.78 + max(0.0, dot(n, lFill)) * 0.24;
         vec3 halfV = normalize(lKey + v + vec3(0.0, 0.0, 0.0001));
-        float spec = pow(max(0.0001, dot(n, halfV)), 20.0) * 0.36;
+        float spec = pow(max(0.0001, dot(n, halfV)), 20.0) * 0.40;
 
-        // Vertical electric-blue crown -> soft violet face -> vivid magenta rim & ears
-        float wave = 0.5 + 0.5 * sin(uTime * 0.7 + uYaw * 1.9 + vLocal.x * 0.9);
-        float crownT = smoothstep(-0.75, 1.05, vLocal.y);
-        vec3 bodyTone = mix(uCore, uTop, clamp(crownT * 0.84 + wave * 0.16, 0.0, 1.0));
-        vec3 rimTone = mix(uRim, uTop * 1.15, smoothstep(0.15, 1.25, vLocal.y) * (0.45 + 0.35 * (1.0 - wave)));
+        // Reference look: cyan-blue crown/right side <-> violet-magenta left side/ear/jaw!
+        float sideT = smoothstep(-0.62, 0.58, vLocal.x);
+        float crownT = smoothstep(-0.72, 1.02, vLocal.y);
+        float blueMix = clamp(crownT * 0.58 + sideT * 0.52, 0.0, 1.0);
+        vec3 bodyTone = mix(uCore, uTop, blueMix);
+        vec3 rimTone = mix(uRim, uTop * 1.18, clamp(sideT * 0.65 + crownT * 0.35, 0.0, 1.0));
 
-        // Subtle mouth opening transparency in EXACT same gradient color (ZERO teeth, ZERO white interior!)
-        float mouthX = vLocal.x / 0.28;
-        float mouthY = (vLocal.y + 0.44) / (0.045 + uJaw * 0.18 + uSmile * 0.03);
-        float mouthHole = (mouthX * mouthX + mouthY * mouthY);
-        float inMouth = smoothstep(1.05, 0.45, mouthHole) * smoothstep(0.95, 1.12, vLocal.z) * smoothstep(0.04, 0.18, uJaw + uSmile * 0.4);
-
-        vec3 col = mix(bodyTone * (0.18 + diff * 0.52), rimTone * 1.15, fresnel);
-        col += uHi * spec * 0.42;
-        // Mouth interior stays the exact same gradient palette, just softer/deeper translucent!
-        col = mix(col, bodyTone * 0.35, inMouth * 0.78);
+        vec3 col = mix(bodyTone * (0.18 + diff * 0.56), rimTone * 1.24, fresnel);
+        col += uHi * spec * 0.44;
 
         float neckFade = smoothstep(-1.72, -1.02, vLocal.y);
-        float alpha = (0.14 + diff * 0.16 + fresnel * 0.68) * neckFade * (1.0 - uCalMix * 0.90) * (1.0 - inMouth * 0.48);
+        float alpha = (0.15 + diff * 0.16 + fresnel * 0.70) * neckFade * (1.0 - uCalMix * 0.90);
         gl_FragColor = vec4(col, alpha);
       }
     `
   });
 
-  // Base subtle inner pass so nose/ears/cheekbones read with crisp 3D depth over pure #000000
+  // Base translucent holographic head mesh
   headMesh.material = headMat;
   twinGroup.add(headMesh);
 
-  // Full 3D Eyes (realistic eyeball + iris + pupil + glint) placed cleanly inside face.glb sockets
+  // Full 3D Eyes (almond-shaped glowing cyan-white sclera + blue iris + crisp pupil + glint)
   eyeMatL = makeEyeMaterial(p);
   eyeMatR = makeEyeMaterial(p);
-  const eyeGeo = new THREE.PlaneGeometry(0.28, 0.16);
+  const eyeGeo = new THREE.PlaneGeometry(0.28, 0.13);
   eyeL = new THREE.Mesh(eyeGeo, eyeMatL);
   eyeR = new THREE.Mesh(eyeGeo, eyeMatR);
-  eyeL.position.set(-0.305, 0.345, 0.955);
+  eyeL.position.set(-0.305, 0.345, 0.968);
   eyeL.rotation.y = -0.18;
-  eyeR.position.set(0.305, 0.345, 0.955);
+  eyeR.position.set(0.305, 0.345, 0.968);
   eyeR.rotation.y = 0.18;
   eyeL.renderOrder = 3;
   eyeR.renderOrder = 3;
   twinGroup.add(eyeL, eyeR);
+
+  // Expressive Glowing Lip Rim + Smooth Hollow Translucent Mouth Cavity (NO TEETH, NO WHITE INTERIOR!)
+  mouthMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.NormalBlending,
+    uniforms: {
+      uTop: { value: new THREE.Vector3(...p.top) },
+      uCore: { value: new THREE.Vector3(...p.core) },
+      uRim: { value: new THREE.Vector3(...p.rim) },
+      uHi: { value: new THREE.Vector3(...p.hi) },
+      uJaw: { value: 0 },
+      uSmile: { value: 0 },
+      uFrown: { value: 0 },
+      uFunnel: { value: 0 },
+      uCalMix: { value: 0 }
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uTop;
+      uniform vec3 uCore;
+      uniform vec3 uRim;
+      uniform vec3 uHi;
+      uniform float uJaw;
+      uniform float uSmile;
+      uniform float uFrown;
+      uniform float uFunnel;
+      uniform float uCalMix;
+      varying vec2 vUv;
+      void main() {
+        vec2 c = (vUv - 0.5) * 2.0;
+        // Curved mouth corners respond live to smile / frown / funnel
+        c.y -= (c.x * c.x) * (uSmile * 0.28 - uFrown * 0.25 - uFunnel * 0.10);
+        float w = clamp(0.76 + uSmile * 0.20 - uFunnel * 0.34, 0.30, 0.96);
+        float h = clamp(0.06 + uJaw * 0.78 + uSmile * 0.10, 0.05, 0.88);
+        // Slightly fuller rounded bottom lip curve matching screenshot
+        float shape = (c.x * c.x) / (w * w) + (c.y * c.y) / (h * h);
+        if (shape > 1.18) discard;
+
+        // Bright glowing lavender-white outer lip rim outline
+        float lipRim = smoothstep(0.55, 0.86, shape) * smoothstep(1.18, 0.88, shape);
+        // Smooth translucent violet-blue hollow interior (NO teeth, NO white fill!)
+        float interior = smoothstep(0.92, 0.50, shape);
+        // Subtle inner rounded tongue depth in the SAME violet-blue gradient!
+        vec2 tPos = (c - vec2(0.0, -0.32 * h)) / vec2(0.52 * w, 0.42 * h);
+        float tongueTint = smoothstep(1.0, 0.15, dot(tPos, tPos)) * smoothstep(0.14, 0.45, uJaw);
+
+        vec3 cavityCol = mix(uCore * 0.28, mix(uRim, uCore, 0.5) * 0.68, tongueTint * 0.72);
+        vec3 rimCol = mix(uRim, uHi, 0.68);
+        vec3 col = mix(cavityCol, rimCol, lipRim);
+
+        float openVis = smoothstep(0.02, 0.14, uJaw + uSmile * 0.45 + uFunnel * 0.35);
+        float alpha = (interior * 0.82 * openVis + lipRim * (0.28 + 0.68 * openVis)) * (1.0 - uCalMix);
+        gl_FragColor = vec4(col, alpha);
+      }
+    `
+  });
+  mouthMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.36), mouthMat);
+  mouthMesh.position.set(0.0, -0.445, 1.125);
+  mouthMesh.renderOrder = 3;
+  twinGroup.add(mouthMesh);
 
   // Floating small dots / particles drifting organically around the head (10,500 soft Gaussian dots)
   const pGeo = createFloatingParticles(geo, 10500);
@@ -846,11 +956,23 @@ async function initThree() {
       uBlinkR: { value: 0 },
       uWideL: { value: 0 },
       uWideR: { value: 0 },
+      uSquintL: { value: 0 },
+      uSquintR: { value: 0 },
       uBrowL: { value: 0 },
       uBrowR: { value: 0 },
+      uBrowDownL: { value: 0 },
+      uBrowDownR: { value: 0 },
+      uCheekPuff: { value: 0 },
+      uCheekSquintL: { value: 0 },
+      uCheekSquintR: { value: 0 },
       uJaw: { value: 0 },
-      uSmile: { value: 0 },
-      uFunnel: { value: 0 }
+      uJawX: { value: 0 },
+      uSmileL: { value: 0 },
+      uSmileR: { value: 0 },
+      uFrown: { value: 0 },
+      uFunnel: { value: 0 },
+      uStretch: { value: 0 },
+      uMouthX: { value: 0 }
     },
     vertexShader: `
       attribute vec3 aNormal;
@@ -876,11 +998,23 @@ async function initThree() {
       uniform float uBlinkR;
       uniform float uWideL;
       uniform float uWideR;
+      uniform float uSquintL;
+      uniform float uSquintR;
       uniform float uBrowL;
       uniform float uBrowR;
+      uniform float uBrowDownL;
+      uniform float uBrowDownR;
+      uniform float uCheekPuff;
+      uniform float uCheekSquintL;
+      uniform float uCheekSquintR;
       uniform float uJaw;
-      uniform float uSmile;
+      uniform float uJawX;
+      uniform float uSmileL;
+      uniform float uSmileR;
+      uniform float uFrown;
       uniform float uFunnel;
+      uniform float uStretch;
+      uniform float uMouthX;
       varying vec3 vColor;
       varying float vAlpha;
       ${DEFORM_GLSL}
@@ -889,9 +1023,10 @@ async function initThree() {
           position,
           uEarL, uEarR,
           uNoseShift, uNoseSneerL, uNoseSneerR, uNoseFlare,
-          uBlinkL, uBlinkR, uWideL, uWideR,
-          uBrowL, uBrowR,
-          uJaw, uSmile, uFunnel
+          uBlinkL, uBlinkR, uWideL, uWideR, uSquintL, uSquintR,
+          uBrowL, uBrowR, uBrowDownL, uBrowDownR,
+          uCheekPuff, uCheekSquintL, uCheekSquintR,
+          uJaw, uJawX, uSmileL, uSmileR, uFrown, uFunnel, uStretch, uMouthX
         );
 
         // Organic floating motion for drifting dots around the 3D head
@@ -1057,11 +1192,23 @@ function syncUniforms(u, now) {
   u.uBlinkR.value = state.blinkR;
   u.uWideL.value = state.wideL;
   u.uWideR.value = state.wideR;
+  u.uSquintL.value = state.squintL;
+  u.uSquintR.value = state.squintR;
   u.uBrowL.value = state.browL;
   u.uBrowR.value = state.browR;
+  u.uBrowDownL.value = state.browDownL;
+  u.uBrowDownR.value = state.browDownR;
+  u.uCheekPuff.value = state.cheekPuff;
+  u.uCheekSquintL.value = state.cheekSquintL;
+  u.uCheekSquintR.value = state.cheekSquintR;
   u.uJaw.value = state.jaw;
-  u.uSmile.value = state.smile;
+  u.uJawX.value = state.jawX;
+  u.uSmileL.value = state.smileL;
+  u.uSmileR.value = state.smileR;
+  u.uFrown.value = state.frown;
   u.uFunnel.value = state.funnel;
+  u.uStretch.value = state.stretch;
+  u.uMouthX.value = state.mouthX;
 }
 
 let lastVidTime = -1;
@@ -1084,11 +1231,13 @@ function renderLoop() {
             return c ? c.score : 0;
           };
 
-          // Independent left/right eye blinks, widens, and gaze
+          // Independent left/right eye blinks, widens, squints & gaze
           state.blinkL += (getBS("eyeBlinkLeft") - state.blinkL) * 0.62;
           state.blinkR += (getBS("eyeBlinkRight") - state.blinkR) * 0.62;
           state.wideL += (getBS("eyeWideLeft") - state.wideL) * 0.48;
           state.wideR += (getBS("eyeWideRight") - state.wideR) * 0.48;
+          state.squintL += (getBS("eyeSquintLeft") - state.squintL) * 0.48;
+          state.squintR += (getBS("eyeSquintRight") - state.squintR) * 0.48;
           const glx = getBS("eyeLookOutLeft") - getBS("eyeLookInLeft");
           const gly = getBS("eyeLookUpLeft") - getBS("eyeLookDownLeft");
           const grx = getBS("eyeLookInRight") - getBS("eyeLookOutRight");
@@ -1098,12 +1247,24 @@ function renderLoop() {
           state.gazeRX += (Math.max(-1, Math.min(1, grx)) - state.gazeRX) * 0.42;
           state.gazeRY += (Math.max(-1, Math.min(1, gry)) - state.gazeRY) * 0.42;
 
-          // Independent brows + mouth (no teeth!)
+          // Full brows, cheeks, jaw & mouth (NO teeth!)
+          state.browInner += (getBS("browInnerUp") - state.browInner) * 0.45;
           state.browL += ((getBS("browInnerUp") * 0.6 + getBS("browOuterUpLeft")) - state.browL) * 0.45;
           state.browR += ((getBS("browInnerUp") * 0.6 + getBS("browOuterUpRight")) - state.browR) * 0.45;
-          state.jaw += (getBS("jawOpen") - state.jaw) * 0.56;
-          state.smile += (((getBS("mouthSmileLeft") + getBS("mouthSmileRight")) * 0.5) - state.smile) * 0.45;
+          state.browDownL += (getBS("browDownLeft") - state.browDownL) * 0.45;
+          state.browDownR += (getBS("browDownRight") - state.browDownR) * 0.45;
+          state.cheekPuff += (getBS("cheekPuff") - state.cheekPuff) * 0.45;
+          state.cheekSquintL += (getBS("cheekSquintLeft") - state.cheekSquintL) * 0.45;
+          state.cheekSquintR += (getBS("cheekSquintRight") - state.cheekSquintR) * 0.45;
+
+          state.jaw += (getBS("jawOpen") - state.jaw) * 0.58;
+          state.jawX += ((getBS("jawRight") - getBS("jawLeft")) - state.jawX) * 0.45;
+          state.smileL += (getBS("mouthSmileLeft") - state.smileL) * 0.45;
+          state.smileR += (getBS("mouthSmileRight") - state.smileR) * 0.45;
+          state.frown += (((getBS("mouthFrownLeft") + getBS("mouthFrownRight")) * 0.5) - state.frown) * 0.45;
           state.funnel += (Math.max(getBS("mouthFunnel"), getBS("mouthPucker")) - state.funnel) * 0.45;
+          state.stretch += (((getBS("mouthStretchLeft") + getBS("mouthStretchRight")) * 0.5) - state.stretch) * 0.45;
+          state.mouthX += ((getBS("mouthRight") - getBS("mouthLeft")) - state.mouthX) * 0.45;
 
           // Nose micro-movements: sneer + nostril flare + subtle landmark tip offset relative to bridge
           state.noseSneerL += (getBS("noseSneerLeft") - state.noseSneerL) * 0.52;
@@ -1191,6 +1352,16 @@ function renderLoop() {
     eyeMatR.uniforms.uWide.value = state.wideR;
     eyeMatR.uniforms.uGaze.value.set(state.gazeRX, state.gazeRY);
     eyeMatR.uniforms.uCalMix.value = calMix;
+  }
+  if (mouthMat && mouthMesh) {
+    const smileAvg = (state.smileL + state.smileR) * 0.5;
+    mouthMat.uniforms.uJaw.value = state.jaw;
+    mouthMat.uniforms.uSmile.value = smileAvg;
+    mouthMat.uniforms.uFrown.value = state.frown;
+    mouthMat.uniforms.uFunnel.value = state.funnel;
+    mouthMat.uniforms.uCalMix.value = calMix;
+    mouthMesh.position.x = state.mouthX * 0.08 + state.jawX * 0.05;
+    mouthMesh.position.y = -0.445 - state.jaw * 0.075;
   }
   if (haloSprite) {
     const pulse = 1.0 + Math.sin(now * 0.0016) * 0.03 + calMix * 0.4;

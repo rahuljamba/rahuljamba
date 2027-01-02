@@ -518,9 +518,9 @@ function sampleMeshParticles(geo, count) {
     let py = w * pos[i0 + 1] + u * pos[i1 + 1] + v * pos[i2 + 1];
     let pz = w * pos[i0 + 2] + u * pos[i1 + 2] + v * pos[i2 + 2];
 
-    const backScatter = pz < -0.15 ? Math.pow(Math.random(), 2.2) * 0.14 : 0.0;
-    const neckScatter = py < -0.76 ? Math.pow(Math.random(), 1.8) * 0.22 * Math.min(1, (-0.76 - py) / 0.45) : 0.0;
-    const lift = (Math.random() - 0.15) * 0.012 + backScatter + neckScatter;
+    const backScatter = pz < -0.15 ? Math.pow(Math.random(), 2.0) * 0.22 : 0.0;
+    const neckScatter = py < -0.74 ? Math.pow(Math.random(), 1.6) * 0.28 * Math.min(1, (-0.74 - py) / 0.45) : 0.0;
+    const lift = (Math.random() * 0.008) + backScatter + neckScatter;
     px += (nx / nl) * lift;
     py += (ny / nl) * lift - neckScatter * 0.45;
     pz += (nz / nl) * lift;
@@ -539,7 +539,8 @@ function sampleMeshParticles(geo, count) {
     outVortex[i * 3 + 1] = (Math.random() - 0.35) * 3.4;
     outVortex[i * 3 + 2] = Math.sin(va) * vr;
 
-    outSize[i] = pz > 0.20 ? (0.68 + Math.random() * 0.72) : (0.55 + Math.random() * 0.65);
+    // Larger, softer Gaussian dust grains (>=1.5px) so moving the head never causes sub-pixel sparkling/moiré
+    outSize[i] = pz > 0.20 ? (1.25 + Math.random() * 1.15) : (1.10 + Math.random() * 1.05);
     outSeed[i] = Math.random() * 6.28318;
   }
 
@@ -579,7 +580,45 @@ const EXPR_GLSL = `
   }
 `;
 
-// Build radiant holographic 3D human head matching TouchDesigner presence aesthetic
+// Build sculpted anatomical outer ear (pinna: helix rim + concha hollow + lobe)
+function createSculptedEarGeometry(side) {
+  const geo = new THREE.SphereGeometry(1, 24, 28);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i);
+    let y = pos.getY(i);
+    let z = pos.getZ(i);
+
+    // Flatten into ear shape: taller vertically, slightly swept back
+    let ex = x * 0.068;
+    let ey = y * 0.215;
+    let ez = z * 0.125;
+
+    // Wider upper helix, narrower rounded lower lobe
+    const widthScale = y > 0 ? (1.0 + y * 0.22) : (1.0 + y * 0.30);
+    ez *= Math.max(0.55, widthScale);
+    // Curve outer edge away from skull slightly
+    const rOuter = Math.hypot(ey / 0.215, ez / 0.125);
+    if (x * side > 0) {
+      // Sculpt inner concha depression
+      const concha = Math.exp(-((ey + 0.02) * (ey + 0.02) / 0.012 + (ez - 0.01) * (ez - 0.01) / 0.005));
+      ex -= side * concha * 0.036;
+      // Raised outer helix rim
+      const rim = Math.exp(-((rOuter - 0.85) * (rOuter - 0.85)) / 0.05);
+      ex += side * rim * 0.018;
+    }
+    // Slight backward sweep
+    ez -= Math.max(0, ey) * 0.18;
+    // Slight flare outward at top/back
+    ex += side * Math.max(0, -ez) * 0.22;
+
+    pos.setXYZ(i, ex, ey, ez);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+// Build radiant holographic 3D human head matching original video (smooth anti-aliased surface, sculpted ears, crisp nose, live eyes & mouth)
 function buildParticleHead(shellGeo) {
   twinGroup = new THREE.Group();
   scene.add(twinGroup);
@@ -587,28 +626,29 @@ function buildParticleHead(shellGeo) {
   const p = PALETTES[activePalette];
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-  // 1. Subtle atmospheric silhouette glow (tight violet/blue bloom behind the head)
+  // 1. Subtle atmospheric silhouette glow behind the head
   const haloMat = new THREE.SpriteMaterial({
     map: makeHaloTexture(p.glowInner, p.glow),
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
-    opacity: 0.42
+    opacity: 0.44
   });
   haloSprite = new THREE.Sprite(haloMat);
-  haloSprite.position.set(0, 0.04, -1.15);
-  haloSprite.scale.set(2.75, 3.15, 1);
+  haloSprite.position.set(0, 0.02, -1.15);
+  haloSprite.scale.set(2.95, 3.25, 1);
   scene.add(haloSprite);
 
-  // 2. Real Anatomical Human Head Fresnel + Velvety Micro-Stipple Holographic Shell
+  // 2. Real Anatomical Human Head Smooth Fresnel Holographic Shell (NO harsh hash grain -> zero flicker when moving!)
   headMeshMat = new THREE.ShaderMaterial({
     transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
+    depthWrite: true,
+    blending: THREE.NormalBlending,
     side: THREE.FrontSide,
     uniforms: {
       uTime: { value: 0 },
       uCalMix: { value: 0 },
+      uYaw: { value: 0 },
       uJaw: { value: 0 },
       uSmile: { value: 0 },
       uBlinkL: { value: 0 },
@@ -641,6 +681,7 @@ function buildParticleHead(shellGeo) {
     fragmentShader: `
       uniform float uTime;
       uniform float uCalMix;
+      uniform float uYaw;
       uniform vec3 uTop;
       uniform vec3 uCore;
       uniform vec3 uRim;
@@ -648,48 +689,61 @@ function buildParticleHead(shellGeo) {
       varying vec3 vNormal;
       varying vec3 vViewDir;
       varying vec3 vLocal;
-      float hash(vec3 p) {
-        p = fract(p * 0.3183099 + 0.1);
-        p *= 17.0;
-        return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
-      }
       void main() {
         vec3 n = normalize(vNormal + vec3(0.0, 0.0, 0.0001));
         vec3 v = normalize(vViewDir + vec3(0.0, 0.0, 0.0001));
-        vec3 lKey = normalize(vec3(0.32, 0.58, 0.75));
-        vec3 lRim = normalize(vec3(-0.72, -0.25, 0.45));
+        vec3 lKey = normalize(vec3(0.42, 0.56, 0.72));
+        vec3 lFill = normalize(vec3(-0.75, -0.18, 0.42));
 
         float ndv = clamp(dot(n, v), 0.0, 1.0);
-        float fresnel = pow(max(0.0001, 1.0 - ndv), 1.95);
-        float diff = max(0.0, dot(n, lKey)) * 0.78 + max(0.0, dot(n, lRim)) * 0.22;
+        float fresnel = pow(max(0.0001, 1.0 - ndv), 1.85);
+        float diff = max(0.0, dot(n, lKey)) * 0.78 + max(0.0, dot(n, lFill)) * 0.24;
         vec3 halfV = normalize(lKey + v + vec3(0.0, 0.0, 0.0001));
-        float spec = pow(max(0.0001, dot(n, halfV)), 22.0) * 0.42;
+        float spec = pow(max(0.0001, dot(n, halfV)), 18.0) * 0.42;
 
-        // Vertical blue-crown -> violet-mid -> magenta-jaw/rim gradient (matching reference!)
-        float crownT = smoothstep(-0.35, 0.78, vLocal.y);
-        vec3 bodyCol = mix(uCore, uTop, crownT);
-        vec3 rimCol = mix(uRim, uTop * 1.18, smoothstep(0.15, 0.95, vLocal.y));
-        vec3 col = mix(bodyCol * (0.26 + diff * 0.76), rimCol * 1.28, fresnel);
-        col += uHi * spec * 0.72;
+        // Emphasize nose bridge & nostrils cleanly so nose reads clearly from straight-on AND profile!
+        float noseBridge = smoothstep(0.14, 0.0, abs(vLocal.x)) * smoothstep(-0.26, -0.05, vLocal.y) * smoothstep(0.28, 0.04, vLocal.y) * smoothstep(0.75, 0.96, vLocal.z);
+        float noseSideShade = smoothstep(0.03, 0.14, abs(vLocal.x)) * smoothstep(0.24, 0.11, abs(vLocal.x)) * smoothstep(-0.25, -0.06, vLocal.y) * smoothstep(0.25, 0.04, vLocal.y) * smoothstep(0.72, 0.88, vLocal.z);
 
-        // Fine holographic stipple grain clinging to skin surface
-        float grain = hash(floor(vLocal * 135.0));
-        float stipple = 0.76 + 0.48 * grain;
-        col *= stipple;
+        // Smooth dynamic holographic shift as head turns (matches cyan-blue <-> violet <-> magenta in original video!)
+        float wave = 0.5 + 0.5 * sin(uTime * 0.75 + uYaw * 1.8 + vLocal.x * 0.9);
+        float crownT = smoothstep(-0.42, 0.82, vLocal.y);
+        vec3 faceTone = mix(uCore, uTop, crownT * 0.82 + wave * 0.18);
+        vec3 rimTone = mix(uRim, uTop * 1.16, smoothstep(0.22, 0.98, vLocal.y) * (0.45 + 0.35 * (1.0 - wave)));
+
+        // Darken core slightly so normal shading (nose, eye sockets, cheekbones, lips, ears) pops clearly!
+        vec3 baseShade = faceTone * (0.20 + diff * 0.78 - noseSideShade * 0.24);
+        vec3 col = mix(baseShade, rimTone * 1.32, fresnel);
+        col += uHi * (spec * 0.65 + noseBridge * 0.28);
 
         float neckFade = smoothstep(-1.22, -0.70, vLocal.y);
-        float alpha = (0.14 + diff * 0.16 + fresnel * 0.68) * neckFade * (1.0 - uCalMix * 0.90);
+        float alpha = (0.76 + fresnel * 0.22) * neckFade * (1.0 - uCalMix * 0.92);
         gl_FragColor = vec4(col, alpha);
       }
     `
   });
   headMesh = new THREE.Mesh(shellGeo, headMeshMat);
+  headMesh.renderOrder = 1;
   twinGroup.add(headMesh);
 
-  // 3. Expressive Glowing Holographic Eyes (bright cyan-white sclera + soft iris/pupil, live gaze & blink!)
+  // Add sculpted left & right outer ears (BodyParts3D skin lacks pinnae!)
+  const earGeoL = createSculptedEarGeometry(-1);
+  const earGeoR = createSculptedEarGeometry(1);
+  const earL = new THREE.Mesh(earGeoL, headMeshMat);
+  const earR = new THREE.Mesh(earGeoR, headMeshMat);
+  earL.position.set(-0.735, 0.03, -0.09);
+  earL.rotation.set(0.06, -0.22, 0.08);
+  earR.position.set(0.695, 0.025, -0.09);
+  earR.rotation.set(0.06, 0.22, -0.08);
+  earL.renderOrder = 1;
+  earR.renderOrder = 1;
+  twinGroup.add(earL, earR);
+
+  // 3. Expressive Glowing Holographic Eyes (properly positioned on surface, never clipped behind skin!)
   const makeEyeMat = () => new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
+    depthTest: true,
     blending: THREE.NormalBlending,
     uniforms: {
       uHi: { value: new THREE.Vector3(...p.hi) },
@@ -714,27 +768,24 @@ function buildParticleHead(shellGeo) {
       varying vec2 vUv;
       void main() {
         vec2 p = (vUv - 0.5) * 2.0;
-        // Eyelid height responds live to blink & eyeWide
-        float openH = clamp(0.68 + uWide * 0.32 - uBlink * 0.64, 0.05, 1.0);
-        float eyeShape = (p.x * p.x) / 0.92 + (p.y * p.y) / (openH * openH);
+        float openH = clamp(0.66 + uWide * 0.34 - uBlink * 0.62, 0.05, 1.0);
+        float eyeShape = (p.x * p.x) / 0.90 + (p.y * p.y) / (openH * openH);
         if (eyeShape > 1.0) discard;
-        float edge = smoothstep(1.0, 0.58, eyeShape);
+        float edge = smoothstep(1.0, 0.55, eyeShape);
 
-        // Gaze-shifted iris & dark pupil
         vec2 gp = p - uGaze * vec2(0.28, 0.16);
         float r = length(gp);
         float iris = smoothstep(0.46, 0.36, r);
         float pupil = smoothstep(0.22, 0.12, r);
         vec3 sclera = uHi * 1.15;
-        vec3 irisCol = vec3(0.32, 0.66, 0.98);
+        vec3 irisCol = vec3(0.32, 0.68, 1.0);
         vec3 pupilCol = vec3(0.08, 0.14, 0.34);
-        vec3 col = mix(sclera, irisCol, iris * 0.68);
+        vec3 col = mix(sclera, irisCol, iris * 0.65);
         col = mix(col, pupilCol, pupil * 0.85);
-        // Tiny specular glint
         vec2 gl = gp - vec2(0.11, 0.12);
         col += vec3(1.0) * smoothstep(0.10, 0.0, length(gl)) * 0.9;
 
-        float alpha = edge * (0.94 - uBlink * 0.62) * (1.0 - uCalMix);
+        float alpha = edge * (0.95 - uBlink * 0.62) * (1.0 - uCalMix);
         gl_FragColor = vec4(col, alpha);
       }
     `
@@ -745,16 +796,19 @@ function buildParticleHead(shellGeo) {
   eyeMatR = makeEyeMat();
   eyeL = new THREE.Mesh(eyePlane, eyeMatL);
   eyeR = new THREE.Mesh(eyePlane, eyeMatR);
-  eyeL.position.set(-0.278, 0.128, 0.725);
+  eyeL.position.set(-0.278, 0.128, 0.745);
   eyeL.rotation.y = -0.22;
-  eyeR.position.set(0.272, 0.119, 0.722);
+  eyeR.position.set(0.272, 0.119, 0.742);
   eyeR.rotation.y = 0.22;
+  eyeL.renderOrder = 3;
+  eyeR.renderOrder = 3;
   twinGroup.add(eyeL, eyeR);
 
-  // 4. Expressive Openable Mouth + Glowing Upper Teeth Arc (mirrors jawOpen, funnel, & smile!)
+  // 4. Expressive Openable Mouth + Glowing Upper Teeth Arc (sits cleanly in front of skin z=0.89!)
   mouthMat = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
+    depthTest: true,
     blending: THREE.NormalBlending,
     uniforms: {
       uHi: { value: new THREE.Vector3(...p.hi) },
@@ -779,7 +833,6 @@ function buildParticleHead(shellGeo) {
       varying vec2 vUv;
       void main() {
         vec2 p = (vUv - 0.5) * 2.0;
-        // Slight upward smile curve at corners
         p.y -= (p.x * p.x) * (uSmile * 0.24 - uFunnel * 0.12);
         float w = clamp(0.76 + uSmile * 0.22 - uFunnel * 0.34, 0.32, 1.0);
         float h = clamp(0.08 + uJaw * 0.78 + uSmile * 0.18, 0.06, 0.92);
@@ -787,24 +840,24 @@ function buildParticleHead(shellGeo) {
         if (mShape > 1.0) discard;
         float edge = smoothstep(1.0, 0.52, mShape);
 
-        // Dark mouth cavity + crisp glowing upper teeth row
         float showTeeth = smoothstep(0.08, 0.26, uSmile + uJaw * 0.85);
         float upperBand = smoothstep(-0.08, 0.18, p.y / max(0.15, h)) * smoothstep(0.85, 0.42, p.y / max(0.15, h));
         float teeth = upperBand * showTeeth * (1.0 - smoothstep(0.75, 0.95, abs(p.x) / max(0.2, w)));
         vec3 cavity = vec3(0.08, 0.05, 0.18);
         vec3 col = mix(cavity, uHi * 1.15, teeth * 0.95);
 
-        float alpha = edge * clamp(0.18 + uJaw * 0.78 + uSmile * 0.68, 0.0, 0.92) * (1.0 - uCalMix);
+        float alpha = edge * clamp(0.22 + uJaw * 0.75 + uSmile * 0.68, 0.0, 0.94) * (1.0 - uCalMix);
         gl_FragColor = vec4(col, alpha);
       }
     `
   });
   mouthMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.28), mouthMat);
-  mouthMesh.position.set(0.0, -0.455, 0.855);
+  mouthMesh.position.set(0.0, -0.445, 0.912);
+  mouthMesh.renderOrder = 3;
   twinGroup.add(mouthMesh);
 
-  // 5. 38,000 Ultra-Fine Holographic Micro-Particles clinging across the REAL human head
-  const pGeo = sampleMeshParticles(shellGeo, 38000);
+  // 5. 16,000 Soft Anti-Aliased Holographic Halo/Trail Dust Particles (smooth aura, zero harsh flickering!)
+  const pGeo = sampleMeshParticles(shellGeo, 16000);
   particleMat = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
@@ -813,6 +866,7 @@ function buildParticleHead(shellGeo) {
       uTime: { value: 0 },
       uCalMix: { value: 0 },
       uPixelRatio: { value: dpr },
+      uYaw: { value: 0 },
       uJaw: { value: 0 },
       uSmile: { value: 0 },
       uBlinkL: { value: 0 },
@@ -832,6 +886,7 @@ function buildParticleHead(shellGeo) {
       uniform float uTime;
       uniform float uCalMix;
       uniform float uPixelRatio;
+      uniform float uYaw;
       uniform float uJaw;
       uniform float uSmile;
       uniform float uBlinkL;
@@ -848,7 +903,8 @@ function buildParticleHead(shellGeo) {
       void main() {
         vec3 pos = applyFaceExpr(position, uJaw, uSmile, uBlinkL, uBlinkR, uBrow);
 
-        float drift = sin(uTime * 1.4 + aSeed) * 0.004;
+        // Smooth ambient breathing off surface (no harsh jitter!)
+        float drift = sin(uTime * 0.9 + aSeed) * 0.008;
         pos += aNormal * drift;
 
         float angle = uCalMix * (uTime * 2.4 + length(aVortex) * 1.5);
@@ -861,22 +917,23 @@ function buildParticleHead(shellGeo) {
         vec3 viewN = normalize(normalMatrix * aNormal + vec3(0.0, 0.0, 0.0001));
         vec3 viewD = normalize(-mv.xyz + vec3(0.0, 0.0, 0.0001));
         float ndv = clamp(abs(dot(viewN, viewD)), 0.0, 1.0);
-        float fresnel = pow(max(0.0001, 1.0 - ndv), 1.55);
+        float fresnel = pow(max(0.0001, 1.0 - ndv), 1.65);
 
         gl_Position = projectionMatrix * mv;
-        gl_PointSize = aSize * uPixelRatio * (1.0 + uCalMix * 0.65) * (5.6 / max(1.0, -mv.z));
+        // Minimum soft point size prevents sub-pixel moiré sparkling during head rotation
+        gl_PointSize = max(1.6 * uPixelRatio, aSize * uPixelRatio * (1.0 + uCalMix * 0.5) * (6.0 / max(1.0, -mv.z)));
 
-        float crownT = smoothstep(-0.35, 0.78, position.y);
-        vec3 bodyCol = mix(uCore, uTop, crownT);
-        vec3 rimCol = mix(uRim, uTop * 1.15, smoothstep(0.15, 0.95, position.y));
+        float wave = 0.5 + 0.5 * sin(uTime * 0.75 + uYaw * 1.8 + position.x * 0.9);
+        float crownT = smoothstep(-0.42, 0.82, position.y);
+        vec3 bodyCol = mix(uCore, uTop, crownT * 0.8 + wave * 0.2);
+        vec3 rimCol = mix(uRim, uTop * 1.15, smoothstep(0.2, 0.95, position.y));
         vec3 baseCol = mix(bodyCol, rimCol, fresnel);
 
         vColor = mix(baseCol, mix(uVortex, uRim, 0.35), uCalMix);
 
-        float neckFade = smoothstep(-1.26, -0.72, position.y);
-        float twinkle = 0.72 + 0.28 * sin(uTime * 3.4 + aSeed * 5.0);
-        float facingAlpha = mix(0.24, 0.88, clamp(0.32 + 0.68 * max(0.0, dot(viewN, viewD)) + fresnel * 0.6, 0.0, 1.0));
-        vAlpha = neckFade * twinkle * mix(facingAlpha, 0.82, uCalMix);
+        float neckFade = smoothstep(-1.26, -0.70, position.y);
+        float rimBoost = 0.22 + 0.78 * fresnel;
+        vAlpha = neckFade * mix(0.18 * rimBoost + 0.06, 0.80, uCalMix);
       }
     `,
     fragmentShader: `
@@ -885,17 +942,19 @@ function buildParticleHead(shellGeo) {
       void main() {
         float d = length(gl_PointCoord - 0.5);
         if (d >= 0.495) discard;
-        float glow = pow(max(0.0001, 1.0 - d * 2.0), 2.3);
+        // Ultra-soft Gaussian dot falloff eliminates hard edges & flicker
+        float glow = exp(-d * d * 14.0);
         gl_FragColor = vec4(vColor, glow * vAlpha);
       }
     `
   });
 
   particleSystem = new THREE.Points(pGeo, particleMat);
+  particleSystem.renderOrder = 2;
   twinGroup.add(particleSystem);
 
   // Subtle ambient cosmic stardust
-  const DUST = 1100;
+  const DUST = 900;
   const dPos = new Float32Array(DUST * 3);
   for (let i = 0; i < DUST; i++) {
     dPos[i * 3] = (Math.random() - 0.5) * 9.0;
@@ -904,7 +963,7 @@ function buildParticleHead(shellGeo) {
   }
   const dGeo = new THREE.BufferGeometry();
   dGeo.setAttribute("position", new THREE.BufferAttribute(dPos, 3));
-  const dMat = new THREE.PointsMaterial({ color: 0xa5b4fc, size: 0.022, transparent: true, opacity: 0.36, blending: THREE.AdditiveBlending, depthWrite: false });
+  const dMat = new THREE.PointsMaterial({ color: 0xa5b4fc, size: 0.022, transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending, depthWrite: false });
   dustSystem = new THREE.Points(dGeo, dMat);
   scene.add(dustSystem);
 }
@@ -1111,6 +1170,7 @@ function renderLoop() {
   if (headMeshMat) {
     headMeshMat.uniforms.uTime.value = now * 0.001;
     headMeshMat.uniforms.uCalMix.value = calMix;
+    headMeshMat.uniforms.uYaw.value = head.ry;
     headMeshMat.uniforms.uJaw.value = head.jaw;
     headMeshMat.uniforms.uSmile.value = head.smile;
     headMeshMat.uniforms.uBlinkL.value = head.blinkL;
@@ -1120,6 +1180,7 @@ function renderLoop() {
   if (particleMat) {
     particleMat.uniforms.uTime.value = now * 0.001;
     particleMat.uniforms.uCalMix.value = calMix;
+    particleMat.uniforms.uYaw.value = head.ry;
     particleMat.uniforms.uJaw.value = head.jaw;
     particleMat.uniforms.uSmile.value = head.smile;
     particleMat.uniforms.uBlinkL.value = head.blinkL;

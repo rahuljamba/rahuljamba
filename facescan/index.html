@@ -27,6 +27,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
 <style>
   :root {
     --bg: #05060a;
@@ -319,22 +327,26 @@
 </div>
 
 <script type="module">
-const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+
 const MP_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
 const MP_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
 const FACE_MODEL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+const BASIS_PATH = "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/basis/";
+const FACECAP_URL = "/facescan/assets/facecap.glb"; // root-relative for Vercel cleanUrls
 
 const PALETTES = [
-  { name: "Holo",   top: [0.22, 0.56, 1.00], core: [0.46, 0.44, 1.00], rim: [0.84, 0.28, 0.96], hi: [0.88, 0.97, 1.00], vortex: [0.92, 0.28, 0.92], glow: "rgba(138, 62, 245, 0.34)", glowInner: "rgba(56, 148, 255, 0.28)" },
-  { name: "Violet", top: [0.68, 0.40, 1.00], core: [0.82, 0.38, 0.98], rim: [0.32, 0.56, 1.00], hi: [0.97, 0.88, 1.00], vortex: [0.22, 0.91, 1.00], glow: "rgba(196, 60, 242, 0.36)", glowInner: "rgba(116, 86, 245, 0.26)" },
-  { name: "Matrix", top: [0.16, 0.92, 0.62], core: [0.24, 0.98, 0.42], rim: [0.06, 0.68, 0.42], hi: [0.86, 1.00, 0.90], vortex: [0.65, 1.00, 0.65], glow: "rgba(38, 220, 96, 0.28)",  glowInner: "rgba(24, 165, 92, 0.22)" },
-  { name: "Solar",  top: [1.00, 0.82, 0.32], core: [1.00, 0.58, 0.24], rim: [0.98, 0.24, 0.36], hi: [1.00, 0.96, 0.84], vortex: [1.00, 0.55, 0.10], glow: "rgba(245, 108, 28, 0.32)", glowInner: "rgba(245, 185, 58, 0.24)" }
+  { name: "Holo",   top: [0.24, 0.56, 1.00], core: [0.54, 0.34, 0.96], rim: [0.84, 0.28, 0.98], hi: [0.88, 0.97, 1.00], vortex: [0.92, 0.28, 0.92], glow: "rgba(138, 62, 245, 0.42)", glowInner: "rgba(56, 148, 255, 0.34)", keyHex: 0x6ea8ff, rimHex: 0xc852ff },
+  { name: "Violet", top: [0.68, 0.40, 1.00], core: [0.82, 0.34, 0.96], rim: [0.32, 0.56, 1.00], hi: [0.97, 0.88, 1.00], vortex: [0.22, 0.91, 1.00], glow: "rgba(196, 60, 242, 0.44)", glowInner: "rgba(116, 86, 245, 0.32)", keyHex: 0xc084fc, rimHex: 0x38bdf8 },
+  { name: "Matrix", top: [0.16, 0.92, 0.62], core: [0.22, 0.90, 0.42], rim: [0.06, 0.70, 0.42], hi: [0.86, 1.00, 0.90], vortex: [0.65, 1.00, 0.65], glow: "rgba(38, 220, 96, 0.32)",  glowInner: "rgba(24, 165, 92, 0.24)",  keyHex: 0x4ade80, rimHex: 0x10b981 },
+  { name: "Solar",  top: [1.00, 0.82, 0.32], core: [1.00, 0.54, 0.22], rim: [0.98, 0.24, 0.36], hi: [1.00, 0.96, 0.84], vortex: [1.00, 0.55, 0.10], glow: "rgba(245, 108, 28, 0.36)", glowInner: "rgba(245, 185, 58, 0.28)", keyHex: 0xfbbf24, rimHex: 0xf43f5e }
 ];
 
-// MediaPipe FaceMesh key rings
+// MediaPipe FaceMesh contour rings for right webcam pane
 const OVAL_LOOP = [10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109,10];
-const OVAL_OPEN = OVAL_LOOP.slice(0, -1); // 36 unique boundary vertices
-const JAW_ARC = [132,58,172,136,150,149,176,148,152,377,400,378,379,365,397,288,361]; // 17 chin/jaw verts
 const LEFT_EYE = [33,7,163,144,145,153,154,155,133,173,157,158,159,160,161,246,33];
 const RIGHT_EYE = [362,382,381,380,374,373,390,249,263,466,388,387,386,385,384,398,362];
 const LIPS_OUTER = [61,146,91,181,84,17,314,405,321,375,291,409,270,269,267,0,37,39,40,185,61];
@@ -343,55 +355,26 @@ const NOSE_LINE = [168,6,197,195,5,4,1,19,94,2];
 const BROW_L = [70,63,105,66,107];
 const BROW_R = [300,293,334,296,336];
 
-const LEFT_EYE_SET = new Set(LEFT_EYE);
-const RIGHT_EYE_SET = new Set(RIGHT_EYE);
-const INNER_LIPS_SET = new Set(LIPS_INNER);
-
 const $ = id => document.getElementById(id);
 const video = $("video");
 const glCanvas = $("gl-canvas");
 const camCanvas = $("cam-canvas");
 const camCtx = camCanvas.getContext("2d");
 
-let THREE = null, renderer = null, scene = null, camera = null;
-let twinGroup = null, haloSprite = null;
-let holoMat = null;
-let faceGeo = null, faceMesh = null;
-let craniumGeo = null, craniumMesh = null;
-let neckGeo = null, neckMesh = null;
-let earL = null, earR = null;
-let eyeL = null, eyeR = null, eyeMatL = null, eyeMatR = null;
-let mouthCavity = null, mouthMat = null;
-let dustSystem = null;
-let trailGeo = null, trailPoints = null, trailMat = null;
+let renderer = null, scene = null, camera = null;
+let twinGroup = null, headRoot = null, headMesh = null;
+let eyeMeshL = null, eyeMeshR = null, teethMesh = null;
+let headMat = null, holoUniforms = null;
+let eyeMat = null, teethMat = null;
+let keyLight = null, rimLight = null, haloSprite = null;
+let dustSystem = null, vortexSystem = null, vortexMat = null;
 let faceTracker = null;
 let running = false;
 
-// Live smoothed landmarks (468 face points in normalized local 3D space)
-const NUM_VERTS = 468;
-const smoothPts = new Float32Array(NUM_VERTS * 3);
-let hasSmoothPts = false;
-
-// Live trail particle arrays (soft motion-wake particles stitched to your real face & neck!)
-const TRAIL_COUNT = 5200;
-const trailPos = new Float32Array(TRAIL_COUNT * 3);
-const trailBaseIdx = new Uint16Array(TRAIL_COUNT);
-const trailOffset = new Float32Array(TRAIL_COUNT * 3);
-const trailVortex = new Float32Array(TRAIL_COUNT * 3);
-const trailSeed = new Float32Array(TRAIL_COUNT);
-const trailSize = new Float32Array(TRAIL_COUNT);
-const trailAlphaScale = new Float32Array(TRAIL_COUNT);
-
-// Head pose & blendshapes
-const head = {
-  rx: 0, ry: 0, rz: 0,
-  jaw: 0, smile: 0, funnel: 0,
-  blinkL: 0, blinkR: 0, wideL: 0, wideR: 0,
-  gazeX: 0, gazeY: 0,
-  velX: 0, velY: 0,
-  lastNoseX: 0.5, lastNoseY: 0.5,
-  found: false
-};
+// Live tracked state (smoothed blendshapes + head pose)
+const blendTarget = {};
+const blendSmooth = {};
+const head = { rx: 0, ry: 0, rz: 0, found: false };
 let latestLms = null;
 let activePalette = 0;
 
@@ -426,22 +409,23 @@ for (const btn of document.querySelectorAll("[data-pal]")) {
     activePalette = Number(btn.dataset.pal);
     for (const b of document.querySelectorAll("[data-pal]")) b.classList.toggle("active", b === btn);
     const p = PALETTES[activePalette];
-    if (holoMat) {
-      holoMat.uniforms.uTop.value.set(...p.top);
-      holoMat.uniforms.uCore.value.set(...p.core);
-      holoMat.uniforms.uRim.value.set(...p.rim);
-      holoMat.uniforms.uHi.value.set(...p.hi);
+    if (holoUniforms) {
+      holoUniforms.uTop.value.set(...p.top);
+      holoUniforms.uCore.value.set(...p.core);
+      holoUniforms.uRim.value.set(...p.rim);
+      holoUniforms.uHi.value.set(...p.hi);
     }
-    if (trailMat) {
-      trailMat.uniforms.uTop.value.set(...p.top);
-      trailMat.uniforms.uCore.value.set(...p.core);
-      trailMat.uniforms.uRim.value.set(...p.rim);
-      trailMat.uniforms.uVortex.value.set(...p.vortex);
+    if (keyLight) keyLight.color.setHex(p.keyHex);
+    if (rimLight) rimLight.color.setHex(p.rimHex);
+    if (eyeMat) eyeMat.emissive.setRGB(...p.hi);
+    if (teethMat) teethMat.emissive.setRGB(...p.hi);
+    if (vortexMat) {
+      vortexMat.uniforms.uTop.value.set(...p.top);
+      vortexMat.uniforms.uCore.value.set(...p.core);
+      vortexMat.uniforms.uRim.value.set(...p.rim);
+      vortexMat.uniforms.uVortex.value.set(...p.vortex);
     }
-    if (eyeMatL) eyeMatL.uniforms.uHi.value.set(...p.hi);
-    if (eyeMatR) eyeMatR.uniforms.uHi.value.set(...p.hi);
-    if (mouthMat) mouthMat.uniforms.uHi.value.set(...p.hi);
-    if (haloSprite && THREE) {
+    if (haloSprite) {
       if (haloSprite.material.map) haloSprite.material.map.dispose();
       haloSprite.material.map = makeHaloTexture(p.glowInner, p.glow);
     }
@@ -462,305 +446,146 @@ window.addEventListener("keydown", e => {
   if (e.key === "c" || e.key === "C") startCalibration();
 });
 
-// Derive exact MediaPipe FaceMesh triangles directly from official FACE_LANDMARKS_TESSELATION edges
-// (3 mutually connected vertices -> 1 real canonical triangle; skip inner eye & mouth hole triangles!)
-function buildMediaPipeTriangles(connections) {
-  const adj = Array.from({ length: NUM_VERTS }, () => new Set());
-  for (const c of connections) {
-    const a = c.start, b = c.end;
-    if (a < NUM_VERTS && b < NUM_VERTS && a !== b) {
-      adj[a].add(b);
-      adj[b].add(a);
-    }
-  }
-  const tris = [];
-  for (let a = 0; a < NUM_VERTS; a++) {
-    for (const b of adj[a]) {
-      if (b <= a) continue;
-      for (const c of adj[b]) {
-        if (c <= b || !adj[a].has(c)) continue;
-        // Punch clean openings ONLY for the actual inner mouth hole & eye sockets
-        if (INNER_LIPS_SET.has(a) && INNER_LIPS_SET.has(b) && INNER_LIPS_SET.has(c)) continue;
-        if (LEFT_EYE_SET.has(a) && LEFT_EYE_SET.has(b) && LEFT_EYE_SET.has(c)) continue;
-        if (RIGHT_EYE_SET.has(a) && RIGHT_EYE_SET.has(b) && RIGHT_EYE_SET.has(c)) continue;
-        tris.push(a, b, c);
-      }
-    }
-  }
-  return new Uint16Array(tris);
+// Create the custom Fresnel Blue->Violet->Magenta Holographic Material compatible with ALL 52 ARKit morph targets!
+function createHoloHeadMaterial(p) {
+  holoUniforms = {
+    uTime: { value: 0 },
+    uCalMix: { value: 0 },
+    uYaw: { value: 0 },
+    uMinY: { value: -1.0 },
+    uMaxY: { value: 1.0 },
+    uTop: { value: new THREE.Vector3(...p.top) },
+    uCore: { value: new THREE.Vector3(...p.core) },
+    uRim: { value: new THREE.Vector3(...p.rim) },
+    uHi: { value: new THREE.Vector3(...p.hi) }
+  };
+
+  const mat = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    roughness: 0.42,
+    metalness: 0.12,
+    transparent: true,
+    opacity: 0.96,
+    depthWrite: true
+  });
+
+  mat.onBeforeCompile = shader => {
+    Object.assign(shader.uniforms, holoUniforms);
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", `#include <common>
+varying vec3 vHoloLocal;
+varying vec3 vHoloViewPos;`)
+      .replace(
+        "#include <project_vertex>",
+        `vHoloLocal = transformed;
+#include <project_vertex>
+vHoloViewPos = -mvPosition.xyz;`
+      );
+
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        "#include <common>",
+        `#include <common>
+        uniform float uTime;
+        uniform float uCalMix;
+        uniform float uYaw;
+        uniform float uMinY;
+        uniform float uMaxY;
+        uniform vec3 uTop;
+        uniform vec3 uCore;
+        uniform vec3 uRim;
+        uniform vec3 uHi;
+        varying vec3 vHoloLocal;
+        varying vec3 vHoloViewPos;`
+      )
+      .replace(
+        "#include <dithering_fragment>",
+        `
+        vec3 hN = normalize(normal + vec3(0.0, 0.0, 0.0001));
+        vec3 hV = normalize(vHoloViewPos + vec3(0.0, 0.0, 0.0001));
+        float hNdv = clamp(dot(hN, hV), 0.0, 1.0);
+        float hFres = pow(max(0.0001, 1.0 - hNdv), 1.95);
+
+        vec3 hKey = normalize(vec3(0.45, 0.58, 0.72));
+        vec3 hRim = normalize(vec3(-0.78, -0.15, 0.42));
+        float hDiff = max(0.0, dot(hN, hKey)) * 0.78 + max(0.0, dot(hN, hRim)) * 0.28;
+        vec3 hHalf = normalize(hKey + hV + vec3(0.0, 0.0, 0.0001));
+        float hSpec = pow(max(0.0001, dot(hN, hHalf)), 22.0) * 0.48;
+
+        // Vertical electric-blue crown -> soft violet face -> vivid magenta/violet rim & ears (auto-normalized!)
+        float yNorm = clamp((vHoloLocal.y - uMinY) / max(0.0001, uMaxY - uMinY), 0.0, 1.0);
+        float hWave = 0.5 + 0.5 * sin(uTime * 0.75 + uYaw * 2.0 + vHoloLocal.x * 1.1);
+        float crownT = smoothstep(0.32, 0.90, yNorm);
+        vec3 bodyCol = mix(uCore, uTop, clamp(crownT * 0.82 + hWave * 0.18, 0.0, 1.0));
+        vec3 rimCol = mix(uRim, uTop * 1.18, smoothstep(0.55, 1.0, yNorm) * (0.45 + 0.35 * (1.0 - hWave)));
+
+        vec3 finalCol = mix(bodyCol * (0.20 + hDiff * 0.82), rimCol * 1.38, hFres);
+        finalCol += uHi * hSpec * 0.65;
+
+        // Smooth fade at bottom 16% edge of neck/shoulders
+        float neckFade = smoothstep(0.0, 0.18, yNorm);
+        float alpha = (0.78 + hFres * 0.22) * neckFade * (1.0 - uCalMix * 0.92);
+        gl_FragColor = vec4(finalCol, alpha);
+        #include <dithering_fragment>
+        `
+      );
+  };
+  return mat;
 }
 
-// Sculpted anatomical outer ear (pinna) attached live to temple/jaw landmarks 234 & 454
-function createSculptedEarGeometry(side) {
-  const geo = new THREE.SphereGeometry(1, 20, 24);
-  const pos = geo.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
-    let ex = x * 0.068;
-    const ey = y * 0.22;
-    let ez = z * 0.13;
-    const wScale = y > 0 ? 1.0 + y * 0.22 : 1.0 + y * 0.30;
-    ez *= Math.max(0.55, wScale);
-    const rOuter = Math.hypot(ey / 0.22, ez / 0.13);
-    if (x * side > 0) {
-      const concha = Math.exp(-((ey + 0.02) * (ey + 0.02) / 0.012 + (ez - 0.01) * (ez - 0.01) / 0.005));
-      ex -= side * concha * 0.036;
-      const rim = Math.exp(-((rOuter - 0.85) * (rOuter - 0.85)) / 0.05);
-      ex += side * rim * 0.018;
-    }
-    ez -= Math.max(0, ey) * 0.18;
-    ex += side * Math.max(0, -ez) * 0.20;
-    pos.setXYZ(i, ex, ey, ez);
-  }
-  geo.computeVertexNormals();
-  return geo;
-}
-
-// Dynamic seamless back-of-head cranium extruded directly behind the live OVAL_OPEN boundary
-const CRANIUM_RINGS = 10;
-const OVAL_N = OVAL_OPEN.length; // 36
-function buildCraniumIndex() {
-  const idx = [];
-  for (let r = 0; r < CRANIUM_RINGS; r++) {
-    for (let i = 0; i < OVAL_N; i++) {
-      const iNext = (i + 1) % OVAL_N;
-      const a = r * OVAL_N + i;
-      const b = r * OVAL_N + iNext;
-      const c = (r + 1) * OVAL_N + i;
-      const d = (r + 1) * OVAL_N + iNext;
-      idx.push(a, c, b, b, c, d);
-    }
-  }
-  return new Uint16Array(idx);
-}
-
-// Dynamic smooth neck + shoulders collar extruded directly beneath the live JAW_ARC landmarks
-const NECK_RINGS = 10;
-const JAW_N = JAW_ARC.length; // 17
-function buildNeckIndex() {
-  const idx = [];
-  for (let r = 0; r < NECK_RINGS; r++) {
-    for (let i = 0; i < JAW_N - 1; i++) {
-      const a = r * JAW_N + i;
-      const b = a + 1;
-      const c = (r + 1) * JAW_N + i;
-      const d = c + 1;
-      idx.push(a, c, b, b, c, d);
-    }
-  }
-  return new Uint16Array(idx);
-}
-
-function initHoloScene(connections) {
-  twinGroup = new THREE.Group();
-  scene.add(twinGroup);
-
-  const p = PALETTES[activePalette];
+// Build swirling cosmic vortex + ambient stardust particles (soft Gaussian, zero flicker!)
+function buildParticles(p) {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-  // 1. Subtle deep indigo/violet atmospheric backdrop behind the head
-  const haloMat = new THREE.SpriteMaterial({
-    map: makeHaloTexture(p.glowInner, p.glow),
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    opacity: 0.42
-  });
-  haloSprite = new THREE.Sprite(haloMat);
-  haloSprite.position.set(0, 0.05, -1.6);
-  haloSprite.scale.set(3.2, 3.6, 1);
-  scene.add(haloSprite);
-
-  // 2. Shared smooth anti-aliased Holographic Fresnel shader (zero hash grain -> ZERO flicker!)
-  holoMat = new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: true,
-    side: THREE.DoubleSide,
-    uniforms: {
-      uTime: { value: 0 },
-      uCalMix: { value: 0 },
-      uYaw: { value: 0 },
-      uTop: { value: new THREE.Vector3(...p.top) },
-      uCore: { value: new THREE.Vector3(...p.core) },
-      uRim: { value: new THREE.Vector3(...p.rim) },
-      uHi: { value: new THREE.Vector3(...p.hi) }
-    },
-    vertexShader: `
-      varying vec3 vNormal;
-      varying vec3 vViewDir;
-      varying vec3 vLocal;
-      void main() {
-        vLocal = position;
-        vec4 mv = modelViewMatrix * vec4(position, 1.0);
-        vNormal = normalize(normalMatrix * normal + vec3(0.0, 0.0, 0.0001));
-        vViewDir = normalize(-mv.xyz + vec3(0.0, 0.0, 0.0001));
-        gl_Position = projectionMatrix * mv;
-      }
-    `,
-    fragmentShader: `
-      uniform float uTime;
-      uniform float uCalMix;
-      uniform float uYaw;
-      uniform vec3 uTop;
-      uniform vec3 uCore;
-      uniform vec3 uRim;
-      uniform vec3 uHi;
-      varying vec3 vNormal;
-      varying vec3 vViewDir;
-      varying vec3 vLocal;
-      void main() {
-        vec3 n = normalize(vNormal + vec3(0.0, 0.0, 0.0001));
-        if (!gl_FrontFacing) n = -n;
-        vec3 v = normalize(vViewDir + vec3(0.0, 0.0, 0.0001));
-        vec3 lKey = normalize(vec3(0.38, 0.56, 0.74));
-        vec3 lFill = normalize(vec3(-0.72, -0.15, 0.44));
-
-        float ndv = clamp(abs(dot(n, v)), 0.0, 1.0);
-        float fresnel = pow(max(0.0001, 1.0 - ndv), 1.85);
-        float diff = max(0.0, dot(n, lKey)) * 0.78 + max(0.0, dot(n, lFill)) * 0.24;
-        vec3 halfV = normalize(lKey + v + vec3(0.0, 0.0, 0.0001));
-        float spec = pow(max(0.0001, dot(n, halfV)), 20.0) * 0.45;
-
-        // Smooth dynamic holographic wave (blue crown -> lavender face -> violet/magenta rim)
-        float wave = 0.5 + 0.5 * sin(uTime * 0.8 + uYaw * 2.0 + vLocal.x * 1.1);
-        float crownT = smoothstep(-0.35, 0.85, vLocal.y);
-        vec3 bodyTone = mix(uCore, uTop, crownT * 0.8 + wave * 0.2);
-        vec3 rimTone = mix(uRim, uTop * 1.15, smoothstep(0.25, 1.0, vLocal.y) * (0.45 + 0.35 * (1.0 - wave)));
-
-        vec3 col = mix(bodyTone * (0.20 + diff * 0.78), rimTone * 1.32, fresnel);
-        col += uHi * spec * 0.65;
-
-        float neckFade = smoothstep(-1.55, -0.82, vLocal.y);
-        float alpha = (0.76 + fresnel * 0.22) * neckFade * (1.0 - uCalMix * 0.92);
-        gl_FragColor = vec4(col, alpha);
-      }
-    `
-  });
-
-  // 3. Live 468-landmark deformed MediaPipe Face Mesh (exact real user geometry!)
-  faceGeo = new THREE.BufferGeometry();
-  faceGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(NUM_VERTS * 3), 3));
-  const triIndices = buildMediaPipeTriangles(connections);
-  faceGeo.setIndex(new THREE.BufferAttribute(triIndices, 1));
-  faceMesh = new THREE.Mesh(faceGeo, holoMat);
-  faceMesh.renderOrder = 2;
-  twinGroup.add(faceMesh);
-
-  // 4. Seamless back-of-head cranium shell stitched directly to OVAL_OPEN
-  craniumGeo = new THREE.BufferGeometry();
-  craniumGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array((CRANIUM_RINGS + 1) * OVAL_N * 3), 3));
-  craniumGeo.setIndex(new THREE.BufferAttribute(buildCraniumIndex(), 1));
-  craniumMesh = new THREE.Mesh(craniumGeo, holoMat);
-  craniumMesh.renderOrder = 1;
-  twinGroup.add(craniumMesh);
-
-  // 5. Smooth fading neck + shoulders collar stitched directly below JAW_ARC
-  neckGeo = new THREE.BufferGeometry();
-  neckGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array((NECK_RINGS + 1) * JAW_N * 3), 3));
-  neckGeo.setIndex(new THREE.BufferAttribute(buildNeckIndex(), 1));
-  neckMesh = new THREE.Mesh(neckGeo, holoMat);
-  neckMesh.renderOrder = 1;
-  twinGroup.add(neckMesh);
-
-  // 6. Sculpted left & right outer ears anchored to live landmarks 234 & 454
-  earL = new THREE.Mesh(createSculptedEarGeometry(-1), holoMat);
-  earR = new THREE.Mesh(createSculptedEarGeometry(1), holoMat);
-  earL.renderOrder = 1;
-  earR.renderOrder = 1;
-  twinGroup.add(earL, earR);
-
-  // 7. Expressive glowing eyeballs positioned right behind the real eyelid cutouts!
-  const makeEyeMat = () => new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.NormalBlending,
-    uniforms: {
-      uHi: { value: new THREE.Vector3(...p.hi) },
-      uBlink: { value: 0 },
-      uGaze: { value: new THREE.Vector2(0, 0) },
-      uCalMix: { value: 0 }
-    },
-    vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `
-      uniform vec3 uHi; uniform float uBlink; uniform vec2 uGaze; uniform float uCalMix;
-      varying vec2 vUv;
-      void main() {
-        vec2 p = (vUv - 0.5) * 2.0;
-        float r2 = dot(p, p);
-        if (r2 > 1.0) discard;
-        vec2 gp = p - uGaze * vec2(0.32, 0.22);
-        float r = length(gp);
-        float iris = smoothstep(0.46, 0.34, r);
-        float pupil = smoothstep(0.22, 0.10, r);
-        vec3 col = mix(uHi * 1.18, vec3(0.30, 0.68, 1.0), iris * 0.7);
-        col = mix(col, vec3(0.08, 0.14, 0.36), pupil * 0.85);
-        vec2 gl = gp - vec2(0.11, 0.12);
-        col += vec3(1.0) * smoothstep(0.12, 0.0, length(gl)) * 0.9;
-        gl_FragColor = vec4(col, (1.0 - smoothstep(0.7, 1.0, r2)) * (0.96 - uBlink * 0.75) * (1.0 - uCalMix));
-      }
-    `
-  });
-  eyeMatL = makeEyeMat();
-  eyeMatR = makeEyeMat();
-  eyeL = new THREE.Mesh(new THREE.PlaneGeometry(0.20, 0.13), eyeMatL);
-  eyeR = new THREE.Mesh(new THREE.PlaneGeometry(0.20, 0.13), eyeMatR);
-  eyeL.renderOrder = 1;
-  eyeR.renderOrder = 1;
-  twinGroup.add(eyeL, eyeR);
-
-  // 8. Dark mouth cavity + glowing upper teeth arc sitting directly behind the real openable LIPS_INNER hole!
-  mouthMat = new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.NormalBlending,
-    uniforms: {
-      uHi: { value: new THREE.Vector3(...p.hi) },
-      uOpen: { value: 0 },
-      uCalMix: { value: 0 }
-    },
-    vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `
-      uniform vec3 uHi; uniform float uOpen; uniform float uCalMix;
-      varying vec2 vUv;
-      void main() {
-        vec2 p = (vUv - 0.5) * 2.0;
-        float e = dot(p, p);
-        if (e > 1.0) discard;
-        // Glowing upper teeth band inside the open mouth cavity
-        float teeth = smoothstep(0.05, 0.25, p.y) * smoothstep(0.88, 0.45, p.y) * smoothstep(0.88, 0.55, abs(p.x));
-        vec3 col = mix(vec3(0.05, 0.03, 0.14), uHi * 1.15, teeth * smoothstep(0.05, 0.25, uOpen));
-        gl_FragColor = vec4(col, (1.0 - smoothstep(0.72, 1.0, e)) * (0.92 * smoothstep(0.02, 0.12, uOpen)) * (1.0 - uCalMix));
-      }
-    `
-  });
-  mouthCavity = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.28), mouthMat);
-  mouthCavity.renderOrder = 1;
-  twinGroup.add(mouthCavity);
-
-  // 9. Soft anti-aliased Holographic Halo & Calibration Vortex Dust (ZERO sub-pixel flicker!)
-  for (let i = 0; i < TRAIL_COUNT; i++) {
-    trailBaseIdx[i] = Math.floor(Math.random() * NUM_VERTS);
-    const driftBack = Math.pow(Math.random(), 1.8) * 0.65;
-    trailOffset[i * 3] = (Math.random() - 0.5) * 0.18;
-    trailOffset[i * 3 + 1] = (Math.random() - 0.5) * 0.18;
-    trailOffset[i * 3 + 2] = -driftBack;
-    const va = Math.random() * Math.PI * 2;
-    const vr = 0.8 + Math.random() * 2.9;
-    trailVortex[i * 3] = Math.cos(va) * vr;
-    trailVortex[i * 3 + 1] = (Math.random() - 0.4) * 3.4;
-    trailVortex[i * 3 + 2] = Math.sin(va) * vr;
-    trailSeed[i] = Math.random() * 6.28318;
-    trailSize[i] = 1.6 + Math.random() * 1.8;
-    trailAlphaScale[i] = 0.12 + 0.52 * (1.0 - Math.min(1, driftBack / 0.65));
+  // Subtle ambient stardust behind head
+  const DUST = 950;
+  const dPos = new Float32Array(DUST * 3);
+  for (let i = 0; i < DUST; i++) {
+    dPos[i * 3] = (Math.random() - 0.5) * 9.0;
+    dPos[i * 3 + 1] = (Math.random() - 0.5) * 6.0;
+    dPos[i * 3 + 2] = -1.6 - Math.random() * 4.0;
   }
-  trailGeo = new THREE.BufferGeometry();
-  trailGeo.setAttribute("position", new THREE.BufferAttribute(trailPos, 3));
-  trailGeo.setAttribute("aVortex", new THREE.BufferAttribute(trailVortex, 3));
-  trailGeo.setAttribute("aSize", new THREE.BufferAttribute(trailSize, 1));
-  trailGeo.setAttribute("aAlpha", new THREE.BufferAttribute(trailAlphaScale, 1));
-  trailGeo.setAttribute("aSeed", new THREE.BufferAttribute(trailSeed, 1));
+  const dGeo = new THREE.BufferGeometry();
+  dGeo.setAttribute("position", new THREE.BufferAttribute(dPos, 3));
+  const dMat = new THREE.PointsMaterial({ color: 0xa5b4fc, size: 0.022, transparent: true, opacity: 0.36, blending: THREE.AdditiveBlending, depthWrite: false });
+  dustSystem = new THREE.Points(dGeo, dMat);
+  scene.add(dustSystem);
 
-  trailMat = new THREE.ShaderMaterial({
+  // Soft holographic aura + calibration vortex cloud (swirls violently during 5s calibration!)
+  const VCOUNT = 9000;
+  const vBase = new Float32Array(VCOUNT * 3);
+  const vDir = new Float32Array(VCOUNT * 3);
+  const vSize = new Float32Array(VCOUNT);
+  const vSeed = new Float32Array(VCOUNT);
+
+  for (let i = 0; i < VCOUNT; i++) {
+    const u = Math.random();
+    const v = Math.random();
+    const th = u * Math.PI * 2;
+    const ph = Math.acos(2 * v - 1);
+    const rx = 0.72 + Math.random() * 0.28;
+    const ry = 0.96 + Math.random() * 0.34;
+    const rz = 0.80 + Math.random() * 0.30;
+    vBase[i * 3] = Math.sin(ph) * Math.cos(th) * rx;
+    vBase[i * 3 + 1] = Math.cos(ph) * ry - 0.02;
+    vBase[i * 3 + 2] = Math.sin(ph) * Math.sin(th) * rz;
+
+    const va = Math.random() * Math.PI * 2;
+    const vr = 0.9 + Math.random() * 2.8;
+    vDir[i * 3] = Math.cos(va) * vr;
+    vDir[i * 3 + 1] = (Math.random() - 0.35) * 3.2;
+    vDir[i * 3 + 2] = Math.sin(va) * vr;
+    vSize[i] = 1.6 + Math.random() * 2.0;
+    vSeed[i] = Math.random() * 6.28318;
+  }
+
+  const vGeo = new THREE.BufferGeometry();
+  vGeo.setAttribute("position", new THREE.BufferAttribute(vBase, 3));
+  vGeo.setAttribute("aVortex", new THREE.BufferAttribute(vDir, 3));
+  vGeo.setAttribute("aSize", new THREE.BufferAttribute(vSize, 1));
+  vGeo.setAttribute("aSeed", new THREE.BufferAttribute(vSeed, 1));
+
+  vortexMat = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
@@ -776,7 +601,6 @@ function initHoloScene(connections) {
     vertexShader: `
       attribute vec3 aVortex;
       attribute float aSize;
-      attribute float aAlpha;
       attribute float aSeed;
       uniform float uTime;
       uniform float uCalMix;
@@ -789,7 +613,10 @@ function initHoloScene(connections) {
       varying float vAlpha;
       void main() {
         vec3 pos = position;
-        float angle = uCalMix * (uTime * 2.5 + length(aVortex) * 1.4);
+        float drift = sin(uTime * 0.9 + aSeed) * 0.04;
+        pos += normalize(pos + vec3(0.0, 0.0, 0.0001)) * drift;
+
+        float angle = uCalMix * (uTime * 2.6 + length(aVortex) * 1.45);
         mat2 rot = mat2(cos(angle), -sin(angle), sin(angle), cos(angle));
         vec3 swirled = aVortex;
         swirled.xz = rot * swirled.xz;
@@ -799,10 +626,11 @@ function initHoloScene(connections) {
         gl_Position = projectionMatrix * mv;
         gl_PointSize = max(2.0 * uPixelRatio, aSize * uPixelRatio * (1.0 + uCalMix * 0.5) * (5.2 / max(1.0, -mv.z)));
 
-        float t = smoothstep(-0.6, 0.8, position.y);
-        vec3 base = mix(uRim, mix(uCore, uTop, t), 0.5 + 0.5 * sin(aSeed + uTime * 0.8));
-        vColor = mix(base, mix(uVortex, uRim, 0.35), uCalMix);
-        vAlpha = mix(aAlpha * 0.55, 0.82, uCalMix);
+        float t = smoothstep(-0.6, 0.85, position.y);
+        vec3 auraCol = mix(uRim, mix(uCore, uTop, t), 0.5 + 0.5 * sin(aSeed + uTime * 0.7));
+        vColor = mix(auraCol, mix(uVortex, uRim, 0.35), uCalMix);
+        // Subtle dreamy aura when idle, explosive nebula during calibration!
+        vAlpha = mix(0.20, 0.82, uCalMix);
       }
     `,
     fragmentShader: `
@@ -815,171 +643,137 @@ function initHoloScene(connections) {
       }
     `
   });
-  trailPoints = new THREE.Points(trailGeo, trailMat);
-  trailPoints.renderOrder = 3;
-  twinGroup.add(trailPoints);
 
-  // Subtle ambient cosmic stardust
-  const DUST = 900;
-  const dPos = new Float32Array(DUST * 3);
-  for (let i = 0; i < DUST; i++) {
-    dPos[i * 3] = (Math.random() - 0.5) * 9.0;
-    dPos[i * 3 + 1] = (Math.random() - 0.5) * 6.0;
-    dPos[i * 3 + 2] = -1.6 - Math.random() * 4.0;
-  }
-  const dGeo = new THREE.BufferGeometry();
-  dGeo.setAttribute("position", new THREE.BufferAttribute(dPos, 3));
-  const dMat = new THREE.PointsMaterial({ color: 0xa5b4fc, size: 0.022, transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending, depthWrite: false });
-  dustSystem = new THREE.Points(dGeo, dMat);
-  scene.add(dustSystem);
+  vortexSystem = new THREE.Points(vGeo, vortexMat);
+  twinGroup.add(vortexSystem);
 }
 
-// Update the live 3D holographic head directly from the user's real 478 MediaPipe landmarks!
-function updateLiveFaceGeometry(lms, aspect, now) {
-  const nose = lms[1];
-  const topH = lms[10], chin = lms[152];
-  const cx = (lms[234].x + lms[454].x) * 0.5;
-  const cy = (topH.y + chin.y) * 0.5;
-  const faceH = Math.max(0.08, Math.hypot((topH.x - chin.x) * aspect, topH.y - chin.y));
-  const sc = 1.68 / faceH; // Keep hologram at steady hero size regardless of webcam distance
-
-  // Subtle velocity wake for motion trail particles
-  const dvx = (nose.x - head.lastNoseX) * 8.0;
-  const dvy = (nose.y - head.lastNoseY) * 8.0;
-  head.velX += (dvx - head.velX) * 0.25;
-  head.velY += (dvy - head.velY) * 0.25;
-  head.lastNoseX = nose.x;
-  head.lastNoseY = nose.y;
-
-  const alpha = hasSmoothPts ? 0.52 : 1.0;
-  const fArr = faceGeo.attributes.position.array;
-  const cz = lms[1].z * aspect;
-  for (let i = 0; i < NUM_VERTS; i++) {
-    const p = lms[i];
-    const tx = -(p.x - cx) * aspect * sc * calibratedWidthScale;
-    const ty = -(p.y - cy) * sc;
-    const tz = -(p.z * aspect - cz) * sc * 0.92 + 0.55;
-    smoothPts[i * 3]     += (tx - smoothPts[i * 3]) * alpha;
-    smoothPts[i * 3 + 1] += (ty - smoothPts[i * 3 + 1]) * alpha;
-    smoothPts[i * 3 + 2] += (tz - smoothPts[i * 3 + 2]) * alpha;
-    fArr[i * 3]     = smoothPts[i * 3];
-    fArr[i * 3 + 1] = smoothPts[i * 3 + 1];
-    fArr[i * 3 + 2] = smoothPts[i * 3 + 2];
-  }
-  hasSmoothPts = true;
-  faceGeo.attributes.position.needsUpdate = true;
-  faceGeo.computeVertexNormals();
-
-  // Compute head orthonormal basis (+X right, +Y up, +Z toward viewer) from mirrored landmarks
-  const lC = new THREE.Vector3(smoothPts[234*3], smoothPts[234*3+1], smoothPts[234*3+2]); // mirrored screen-right (+X)
-  const rC = new THREE.Vector3(smoothPts[454*3], smoothPts[454*3+1], smoothPts[454*3+2]); // mirrored screen-left (-X)
-  const tF = new THREE.Vector3(smoothPts[10*3],  smoothPts[10*3+1],  smoothPts[10*3+2]);
-  const bC = new THREE.Vector3(smoothPts[152*3], smoothPts[152*3+1], smoothPts[152*3+2]);
-  const xAxis = new THREE.Vector3().subVectors(lC, rC).normalize();
-  const yAxis = new THREE.Vector3().subVectors(tF, bC).normalize();
-  const zAxis = new THREE.Vector3().crossVectors(xAxis, yAxis).normalize();
-  const headCenter = new THREE.Vector3().addVectors(lC, rC).multiplyScalar(0.5);
-  const backCenter = headCenter.clone().addScaledVector(zAxis, -0.78).addScaledVector(yAxis, 0.16);
-
-  // Stitch seamless back-of-head cranium from live OVAL_OPEN loop smoothly closing to backCenter
-  const cArr = craniumGeo.attributes.position.array;
-  for (let r = 0; r <= CRANIUM_RINGS; r++) {
-    const t = r / CRANIUM_RINGS;
-    const radScale = Math.cos(t * Math.PI * 0.5);
-    const bulge = Math.sin(t * Math.PI) * 0.36;
-    for (let i = 0; i < OVAL_N; i++) {
-      const idx = OVAL_OPEN[i] * 3;
-      const ox = smoothPts[idx], oy = smoothPts[idx + 1], oz = smoothPts[idx + 2];
-      // Slight crown lift at upper oval vertices so skull dome has natural human volume
-      const topLift = Math.max(0, oy) * 0.24 * Math.sin(t * Math.PI);
-      const px = backCenter.x + (ox - backCenter.x) * (1 - t * 0.92) + (ox - headCenter.x) * bulge * 0.12 - zAxis.x * bulge * 0.32;
-      const py = backCenter.y + (oy - backCenter.y) * (1 - t * 0.92) + topLift - zAxis.y * bulge * 0.32;
-      const pz = backCenter.z + (oz - backCenter.z) * (1 - t * 0.92) - zAxis.z * (bulge * 0.85 + 0.12 * (1 - radScale));
-      const o = (r * OVAL_N + i) * 3;
-      cArr[o] = px; cArr[o + 1] = py; cArr[o + 2] = pz;
-    }
-  }
-  craniumGeo.attributes.position.needsUpdate = true;
-  craniumGeo.computeVertexNormals();
-
-  // Stitch smooth fading neck & shoulders beneath live JAW_ARC
-  const nArr = neckGeo.attributes.position.array;
-  for (let r = 0; r <= NECK_RINGS; r++) {
-    const t = r / NECK_RINGS;
-    const drop = t * 0.95;
-    const flare = t < 0.45 ? (1.0 - t * 0.22) : (0.90 + Math.pow((t - 0.45) / 0.55, 1.3) * 1.15);
-    const backPull = t * 0.30;
-    for (let i = 0; i < JAW_N; i++) {
-      const idx = JAW_ARC[i] * 3;
-      const jx = smoothPts[idx], jy = smoothPts[idx + 1], jz = smoothPts[idx + 2];
-      const dx = jx - headCenter.x;
-      const o = (r * JAW_N + i) * 3;
-      nArr[o]     = headCenter.x + dx * flare;
-      nArr[o + 1] = jy - drop;
-      nArr[o + 2] = jz - backPull;
-    }
-  }
-  neckGeo.attributes.position.needsUpdate = true;
-  neckGeo.computeVertexNormals();
-
-  // Anchor sculpted left (screen -X) & right (screen +X) ears cleanly behind cheeks
-  const headQuat = new THREE.Quaternion().setFromRotationMatrix(
-    new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis)
-  );
-  earL.position.copy(rC).addScaledVector(xAxis, -0.055).addScaledVector(yAxis, -0.02).addScaledVector(zAxis, -0.18);
-  earL.quaternion.copy(headQuat);
-  earR.position.copy(lC).addScaledVector(xAxis, 0.055).addScaledVector(yAxis, -0.02).addScaledVector(zAxis, -0.18);
-  earR.quaternion.copy(headQuat);
-
-  // Anchor glowing eyeballs cleanly inside the real live moving eyelid cutouts!
-  const leC = new THREE.Vector3(
-    (smoothPts[33*3] + smoothPts[133*3]) * 0.5,
-    (smoothPts[159*3+1] + smoothPts[145*3+1]) * 0.5,
-    (smoothPts[33*3+2] + smoothPts[133*3+2]) * 0.5
-  ).addScaledVector(zAxis, -0.045);
-  const reC = new THREE.Vector3(
-    (smoothPts[362*3] + smoothPts[263*3]) * 0.5,
-    (smoothPts[386*3+1] + smoothPts[374*3+1]) * 0.5,
-    (smoothPts[362*3+2] + smoothPts[263*3+2]) * 0.5
-  ).addScaledVector(zAxis, -0.045);
-  eyeL.position.copy(leC); eyeL.quaternion.copy(headQuat);
-  eyeR.position.copy(reC); eyeR.quaternion.copy(headQuat);
-
-  // Anchor dark mouth cavity + glowing upper teeth arc inside live inner lips hole!
-  const mC = new THREE.Vector3(
-    (smoothPts[61*3] + smoothPts[291*3]) * 0.5,
-    (smoothPts[13*3+1] + smoothPts[14*3+1]) * 0.5,
-    (smoothPts[13*3+2] + smoothPts[14*3+2]) * 0.5
-  ).addScaledVector(zAxis, -0.06);
-  const mouthW = Math.max(0.18, Math.hypot(smoothPts[291*3]-smoothPts[61*3], smoothPts[291*3+1]-smoothPts[61*3+1]));
-  const mouthH = Math.max(0.06, Math.hypot(smoothPts[14*3]-smoothPts[13*3], smoothPts[14*3+1]-smoothPts[13*3+1]));
-  mouthCavity.position.copy(mC);
-  mouthCavity.quaternion.copy(headQuat);
-  mouthCavity.scale.set(mouthW / 0.36, mouthH / 0.14, 1);
-
-  // Update trailing holographic halo dust anchored directly to your real moving face!
-  const tArr = trailGeo.attributes.position.array;
-  const driftT = now * 0.001;
-  for (let i = 0; i < TRAIL_COUNT; i++) {
-    const bi = trailBaseIdx[i] * 3;
-    const s = trailSeed[i];
-    const oz = trailOffset[i * 3 + 2];
-    const trailLag = Math.abs(oz) * 0.45;
-    tArr[i * 3]     = smoothPts[bi]     + trailOffset[i * 3]     + head.velX * trailLag + Math.sin(driftT + s) * 0.015;
-    tArr[i * 3 + 1] = smoothPts[bi + 1] + trailOffset[i * 3 + 1] + head.velY * trailLag + Math.cos(driftT * 0.9 + s) * 0.015;
-    tArr[i * 3 + 2] = smoothPts[bi + 2] + oz;
-  }
-  trailGeo.attributes.position.needsUpdate = true;
-}
-
-function initThree(connections) {
+async function initThree() {
   renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, alpha: false, preserveDrawingBuffer: true });
   renderer.setClearColor(0x05060a, 1);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
+
   scene = new THREE.Scene();
-  camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
-  camera.position.set(0, -0.05, 4.15);
-  initHoloScene(connections);
+  camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+  camera.position.set(0, 0.02, 3.85);
+
+  const p = PALETTES[activePalette];
+
+  // Dramatic studio hologram lighting
+  scene.add(new THREE.AmbientLight(0x8899ff, 0.55));
+  keyLight = new THREE.DirectionalLight(p.keyHex, 2.2);
+  keyLight.position.set(2.2, 3.2, 3.5);
+  scene.add(keyLight);
+  rimLight = new THREE.DirectionalLight(p.rimHex, 2.4);
+  rimLight.position.set(-3.0, 0.6, -1.2);
+  scene.add(rimLight);
+
+  twinGroup = new THREE.Group();
+  scene.add(twinGroup);
+
+  // Tight violet/blue atmospheric bloom behind the sculpted head
+  const haloMat = new THREE.SpriteMaterial({
+    map: makeHaloTexture(p.glowInner, p.glow),
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    opacity: 0.48
+  });
+  haloSprite = new THREE.Sprite(haloMat);
+  haloSprite.position.set(0, 0.06, -1.2);
+  haloSprite.scale.set(2.85, 3.25, 1);
+  scene.add(haloSprite);
+
+  buildParticles(p);
+
+  // Load real ARKit-rigged smooth bald human head (facecap.glb, 52 blendshapes!)
+  const ktx2Loader = new KTX2Loader()
+    .setTranscoderPath(BASIS_PATH)
+    .detectSupport(renderer);
+
+  const gltfLoader = new GLTFLoader()
+    .setKTX2Loader(ktx2Loader)
+    .setMeshoptDecoder(MeshoptDecoder);
+
+  const gltf = await gltfLoader.loadAsync(FACECAP_URL);
+  headRoot = gltf.scene.children[0];
+  // Scale & center the sculpted bust cleanly inside the left viewport
+  headRoot.scale.setScalar(1.0);
+  const box = new THREE.Box3().setFromObject(headRoot);
+  const size = box.getSize(new THREE.Vector3());
+  const center = box.getCenter(new THREE.Vector3());
+  const fitScale = 2.05 / Math.max(size.y, 0.01);
+  headRoot.scale.setScalar(fitScale);
+  headRoot.position.set(-center.x * fitScale, -center.y * fitScale, -center.z * fitScale);
+  twinGroup.add(headRoot);
+
+  headMat = createHoloHeadMaterial(p);
+  eyeMat = new THREE.MeshStandardMaterial({
+    color: 0xdcf6ff,
+    emissive: new THREE.Color(...p.hi),
+    emissiveIntensity: 0.72,
+    roughness: 0.18,
+    metalness: 0.1,
+    transparent: true,
+    opacity: 0.96
+  });
+  teethMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    emissive: new THREE.Color(...p.hi),
+    emissiveIntensity: 0.68,
+    roughness: 0.28,
+    metalness: 0.0,
+    transparent: true,
+    opacity: 0.96
+  });
+
+  headRoot.traverse(obj => {
+    if (!obj.isMesh) return;
+    if (obj.name.includes("eyeLeft")) {
+      eyeMeshL = obj;
+      obj.material = eyeMat;
+    } else if (obj.name.includes("eyeRight")) {
+      eyeMeshR = obj;
+      obj.material = eyeMat;
+    } else if (obj.name.includes("teeth")) {
+      teethMesh = obj;
+      obj.material = teethMat;
+    } else if (obj.morphTargetDictionary) {
+      headMesh = obj;
+      obj.material = headMat;
+    } else {
+      // Fallback: check parent name
+      const pn = (obj.parent && obj.parent.name) || "";
+      if (pn.includes("eyeLeft")) { eyeMeshL = obj; obj.material = eyeMat; }
+      else if (pn.includes("eyeRight")) { eyeMeshR = obj; obj.material = eyeMat; }
+      else if (pn.includes("teeth")) { teethMesh = obj; obj.material = teethMat; }
+      else { obj.material = headMat; }
+    }
+  });
+
+  // Grab exact morphTarget head mesh if traverse didn't flag it by name
+  if (!headMesh) {
+    headRoot.traverse(obj => {
+      if (obj.isMesh && obj.morphTargetDictionary && obj.morphTargetInfluences) {
+        headMesh = obj;
+        obj.material = headMat;
+      }
+    });
+  }
+
+  // Auto-normalize vertical shader gradient & neck fade from headMesh's actual bounding box!
+  if (headMesh && headMesh.geometry) {
+    headMesh.geometry.computeBoundingBox();
+    const hb = headMesh.geometry.boundingBox;
+    if (hb && holoUniforms) {
+      holoUniforms.uMinY.value = hb.min.y;
+      holoUniforms.uMaxY.value = hb.max.y;
+    }
+  }
+
   resize();
 }
 
@@ -1086,26 +880,22 @@ function renderLoop() {
         latestLms = res.faceLandmarks && res.faceLandmarks[0] || null;
         if (latestLms) {
           head.found = true;
-          const bs = res.faceBlendshapes && res.faceBlendshapes[0] ? res.faceBlendshapes[0].categories : [];
-          const getBS = name => {
-            const c = bs.find(x => x.categoryName === name);
-            return c ? c.score : 0;
-          };
-          head.jaw += (getBS("jawOpen") - head.jaw) * 0.55;
-          head.funnel += (Math.max(getBS("mouthFunnel"), getBS("mouthPucker")) - head.funnel) * 0.45;
-          head.smile += (((getBS("mouthSmileLeft") + getBS("mouthSmileRight")) * 0.5) - head.smile) * 0.42;
-          head.blinkL += (getBS("eyeBlinkLeft") - head.blinkL) * 0.6;
-          head.blinkR += (getBS("eyeBlinkRight") - head.blinkR) * 0.6;
-          const gx = (getBS("eyeLookOutLeft") + getBS("eyeLookInRight")) - (getBS("eyeLookInLeft") + getBS("eyeLookOutRight"));
-          const gy = (getBS("eyeLookUpLeft") + getBS("eyeLookUpRight")) - (getBS("eyeLookDownLeft") + getBS("eyeLookDownRight"));
-          head.gazeX += (Math.max(-1, Math.min(1, gx)) - head.gazeX) * 0.35;
-          head.gazeY += (Math.max(-1, Math.min(1, gy)) - head.gazeY) * 0.35;
 
+          // Map ALL 52 MediaPipe ARKit blendshapes directly onto facecap.glb (_L / _R naming!)
+          const bs = res.faceBlendshapes && res.faceBlendshapes[0] ? res.faceBlendshapes[0].categories : [];
+          for (const cat of bs) {
+            const key = cat.categoryName.replace(/Left$/, "_L").replace(/Right$/, "_R");
+            blendTarget[key] = cat.score;
+          }
+
+          // Smooth head pose from MediaPipe 4x4 facialTransformationMatrix
           const mat = res.facialTransformationMatrixes && res.facialTransformationMatrixes[0];
           if (mat && mat.data) {
             const m = new THREE.Matrix4().fromArray(mat.data);
             const e = new THREE.Euler().setFromRotationMatrix(m, "YXZ");
-            head.ry += (-e.y - head.ry) * 0.35;
+            head.ry += (-e.y - head.ry) * 0.38;
+            head.rx += (e.x - head.rx) * 0.38;
+            head.rz += (-e.z - head.rz) * 0.38;
           }
 
           if (calActive) {
@@ -1113,9 +903,6 @@ function renderLoop() {
             const fh = Math.hypot(latestLms[152].x - latestLms[10].x, latestLms[152].y - latestLms[10].y);
             if (fw > 0.05 && fh > 0.05) calSamples.push(fw / fh);
           }
-
-          const aspect = (video.videoWidth || 1280) / Math.max(1, video.videoHeight || 720);
-          if (faceGeo) updateLiveFaceGeometry(latestLms, aspect, now);
         } else {
           head.found = false;
         }
@@ -1123,6 +910,20 @@ function renderLoop() {
     }
   }
 
+  // Apply smoothed ARKit blendshape morph weights directly to real 3D facecap.glb head mesh!
+  if (headMesh && headMesh.morphTargetDictionary && headMesh.morphTargetInfluences) {
+    const dict = headMesh.morphTargetDictionary;
+    const inf = headMesh.morphTargetInfluences;
+    for (const [k, idx] of Object.entries(dict)) {
+      const target = blendTarget[k] || 0;
+      const prev = blendSmooth[k] || 0;
+      const next = prev + (target - prev) * 0.5;
+      blendSmooth[k] = next;
+      inf[idx] = next;
+    }
+  }
+
+  // Calibration timeline (5s swirl -> smooth reveal!)
   if (calActive) {
     const elapsed = now - calStart;
     const p = Math.min(1, elapsed / CAL_DURATION_MS);
@@ -1136,7 +937,7 @@ function renderLoop() {
       $("cal-banner").hidden = true;
       if (calSamples.length) {
         const avgRatio = calSamples.reduce((a, b) => a + b, 0) / calSamples.length;
-        calibratedWidthScale = Math.max(0.88, Math.min(1.16, avgRatio / 0.78));
+        calibratedWidthScale = Math.max(0.88, Math.min(1.14, avgRatio / 0.78));
       }
       $("twin-dot").className = "dot ok";
       $("twin-status").textContent = "CALIBRATED · LIVE TWIN";
@@ -1145,32 +946,26 @@ function renderLoop() {
     calMix += (0 - calMix) * 0.1;
   }
 
-  if (holoMat) {
-    holoMat.uniforms.uTime.value = now * 0.001;
-    holoMat.uniforms.uCalMix.value = calMix;
-    holoMat.uniforms.uYaw.value = head.ry;
+  if (twinGroup) {
+    twinGroup.rotation.y = head.ry + Math.sin(now * 0.0007) * 0.025;
+    twinGroup.rotation.x = head.rx;
+    twinGroup.rotation.z = head.rz;
+    twinGroup.scale.set(calibratedWidthScale, 1.0, 1.0);
   }
-  if (trailMat) {
-    trailMat.uniforms.uTime.value = now * 0.001;
-    trailMat.uniforms.uCalMix.value = calMix;
+  if (holoUniforms) {
+    holoUniforms.uTime.value = now * 0.001;
+    holoUniforms.uCalMix.value = calMix;
+    holoUniforms.uYaw.value = head.ry;
   }
-  if (eyeMatL) {
-    eyeMatL.uniforms.uBlink.value = head.blinkL;
-    eyeMatL.uniforms.uGaze.value.set(head.gazeX, head.gazeY);
-    eyeMatL.uniforms.uCalMix.value = calMix;
-  }
-  if (eyeMatR) {
-    eyeMatR.uniforms.uBlink.value = head.blinkR;
-    eyeMatR.uniforms.uGaze.value.set(head.gazeX, head.gazeY);
-    eyeMatR.uniforms.uCalMix.value = calMix;
-  }
-  if (mouthMat) {
-    mouthMat.uniforms.uOpen.value = Math.max(head.jaw, head.smile * 0.6);
-    mouthMat.uniforms.uCalMix.value = calMix;
+  if (eyeMat) eyeMat.opacity = 0.96 * (1.0 - calMix);
+  if (teethMat) teethMat.opacity = 0.96 * (1.0 - calMix);
+  if (vortexMat) {
+    vortexMat.uniforms.uTime.value = now * 0.001;
+    vortexMat.uniforms.uCalMix.value = calMix;
   }
   if (haloSprite) {
     const pulse = 1.0 + Math.sin(now * 0.0018) * 0.03 + calMix * 0.45;
-    haloSprite.scale.set(3.2 * pulse, 3.6 * pulse, 1);
+    haloSprite.scale.set(2.85 * pulse, 3.25 * pulse, 1);
   }
   if (dustSystem) dustSystem.rotation.y = now * 0.00008;
 
@@ -1201,14 +996,13 @@ $("start-btn").onclick = async () => {
     await video.play();
     $("intro").hidden = true;
     $("cam-dot").className = "dot ok";
-    $("cam-status").textContent = "LIVE INPUT · LOADING AI";
+    $("cam-status").textContent = "LIVE INPUT · LOADING 3D MODEL";
 
-    const [threeMod, mp] = await Promise.all([import(THREE_URL), import(MP_URL)]);
-    THREE = threeMod;
-    initThree(mp.FaceLandmarker.FACE_LANDMARKS_TESSELATION);
+    await initThree();
     running = true;
     renderLoop();
 
+    const mp = await import(MP_URL);
     const files = await mp.FilesetResolver.forVisionTasks(MP_WASM);
     const mk = d => mp.FaceLandmarker.createFromOptions(files, {
       baseOptions: { modelAssetPath: FACE_MODEL, delegate: d },
